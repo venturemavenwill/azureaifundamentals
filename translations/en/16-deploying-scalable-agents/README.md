@@ -40,8 +40,10 @@ This lesson assumes you have completed the earlier lessons and are comfortable w
 You will also need:
 
 - An **Azure subscription** and a **Microsoft Foundry project** with at least one deployed chat model.
-- The **Azure CLI** authenticated (`az login`).
+- The **Azure CLI** signed in to the project's directory, with **Foundry User** on the project. Follow the [course setup and sign-in checks](../00-course-setup/README.md#verify-your-setup).
 - Python 3.12+ and the packages in the repository [`requirements.txt`](../../../requirements.txt).
+
+One deployment and the in-memory policy data are enough for the whole notebook. To try two routing tiers, set `AZURE_AI_SMALL_MODEL` and `AZURE_AI_LARGE_MODEL` to actual deployment names in the same project. For optional Azure AI Search, supply both `AZURE_SEARCH_SERVICE_ENDPOINT` and a read-only query key in `AZURE_SEARCH_API_KEY`. The existing index (`contoso-policies`, or `AZURE_SEARCH_INDEX_NAME`) must contain searchable policy text and return it in a retrievable `content` field. The notebook queries the index; it does not create or populate it.
 
 ## From Prototype to Production: What Actually Changes
 
@@ -63,6 +65,8 @@ Keep this table in mind. Every section below maps to one of these rows.
 
 There are three patterns you will use, often in combination.
 
+Before choosing a production runtime, compare [Microsoft agent types at a glance in Lesson 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance). Choose a Foundry prompt agent when model, instructions, and tools are enough, or a hosted agent when you need your own framework, state, middleware, or multi-agent orchestration. A prompt agent with the Microsoft Copilot harness (preview) adds managed multi-step file, tool, and skill work, but Microsoft doesn't recommend this preview for production workloads. The harness is a runtime choice for a prompt agent, not a separate agent type.
+
 ### 1. Client-Hosted Agents
 
 The agent object lives inside *your* application process. Your code calls the model provider directly; the reasoning loop runs in your service. This is what every previous lesson has done.
@@ -72,10 +76,10 @@ The agent object lives inside *your* application process. Your code calls the mo
 
 ### 2. Hosted Agents (Foundry Agent Service)
 
-The agent is *registered as a resource* in Microsoft Foundry. Foundry hosts the reasoning loop, stores threads, enforces content safety and RBAC, and makes the agent visible in the Foundry portal. Your app becomes a thin client that creates threads and reads responses.
+Package your own agent code and framework in a container. Your code owns the reasoning loop and orchestration; Foundry runs the container and provides the endpoint, identity, scaling, and observability. This is different from a prompt agent, where Foundry also owns orchestration.
 
-- **Use it when** you want durability, built-in observability, governance, and less operational surface area.
-- **Trade-off**: less low-level control in exchange for a managed runtime.
+- **Use it when** you need your own framework, state, middleware, or multi-agent orchestration with Foundry-managed hosting.
+- **Trade-off**: you still maintain your agent logic and dependencies, even though Foundry manages hosting.
 
 ### 3. Agent Workflows
 
@@ -91,7 +95,7 @@ flowchart TB
     end
     subgraph P2[Hosted Agent]
         A2[Thin Client] --> F2[Foundry Agent Service]
-        F2 --> M2[Model + Tools + Thread Store]
+        F2 --> M2[Your Container: Agent Loop + Model and Tool Calls]
     end
     subgraph P3[Agent Workflow]
         A3[Orchestrator] --> S1[Triage Agent]
@@ -107,14 +111,14 @@ Deploying an agent is not a one-time `push`. It is a loop, and it looks a lot li
 
 ```mermaid
 flowchart LR
-    Create[Erstellen / Autor] --> Version[Version]
-    Version --> Evaluate[Offline bewerten]
-    Evaluate -->|Gate besteht| Deploy[Bereitstellung gehostet]
-    Evaluate -->|Gate nicht bestanden| Create
-    Deploy --> Observe[Online beobachten]
-    Observe --> Improve[Fehler sammeln]
+    Create[Create / Author] --> Version[Version]
+    Version --> Evaluate[Evaluate offline]
+    Evaluate -->|passes gate| Deploy[Deploy hosted]
+    Evaluate -->|fails gate| Create
+    Deploy --> Observe[Observe online]
+    Observe --> Improve[Collect failures]
     Improve --> Create
-    Deploy --> Retire[Alte Version zurückziehen]
+    Deploy --> Retire[Retire old version]
 ```
 
 The key idea, carried over from [Lesson 10](../10-ai-agents-production/README.md): **offline evaluation is a gate, not an afterthought.** A new agent version does not ship unless it clears your evaluation thresholds. Online observability then feeds real-world failures back into your offline test set. That is the whole loop.
@@ -281,7 +285,7 @@ This repository ships a ready-to-use smoke-test pipeline built on the [AI Smoke 
     tests_file: tests/lesson-16-smoke-tests.json
 ```
 
-Run it from the **Actions** tab once your agent is deployed, supplying your Foundry project endpoint and agent name. The federated identity needs the **Azure AI User** role at Foundry project scope. Think of the layers as a pyramid: smoke tests (reachable and responding?) run on every deploy, offline evaluation (good enough to ship?) runs before promotion, and online evaluation (how is it doing in the wild?) runs continuously.
+Run it from the **Actions** tab once your agent is deployed, supplying your Foundry project endpoint and agent name. The federated identity calls the endpoint without modifying the agent: give it **Foundry Agent Consumer** on the agent, or on the project to test multiple agents. Think of the layers as a pyramid: smoke tests (reachable and responding?) run on every deploy, offline evaluation (good enough to ship?) runs before promotion, and online evaluation (how is it doing in the wild?) runs continuously.
 
 ## Knowledge Check
 
@@ -300,7 +304,7 @@ The model is a minority of the system — often cited as around 20%. The rest is
 <details>
 <summary>Answer</summary>
 
-When you want a managed runtime with built-in durability (threads that persist and can resume), observability, content safety, and RBAC, and you are willing to trade some low-level control of the reasoning loop for less operational surface area. Client-hosted is preferable when you need full control over the loop or are embedding the agent in an existing backend.
+Choose a hosted agent when you want to keep your own framework and reasoning loop while Foundry manages container hosting, the endpoint, scaling, identity, and observability. You still maintain your code and dependencies. Choose client-hosted when that code needs to stay in your own application process; choose a prompt agent when you want Foundry to own orchestration too.
 </details>
 
 **3. Why must a scalable agent be stateless in its own process memory?**
@@ -379,14 +383,26 @@ The next lesson takes the opposite journey: instead of scaling agents up into th
 
 ## Additional Resources
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry documentation</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service overview</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Microsoft Foundry documentation</a>
+- <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service overview</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router" target="_blank">Model Router in Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry/openai/how-to/model-router" target="_blank">Model Router in Microsoft Foundry</a>
 - <a href="https://learn.microsoft.com/azure/search/search-what-is-azure-search" target="_blank">Azure AI Search</a>
 - <a href="https://opentelemetry.io/" target="_blank">OpenTelemetry</a>
 - <a href="https://github.com/marketplace/actions/ai-smoke-test" target="_blank">AI Smoke Test GitHub Action</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
+
+## Ready to ship?
+
+You have seen the operational skeleton around a production agent: deployment patterns, evaluation gates, observability, cost controls, and enterprise safeguards. Lessons 17 and 18 continue this course with local agents and agent security. For a separate, end-to-end production journey that brings these practices together on one agent, explore:
+
+**[Building AI Agents From Zero To Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** is designed to be followed in order, using one example: a **Developer Onboarding agent**. It takes that agent through the full lifecycle:
+
+- **Design**, then **build** with Microsoft Agent Framework.
+- **Evaluate** in Microsoft Foundry, the same release-gate idea you used in this lesson.
+- **Deploy** as a hosted agent and get it ready for production: governance, memory, a toolbox over MCP, and A2A.
+
+The course links the production concerns covered here through one agent's full lifecycle.
 
 ## Previous Lesson
 

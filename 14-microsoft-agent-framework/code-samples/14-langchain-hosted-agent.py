@@ -16,7 +16,7 @@ threading in a single API surface.
 Prerequisites
 -------------
 - An Azure subscription and a Microsoft Foundry project.
-- A deployed chat model that supports the Responses API (e.g. gpt-5-mini or gpt-5-nano).
+- A deployed chat model that supports the Responses API (e.g. gpt-5-mini or gpt-6-luna).
 - Python 3.10+ and the Azure CLI signed in (`az login`).
 - Install the hosting extra:
       pip install -U "langchain-azure-ai[hosting]>=1.2.4" azure-identity
@@ -33,14 +33,11 @@ Then send a Responses request to the local server:
       -X POST http://localhost:8088/responses \
       -d '{"input":"Give me one tip for testing hosted agents.","stream":false}'
 
-Deploy to Foundry (Azure Developer CLI)
----------------------------------------
-    azd ext install azure.ai.agents
-    azd auth login
-    azd ai agent init -m <sample-manifest-url>
-    azd ai agent run          # runs the container locally (requires Docker)
-    azd provision             # if a new Foundry project/model is needed
-    azd deploy                # packages + rolls out to the Foundry hosted runtime
+Deploy to Foundry
+-----------------
+This file serves the Responses protocol locally; it is not an azd project manifest.
+For a complete hosted deployment workflow and current prerequisites, see:
+https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent
 
 See: https://learn.microsoft.com/azure/foundry/how-to/develop/langchain-hosted-agents
 """

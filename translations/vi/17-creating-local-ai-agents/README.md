@@ -1,317 +1,324 @@
-# Tạo các Đại lý AI Cục bộ Sử dụng Microsoft Foundry Local và Qwen
+# Tạo tác tử AI cục bộ bằng Microsoft Foundry Local và Qwen
 
-![Tạo các Đại lý AI Cục bộ](../../../translated_images/vi/lesson-17-thumbnail.f86434c595a408fc.webp)
+![Tạo tác tử AI cục bộ](../../../translated_images/vi/lesson-17-thumbnail.f86434c595a408fc.webp)
 
-Bài học trước đã mở rộng các đại lý *lên* đám mây. Bài này đưa chúng *xuống* một máy đơn. Cuối bài bạn sẽ có một trợ lý kỹ thuật hoạt động có khả năng suy luận, gọi công cụ, đọc file của bạn, và tìm kiếm tài liệu — **mà không cần gọi suy luận qua đám mây một lần nào.**
+Bài học trước đã mở rộng quy mô tác tử *lên* đám mây. Bài học này đưa chúng *xuống* một máy duy nhất. Khi hoàn thành, bạn sẽ có một trợ lý kỹ thuật hoạt động được, có khả năng suy luận, gọi công cụ, đọc tệp và tìm kiếm tài liệu — **mà không thực hiện bất kỳ lệnh suy luận nào trên đám mây.**
 
-Tại sao bạn lại muốn điều đó? Ba lý do thường gặp trong công việc kỹ thuật thực tế:
+Tại sao bạn lại muốn làm vậy? Có ba lý do thường xuyên xuất hiện trong công việc kỹ thuật thực tế:
 
-- **Bảo mật.** Mã nguồn và tài liệu không bao giờ rời máy. Không prompt nào, không đoạn mã nào, không dữ liệu khách hàng vượt quá ranh giới mạng.
-- **Chi phí.** Suy luận cục bộ không tính phí trên mỗi token. Bạn có thể thử nghiệm cả ngày chỉ với giá điện.
-- **Offline.** Trên máy bay, trong cơ sở an toàn, hoặc khi mất điện, đại lý vẫn hoạt động.
+- **Quyền riêng tư.** Mã và tài liệu không bao giờ rời khỏi máy. Không lời nhắc, đoạn mã hay dữ liệu khách hàng nào vượt qua ranh giới mạng.
+- **Chi phí.** Suy luận cục bộ không mất phí theo token. Bạn có thể lặp lại cả ngày chỉ với chi phí tiền điện.
+- **Ngoại tuyến.** Trên máy bay, trong cơ sở bảo mật hoặc khi xảy ra sự cố, tác tử vẫn hoạt động.
 
-Điểm hạn chế là bạn đang đánh đổi một mô hình đám mây tiên tiến lấy một **Mô hình Ngôn ngữ Nhỏ (SLM)** chạy trên CPU, GPU hoặc NPU của bạn. Bài học này nói về xây dựng các đại lý *tốt* trong giới hạn đó thay vì giả vờ giới hạn không tồn tại.
+Điểm đánh đổi là bạn thay mô hình đám mây tiên tiến bằng một **Mô hình Ngôn ngữ Nhỏ (SLM)** chạy trên CPU, GPU hoặc NPU của mình. Bài học này hướng dẫn cách xây dựng những tác tử *hoạt động tốt* trong giới hạn đó, thay vì giả vờ như giới hạn ấy không tồn tại.
 
 ## Giới thiệu
 
 Bài học này sẽ đề cập đến:
 
-- **Mô hình Ngôn ngữ Nhỏ (SLMs)** — chúng là gì, nơi chúng phát huy, và những nơi chúng không.
-- **Microsoft Foundry Local** — một runtime tải xuống và phục vụ mô hình trên thiết bị qua **API tương thích OpenAI**.
-- **Mô hình gọi hàm Qwen** — các SLM tạo các cuộc gọi công cụ đáng tin cậy, điều làm cho đại lý cục bộ khả thi (không chỉ chat cục bộ).
-- **Công cụ cục bộ, RAG cục bộ, và MCP cục bộ** — trao quyền cho đại lý không cần đám mây.
-- **Mẫu lai** — khi nào giữ lại cục bộ và khi nào cần dùng đám mây.
+- **Mô hình Ngôn ngữ Nhỏ (SLM)** — chúng là gì, phát huy thế mạnh ở đâu và hạn chế ở đâu.
+- **Microsoft Foundry Local** — môi trường chạy tải xuống và cung cấp mô hình trên thiết bị thông qua **API tương thích với OpenAI**.
+- **Các mô hình Qwen hỗ trợ gọi hàm** — những SLM tạo ra lệnh gọi công cụ một cách đáng tin cậy, nhờ đó có thể xây dựng *tác tử* cục bộ (chứ không chỉ trò chuyện cục bộ).
+- **Công cụ, RAG và MCP cục bộ** — cung cấp khả năng cho tác tử mà không cần đám mây.
+- **Mẫu kết hợp** — khi nào nên giữ mọi thứ ở cục bộ và khi nào nên dùng đám mây.
 
 ## Mục tiêu học tập
 
-Sau khi hoàn thành bài học, bạn sẽ biết cách:
+Sau khi hoàn thành bài học này, bạn sẽ biết cách:
 
-- Giải thích các đánh đổi của SLM và lựa chọn các trường hợp sử dụng đại lý cục bộ phù hợp.
-- Phục vụ một mô hình Qwen cục bộ với Foundry Local và kết nối qua điểm cuối tương thích OpenAI.
-- Xây dựng đại lý gọi công cụ chạy hoàn toàn trên máy làm việc của bạn.
-- Thêm RAG cục bộ dựa trên tài liệu của bạn sử dụng cơ sở dữ liệu vector cục bộ (Chroma).
-- Kết nối đại lý với máy chủ MCP cục bộ và suy xét về thiết kế lai cục bộ/đám mây.
+- Giải thích các điểm đánh đổi của SLM và lựa chọn những trường hợp sử dụng tác tử cục bộ phù hợp.
+- Cung cấp một mô hình Qwen cục bộ bằng Foundry Local và kết nối với mô hình qua điểm cuối tương thích với OpenAI.
+- Xây dựng một tác tử gọi công cụ chạy hoàn toàn trên máy trạm của bạn.
+- Thêm RAG cục bộ trên tài liệu của riêng bạn bằng cơ sở dữ liệu vector cục bộ (Chroma).
+- Kết nối tác tử với máy chủ MCP cục bộ và phân tích các thiết kế kết hợp cục bộ/đám mây.
 
-## Yêu cầu trước
+## Điều kiện tiên quyết
 
-Bài học này giả định bạn đã hoàn thành các bài trước và thành thạo:
+Bài học này giả định bạn đã hoàn thành các bài học trước và thành thạo những nội dung sau:
 
-- [Sử dụng Công cụ](../04-tool-use/README.md) (Bài 4) và [Agentic RAG](../05-agentic-rag/README.md) (Bài 5).
-- [Giao thức Agentic / MCP](../11-agentic-protocols/README.md) (Bài 11).
-- [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (Bài 14).
+- [Sử dụng công cụ](../04-tool-use/README.md) (Bài học 4) và [RAG tác tử](../05-agentic-rag/README.md) (Bài học 5).
+- [Giao thức tác tử / MCP](../11-agentic-protocols/README.md) (Bài học 11).
+- [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (Bài học 14).
 
-Bạn cũng cần:
+Bạn cũng sẽ cần:
 
-- Máy trạm phát triển. **8 GB RAM là mức tối thiểu thực tế**; 16 GB trở lên thì thoải mái. Có GPU hoặc NPU là hữu ích nhưng không bắt buộc.
-- Cài đặt **Microsoft Foundry Local** (xem phần thiết lập bên dưới).
-- Python 3.12+ và các gói trong kho [`requirements.txt`](../../../requirements.txt), cộng thêm `foundry-local-sdk`, `openai`, và `chromadb` cho bài này.
+- Máy trạm dành cho nhà phát triển. **8 GB RAM là mức tối thiểu thực tế**; 16 GB trở lên sẽ thoải mái. GPU hoặc NPU sẽ hữu ích nhưng không bắt buộc.
+- Đã cài đặt **Microsoft Foundry Local** (xem phần thiết lập bên dưới).
+- Python 3.12+ và các gói trong kho lưu trữ [`requirements.txt`](../../../requirements.txt), cùng với `foundry-local-sdk` (2.x), `openai` và `chromadb` cho bài học này.
 
 ## Mô hình Ngôn ngữ Nhỏ: Công cụ phù hợp cho công việc cục bộ
 
-Một mô hình đám mây tiên tiến có hàng trăm tỷ tham số và trung tâm dữ liệu ở phía sau. Một SLM có vài tỷ tham số và phải vừa với RAM laptop của bạn. Sự khác biệt đó đặt ra kỳ vọng rõ ràng.
+Một mô hình đám mây tiên tiến có hàng trăm tỷ tham số và được hỗ trợ bởi trung tâm dữ liệu. Một SLM có vài tỷ tham số và phải vừa với RAM máy tính xách tay của bạn. Sự khác biệt đó tạo nên những kỳ vọng rõ ràng.
 
-**SLMs mạnh ở:**
+**SLM làm tốt các việc sau:**
 
-- Nhiệm vụ có cấu trúc, giới hạn — phân loại, trích xuất, tóm tắt tài liệu đã biết.
-- **Gọi công cụ** — quyết định hàm nào gọi và với tham số gì.
-- Lặp thử nhanh, rẻ, riêng tư trên dữ liệu của bạn.
+- Các tác vụ có cấu trúc, phạm vi giới hạn — phân loại, trích xuất, tóm tắt một tài liệu đã biết.
+- **Gọi công cụ** — quyết định cần gọi hàm nào và dùng đối số nào.
+- Lặp lại nhanh chóng, ít tốn kém và riêng tư trên dữ liệu của chính bạn.
 
-**SLMs yếu ở:**
+**SLM yếu hơn ở các việc sau:**
 
-- Suy luận mở, đa bước trên ngữ cảnh lớn.
-- Kiến thức thế giới rộng (chúng thấy ít hơn, quên nhanh hơn).
+- Suy luận mở, nhiều bước trên ngữ cảnh lớn.
+- Kiến thức thế giới rộng (chúng đã tiếp nhận ít hơn và cũng quên nhiều hơn).
 
-Chiến lược thắng cho đại lý cục bộ là: **để SLM điều phối, và để công cụ làm việc nặng.** Mô hình không cần *biết* codebase của bạn — nó cần biết khi nào gọi `read_file` và `search_docs`. Điều đó tận dụng trực tiếp điểm mạnh của SLM.
+Vì vậy, chiến lược hiệu quả cho tác tử cục bộ là: **để SLM điều phối, còn công cụ đảm nhiệm phần việc nặng.** Mô hình không cần *biết* về kho mã của bạn — nó cần biết khi nào nên gọi `read_file` và `search_docs`. Điều đó khai thác trực tiếp thế mạnh của SLM.
 
 ```mermaid
 flowchart LR
-    U[Nhà phát triển] --> A[Đại lý SLM cục bộ]
-    A -->|quyết định công cụ nào| T1[đọc_tệp]
-    A -->|quyết định công cụ nào| T2[tìm_kiếm_tài_liệu RAG]
-    A -->|quyết định công cụ nào| T3[phân_tích_mã]
+    U[Developer] --> A[Local SLM Agent]
+    A -->|decides which tool| T1[read_file]
+    A -->|decides which tool| T2[search_docs RAG]
+    A -->|decides which tool| T3[analyze_code]
     T1 --> A
     T2 --> A
     T3 --> A
-    A --> R[Trả lời, hoàn toàn trên thiết bị]
+    A --> R[Answer, fully on-device]
 ```
 
 ## Microsoft Foundry Local
 
-**Microsoft Foundry Local** là một runtime nhẹ tải xuống, quản lý, và phục vụ mô hình hoàn toàn trên máy bạn. Tính năng quan trọng nhất với chúng ta là nó mở ra một **điểm cuối HTTP tương thích OpenAI** — nghĩa là SDK OpenAI và client OpenAI của Microsoft Agent Framework hoạt động với nó chỉ với thay đổi `base_url`. Mọi thứ bạn đã học về xây dựng đại lý được chuyển thẳng; chỉ điểm cuối chuyển từ đám mây về `localhost`.
+**Microsoft Foundry Local** là một môi trường chạy gọn nhẹ, tải xuống, quản lý và cung cấp mô hình hoàn toàn trên máy của bạn. Tính năng quan trọng nhất đối với chúng ta là nó cung cấp một **điểm cuối HTTP tương thích với OpenAI** — nghĩa là OpenAI SDK và OpenAI client của Microsoft Agent Framework đều có thể sử dụng nó chỉ bằng cách thay đổi `base_url`. Mọi thứ bạn đã học về xây dựng tác tử đều được áp dụng trực tiếp; chỉ có điểm cuối được chuyển từ đám mây sang `localhost`.
 
-Foundry Local cũng tự động chọn bản build tối ưu nhất cho phần cứng của bạn — bản CPU, bản CUDA/GPU, hay bản NPU — nên bạn không cần tối ưu thủ công cho từng máy.
+Foundry Local cũng tự động chọn bản dựng mô hình phù hợp nhất với phần cứng của bạn — bản dựng CPU, CUDA/GPU hoặc NPU — để bạn không phải tự tối ưu hóa cho từng máy.
 
 ### Thiết lập
 
-Cài Foundry Local (xem [tài liệu](https://learn.microsoft.com/azure/ai-foundry/foundry-local/) cho hệ điều hành của bạn), rồi xác nhận nó hoạt động:
+Cài đặt Foundry Local (xem [tài liệu](https://learn.microsoft.com/azure/foundry-local/get-started) dành cho hệ điều hành của bạn), sau đó xác nhận rằng chương trình hoạt động:
 
 ```bash
-# Cài đặt (ví dụ; làm theo tài liệu cho nền tảng của bạn)
+# Install (example; follow the docs for your platform)
 winget install Microsoft.FoundryLocal      # Windows
 # brew install microsoft/foundrylocal/foundrylocal   # macOS
 
-# Tải xuống và chạy mô hình Qwen, sau đó khởi động dịch vụ cục bộ
-foundry model run qwen2.5-7b-instruct
+# Download and run a Qwen model, then start the local service
+foundry model run qwen2.5-7b
 foundry service status
 ```
 
-Khi dịch vụ chạy, bạn có một điểm cuối cục bộ, tương thích OpenAI (thường là `http://localhost:PORT/v1`). Notebook dùng `foundry-local-sdk` để tự khám phá điểm cuối, nên bạn không phải mã cứng port.
+Khi dịch vụ đang chạy, bạn sẽ có một điểm cuối cục bộ tương thích với OpenAI (thường là `http://localhost:PORT/v1`). Notebook sử dụng `foundry-local-sdk` để tải xuống và nạp mô hình, cũng như tự khởi chạy điểm cuối, sau đó lấy URL từ SDK, vì vậy bạn không cần ghi cứng cổng.
 
-## Gọi Hàm Qwen: Tại sao quan trọng
+## Gọi hàm với Qwen: Vì sao điều này quan trọng
 
-Một đại lý chỉ là đại lý khi nó có thể gọi công cụ. Nhiều SLM có thể chat nhưng tạo ra các lời gọi công cụ không đáng tin cậy, sai cấu trúc. Mô hình **Qwen** được huấn luyện để gọi hàm và phát sinh cấu trúc lời gọi công cụ rõ ràng, liên tục — đây chính là thứ biến một mô hình chat cục bộ thành một *đại lý* cục bộ.
+Tác tử chỉ thực sự là tác tử nếu có thể gọi công cụ. Nhiều SLM có thể trò chuyện nhưng lại tạo ra các lệnh gọi công cụ không đáng tin cậy hoặc sai định dạng. Các mô hình **Qwen** được huấn luyện để gọi hàm và luôn tạo ra cấu trúc lệnh gọi công cụ đúng định dạng một cách nhất quán — chính điều đó biến mô hình trò chuyện cục bộ thành một *tác tử* cục bộ.
 
-Luồng này là vòng gọi công cụ tiêu chuẩn bạn đã biết, nhưng chạy trên thiết bị:
+Luồng hoạt động là vòng lặp gọi công cụ tiêu chuẩn mà bạn đã biết, chỉ khác là chạy trên thiết bị:
 
 ```mermaid
 sequenceDiagram
-    participant U as Người dùng
-    participant A as Tác nhân Qwen (cục bộ)
-    participant T as Công cụ cục bộ
-    U->>A: "auth.py làm gì?"
-    A->>A: Quyết định: gọi read_file
+    participant U as User
+    participant A as Qwen Agent (local)
+    participant T as Local Tool
+    U->>A: "What does auth.py do?"
+    A->>A: Decide: call read_file
     A->>T: read_file("auth.py")
-    T-->>A: nội dung tệp
-    A->>A: Lý giải nội dung
-    A-->>U: Giải thích
+    T-->>A: file contents
+    A->>A: Reason over contents
+    A-->>U: Explanation
 ```
 
-## RAG Cục bộ
+## RAG cục bộ
 
-Tìm kiếm tài liệu là nơi đại lý cục bộ phát huy giá trị. Thay vì hi vọng SLM ghi nhớ tài liệu framework, bạn nhúng tài liệu vào **cơ sở dữ liệu vector cục bộ** và để đại lý truy xuất những đoạn liên quan theo yêu cầu.
+Tìm kiếm tài liệu là nơi tác tử cục bộ phát huy giá trị. Thay vì hy vọng SLM đã ghi nhớ tài liệu của framework, bạn nhúng tài liệu vào **cơ sở dữ liệu vector cục bộ** và để tác tử truy xuất các đoạn liên quan khi cần.
 
-Chúng ta dùng **Chroma**, kho vector nhúng chạy cùng tiến trình không cần server quản lý. Quy trình hoàn toàn cục bộ: mô hình nhúng → vector cục bộ → truy xuất cục bộ → SLM cục bộ.
+Chúng ta dùng **Chroma**, một kho lưu trữ vector nhúng chạy trong cùng tiến trình mà không cần quản lý máy chủ. Toàn bộ quy trình đều diễn ra cục bộ: mô hình nhúng cục bộ → vector cục bộ → truy xuất cục bộ → SLM cục bộ.
 
 ```mermaid
 flowchart TB
-    D[Tài liệu / mã của bạn] --> E[Mô hình nhúng cục bộ]
-    E --> V[(Cơ sở dữ liệu vector Chroma - trên đĩa)]
-    Q[Truy vấn đại lý] --> QE[Nhúng truy vấn cục bộ]
+    D[Your docs / code] --> E[Local embedding model]
+    E --> V[(Chroma vector DB - on disk)]
+    Q[Agent query] --> QE[Embed query locally]
     QE --> V
-    V -->|các đoạn top-k| A[Đại lý Qwen]
-    A --> Ans[Câu trả lời có căn cứ]
+    V -->|top-k chunks| A[Qwen agent]
+    A --> Ans[Grounded answer]
 ```
 
-Đây là mẫu Agentic RAG từ Bài 5 — chỉ khác là mọi thành phần chạy trên máy bạn.
+Đây là cùng một mẫu RAG tác tử trong Bài học 5 — điểm khác biệt duy nhất là mọi thành phần đều chạy trên máy của bạn.
 
-## Máy chủ MCP Cục bộ
+## Máy chủ MCP cục bộ
 
-[MCP](../11-agentic-protocols/README.md) là một giao thức vận chuyển, không phải dịch vụ đám mây. Máy chủ MCP có thể chạy dưới dạng tiến trình cục bộ qua `stdio`, cung cấp công cụ cho đại lý qua giao thức chuẩn. Điều này cho phép bạn tái dùng hệ sinh thái MCP — truy cập hệ thống tập tin, thao tác git, truy vấn cơ sở dữ liệu — hoàn toàn offline.
+[MCP](../11-agentic-protocols/README.md) là một giao thức truyền tải, không phải dịch vụ đám mây. Máy chủ MCP có thể chạy dưới dạng tiến trình cục bộ trên `stdio`, cung cấp công cụ cho tác tử qua giao thức tiêu chuẩn. Nhờ đó, bạn có thể tái sử dụng hệ sinh thái máy chủ MCP đang phát triển — truy cập hệ thống tệp, thao tác git, truy vấn cơ sở dữ liệu — hoàn toàn ngoại tuyến.
 
-Quan điểm bảo mật khác với đám mây, nhưng không phải không có. Máy chủ MCP cục bộ vẫn chạy với quyền người dùng của bạn, nên hãy giới hạn phạm vi nó có thể truy cập (thư mục dự án, chứ không phải toàn bộ thư mục home) và xử lý đầu ra của nó như dữ liệu đầu vào để kiểm tra.
+Mô hình bảo mật khác với trên đám mây, nhưng không có nghĩa là không cần bảo mật: máy chủ MCP cục bộ vẫn chạy với quyền của người dùng, vì vậy hãy giới hạn phạm vi mà nó có thể truy cập (một thư mục dự án, không phải toàn bộ thư mục nhà) và xem đầu ra của nó là dữ liệu đầu vào cần xác thực.
 
-## Mẫu Lai Đám mây và Cục bộ
+## Mẫu kết hợp đám mây và cục bộ
 
-Ưu tiên cục bộ không có nghĩa là chỉ cục bộ. Hệ thống trưởng thành định tuyến dựa trên độ nhạy cảm và độ khó:
+Ưu tiên cục bộ không có nghĩa là chỉ dùng cục bộ. Các hệ thống trưởng thành định tuyến theo độ nhạy cảm và độ khó:
 
-| Tình huống | Chạy ở đâu |
+| Tình huống | Nơi chạy |
 | --- | --- |
-| Code / dữ liệu nhạy cảm, hoặc offline | **SLM cục bộ** |
-| Nhiệm vụ đơn giản, giới hạn | **SLM cục bộ** (rẻ, nhanh) |
-| Suy luận đa bước khó trên dữ liệu không nhạy cảm | **Mô hình đám mây** |
-| Mọi thứ, khi mất kết nối | **SLM cục bộ** (giảm chất lượng khéo léo) |
+| Mã / dữ liệu nhạy cảm hoặc khi ngoại tuyến | **SLM cục bộ** |
+| Tác vụ đơn giản, có phạm vi giới hạn | **SLM cục bộ** (ít tốn kém, nhanh) |
+| Suy luận nhiều bước khó trên dữ liệu không nhạy cảm | **Mô hình đám mây** |
+| Mọi thứ trong thời gian xảy ra sự cố | **SLM cục bộ** (suy giảm linh hoạt) |
 
-Điều này giống ý tưởng **định tuyến mô hình** từ Bài 16 — chỉ khác là một trong các "mô hình" giờ là máy bạn. Thiết kế bền vững sẽ chuyển về cục bộ khi đám mây mất kết nối, để chất lượng đại lý giảm dần thay vì đổ hỏng hoàn toàn.
+Điều này tương tự ý tưởng **định tuyến mô hình** trong Bài học 16 — chỉ khác là giờ đây một trong những “mô hình” chính là máy của bạn. Một thiết kế vững chắc sẽ chuyển sang cục bộ khi đám mây không khả dụng, nhờ vậy chất lượng của tác tử giảm dần thay vì ngừng hoạt động hoàn toàn.
 
 ```mermaid
 flowchart LR
-    Q[Yêu cầu] --> S{Nhạy cảm hay ngoại tuyến?}
-    S -->|có| L[SLM cục bộ]
-    S -->|không| C{Cần suy luận sâu?}
-    C -->|không| L
-    C -->|có| Cloud[Mô hình đám mây]
-    L --> Out[Phản hồi]
+    Q[Request] --> S{Sensitive or offline?}
+    S -->|yes| L[Local SLM]
+    S -->|no| C{Needs deep reasoning?}
+    C -->|no| L
+    C -->|yes| Cloud[Cloud model]
+    L --> Out[Response]
     Cloud --> Out
 ```
 
-## Thực hành: Trợ lý Kỹ thuật Cục bộ
+## Thực hành: Trợ lý kỹ thuật cục bộ
 
-Mở [`code_samples/17-local-agent-foundry-local.ipynb`](./code_samples/17-local-agent-foundry-local.ipynb) và làm theo. Bạn sẽ xây dựng một **trợ lý kỹ thuật cục bộ** chạy hoàn toàn trên máy làm việc của bạn và có thể:
+Mở [`code_samples/17-local-agent-foundry-local.ipynb`](./code_samples/17-local-agent-foundry-local.ipynb) và làm theo hướng dẫn. Bạn sẽ xây dựng một **trợ lý kỹ thuật cục bộ** chạy hoàn toàn trên máy trạm của mình và có thể:
 
-1. **Gọi công cụ** — qua gọi hàm Qwen qua Foundry Local.
-2. **Thao tác file cục bộ** — liệt kê và đọc file trong thư mục dự án.
-3. **Phân tích code** — báo cáo các chỉ số cơ bản trên file nguồn.
-4. **Tìm kiếm tài liệu** — RAG cục bộ trên thư mục tài liệu với Chroma.
-5. **Dùng MCP** — kết nối đến máy chủ MCP cục bộ (bỏ qua khéo léo nếu không có cấu hình).
+1. **Gọi công cụ** — thông qua tính năng gọi hàm Qwen bằng Foundry Local.
+2. **Thực hiện thao tác tệp cục bộ** — liệt kê và đọc tệp trong một thư mục dự án.
+3. **Phân tích mã** — báo cáo các chỉ số cơ bản của một tệp mã nguồn.
+4. **Tìm kiếm tài liệu** — RAG cục bộ trên thư mục tài liệu bằng Chroma.
+5. **Sử dụng MCP** — kết nối với máy chủ MCP cục bộ (bỏ qua một cách linh hoạt nếu chưa cấu hình máy chủ nào).
 
-Không dùng suy luận đám mây ở bất kỳ điểm nào.
+Không sử dụng suy luận trên đám mây ở bất kỳ bước nào.
 
 ### Hướng dẫn
 
-Trợ lý kết nối Foundry Local qua điểm cuối tương thích OpenAI, nên mã đại lý gần như giống hệt bài đám mây — chỉ khác khách thay đổi client:
+Trợ lý kết nối với Foundry Local thông qua điểm cuối tương thích với OpenAI, vì vậy mã tác tử trông gần như giống hệt các bài học về đám mây — chỉ có client thay đổi:
 
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 from openai import OpenAI
 
-# Foundry Local phát hiện/tải mô hình và cung cấp cho chúng ta một đầu cuối cục bộ.
-manager = FoundryLocalManager(\"qwen2.5-7b-instruct\")
-client = OpenAI(base_url=manager.endpoint, api_key=manager.api_key)  # api_key là một chỗ giữ chỗ cục bộ
+# Initialise the SDK, then download (first run only) and load the model from the catalog.
+FoundryLocalManager.initialize(Configuration(app_name="ai_agents_for_beginners"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model("qwen2.5-7b")
+if not model.is_cached:
+    model.download()
+model.load()
+
+# Start the built-in OpenAI-compatible web service and point the OpenAI SDK at it.
+manager.start_web_service()
+client = OpenAI(base_url=manager.urls[0].rstrip("/") + "/v1", api_key="not-required")  # api_key is a local placeholder
 ```
 
-Các công cụ là hàm Python thông thường giới hạn trong thư mục dự án:
+Các công cụ là những hàm Python thông thường, được giới hạn trong một thư mục dự án:
 
 ```python
 def read_file(path: str) -> str:
-    \"\"\"Read a file, but only inside the sandboxed project directory.\"\"\"
+    """Read a file, but only inside the sandboxed project directory."""
     full = (PROJECT_ROOT / path).resolve()
     if PROJECT_ROOT not in full.parents and full != PROJECT_ROOT:
-        return \"Access denied: path is outside the project directory.\"
-    return full.read_text(encoding=\"utf-8\")
+        return "Access denied: path is outside the project directory."
+    return full.read_text(encoding="utf-8")
 ```
 
-Lưu ý kiểm tra sandbox — ngay cả cục bộ, công cụ đọc đường dẫn tùy ý là rủi ro. Notebook giữ mọi công cụ giới hạn trong thư mục gốc dự án.
+Hãy chú ý đến bước kiểm tra vùng sandbox — ngay cả trên máy cục bộ, một công cụ đọc được các đường dẫn tùy ý cũng là một rủi ro. Notebook giới hạn phạm vi của mọi công cụ trong một thư mục gốc duy nhất của dự án.
 
 ## Kiểm tra kiến thức
 
-Kiểm tra hiểu biết trước khi chuyển sang bài tập.
+Hãy kiểm tra mức độ hiểu bài trước khi chuyển sang bài tập.
 
-**1. Nêu hai lý do cụ thể để chạy đại lý cục bộ thay vì trên đám mây.**
+**1. Nêu hai lý do cụ thể để chạy tác tử cục bộ thay vì trên đám mây.**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Bất kỳ hai trong số: **bảo mật** (code và dữ liệu không rời máy), **chi phí** (không tính phí suy luận theo token), và **khả năng offline** (hoạt động không cần mạng — trên máy bay, trong cơ sở an toàn, hoặc khi mất điện). Các yêu cầu tuân thủ/nguyên tắc ngăn gửi dữ liệu ra khỏi thiết bị là lý do phổ biến của bảo mật.
+Bất kỳ hai lý do nào sau đây: **quyền riêng tư** (mã và dữ liệu không bao giờ rời khỏi máy), **chi phí** (không mất phí suy luận theo token) và **khả năng hoạt động ngoại tuyến** (hoạt động khi không có mạng — trên máy bay, trong cơ sở bảo mật hoặc khi xảy ra sự cố). Các yêu cầu pháp lý/tuân thủ không cho phép gửi dữ liệu ra khỏi thiết bị cũng thường là động lực dẫn đến lý do về quyền riêng tư.
 </details>
 
-**2. Phân công công việc được khuyến nghị giữa SLM và công cụ trong đại lý cục bộ là gì, và tại sao?**
+**2. Cách phân chia công việc được khuyến nghị giữa SLM và các công cụ trong một tác tử cục bộ là gì, và tại sao?**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Để SLM **điều phối** (quyết định gọi công cụ nào với tham số gì) và để **công cụ làm việc nặng** (đọc file, truy xuất tài liệu, tính toán kết quả). SLM mạnh ở quyết định giới hạn như chọn công cụ nhưng yếu hơn ở kiến thức rộng và suy luận đa bước dài, nên dựa vào công cụ thì tận dụng điểm mạnh.
+Để SLM **điều phối** (quyết định gọi công cụ nào và dùng đối số nào), còn để **công cụ đảm nhiệm phần việc nặng** (đọc tệp, truy xuất tài liệu, tính toán kết quả). SLM làm tốt các quyết định có giới hạn như chọn công cụ nhưng yếu hơn về kiến thức rộng và suy luận nhiều bước dài, vì vậy dựa vào công cụ sẽ phát huy thế mạnh của chúng.
 </details>
 
-**3. Điều gì làm cho việc tái dùng mã đại lý đám mây được với Foundry Local?**
+**3. Điều gì cho phép tái sử dụng mã tác tử trên đám mây với Foundry Local?**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Foundry Local mở ra một **điểm cuối HTTP tương thích OpenAI**. SDK OpenAI và client OpenAI của Agent Framework hoạt động với nó bằng cách chỉ đổi `base_url` (và dùng API key giả cục bộ). Mọi thứ khác trong mã đại lý giữ nguyên.
+Foundry Local cung cấp một **điểm cuối HTTP tương thích với OpenAI**. OpenAI SDK và OpenAI client của Agent Framework có thể sử dụng nó chỉ bằng cách thay đổi `base_url` (và dùng một khóa API giữ chỗ cục bộ). Mọi phần khác trong mã tác tử vẫn giữ nguyên.
 </details>
 
-**4. Tại sao ta dùng mô hình gọi hàm Qwen thay vì bất kỳ SLM nào?**
+**4. Tại sao chúng ta đặc biệt sử dụng mô hình Qwen hỗ trợ gọi hàm thay vì bất kỳ SLM nào?**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Vì đại lý phải tạo ra các **lời gọi công cụ** đáng tin cậy, đúng cấu trúc. Nhiều SLM có thể chat nhưng phát sinh lời gọi công cụ sai cấu trúc hoặc không nhất quán. Mô hình Qwen được huấn luyện gọi hàm và tạo lời gọi công cụ liên tục, chính là thứ biến mô hình chat cục bộ thành đại lý hoạt động.
+Vì tác tử phải tạo ra **lệnh gọi công cụ** đáng tin cậy và đúng định dạng. Nhiều SLM có thể trò chuyện nhưng tạo ra cấu trúc lệnh gọi công cụ sai định dạng hoặc không nhất quán. Các mô hình Qwen được huấn luyện để gọi hàm và tạo lệnh gọi công cụ nhất quán, nhờ đó biến mô hình trò chuyện cục bộ thành một tác tử cục bộ hoạt động được.
 </details>
 
-**5. Trong pipeline RAG cục bộ, thành phần nào chạy trên máy?**
+**5. Trong quy trình RAG cục bộ, những thành phần nào chạy trên máy?**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Tất cả: mô hình nhúng, cơ sở dữ liệu vector (Chroma, trên đĩa), bước truy xuất, và SLM. Tài liệu được nhúng cục bộ, lưu cục bộ, truy xuất cục bộ, và suy luận bởi mô hình cục bộ — không thành phần nào chạm đến đám mây.
+Tất cả các thành phần: mô hình nhúng, cơ sở dữ liệu vector (Chroma, lưu trên đĩa), bước truy xuất và SLM. Tài liệu được nhúng cục bộ, lưu trữ cục bộ, truy xuất cục bộ và được mô hình cục bộ dùng để suy luận — không thành phần nào truy cập đám mây.
 </details>
 
-**6. Máy chủ MCP cục bộ chạy trên máy bạn. Liệu điều đó có tự động an toàn? Bạn nên thận trọng gì?**
+**6. Máy chủ MCP cục bộ chạy trên máy của bạn. Điều đó có khiến nó tự động an toàn không? Bạn vẫn nên thực hiện biện pháp phòng ngừa nào?**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Không. Máy chủ MCP cục bộ chạy với quyền người dùng của bạn, nên có thể truy cập mọi thứ bạn có quyền. Giới hạn nó trong phạm vi cần thiết (ví dụ, chỉ thư mục dự án chứ không phải toàn bộ thư mục home) và xử lý đầu ra của nó như đầu vào để xác thực trước khi hành động.
+Không. Máy chủ MCP cục bộ chạy với quyền của người dùng, vì vậy nó có thể truy cập mọi thứ bạn có thể truy cập. Hãy giới hạn phạm vi vào những gì nó cần (ví dụ: một thư mục dự án duy nhất thay vì toàn bộ thư mục nhà) và xem đầu ra của nó là dữ liệu đầu vào cần xác thực trước khi thực hiện hành động.
 </details>
 
-**7. Mô tả một quy tắc định tuyến lai hợp lý có bao gồm mô hình cục bộ.**
+**7. Mô tả một quy tắc định tuyến kết hợp hợp lý có sử dụng mô hình cục bộ.**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Định tuyến các yêu cầu nhạy cảm hoặc offline đến SLM cục bộ; các nhiệm vụ đơn giản giới hạn đến SLM cục bộ vì nhanh và rẻ; suy luận đa bước khó trên dữ liệu không nhạy cảm đến mô hình đám mây; và chuyển về SLM cục bộ nếu đám mây không khả dụng để đại lý giảm chất lượng nhẹ nhàng thay vì lỗi hoàn toàn. Đây là định tuyến mô hình (Bài 16) với máy cục bộ là một trong mô hình.
+Định tuyến yêu cầu nhạy cảm hoặc ngoại tuyến đến SLM cục bộ; định tuyến tác vụ đơn giản, có giới hạn đến SLM cục bộ để tăng tốc độ và giảm chi phí; định tuyến các yêu cầu suy luận nhiều bước khó trên dữ liệu không nhạy cảm đến mô hình đám mây; và chuyển về SLM cục bộ nếu đám mây không khả dụng để tác tử suy giảm linh hoạt thay vì ngừng hoạt động. Đây là định tuyến mô hình (Bài học 16), trong đó máy cục bộ là một trong các mô hình.
 </details>
 
-**8. Con số RAM tối thiểu thực tế để chạy đại lý cục bộ trong bài này là bao nhiêu, và thêm RAM mang lại gì?**
+**8. Mức RAM tối thiểu thực tế để chạy tác tử cục bộ trong bài học này là bao nhiêu, và nhiều RAM hơn mang lại lợi ích gì?**
 
 <details>
-<summary>Trả lời</summary>
+<summary>Đáp án</summary>
 
-Khoảng **8 GB** là tối thiểu thực tế; 16 GB trở lên sẽ thoải mái. Thêm RAM cho phép chạy mô hình lớn hơn, năng lực hơn và giữ được nhiều ngữ cảnh hơn trong bộ nhớ. GPU hoặc NPU giúp suy luận nhanh hơn nhưng không bắt buộc — Foundry Local chọn bản build CPU khi không có tăng tốc.
+Khoảng **8 GB** là mức tối thiểu thực tế; 16 GB trở lên sẽ thoải mái. RAM nhiều hơn cho phép bạn chạy các mô hình lớn hơn, mạnh hơn và giữ nhiều ngữ cảnh hơn trong bộ nhớ. GPU hoặc NPU giúp tăng tốc suy luận nhưng không bắt buộc — Foundry Local sẽ chọn bản dựng CPU khi không có bộ tăng tốc.
 </details>
 
 ## Bài tập
 
-Mở rộng trợ lý kỹ thuật cục bộ thành một **người đánh giá tài liệu cục bộ** cho một dự án nhỏ bạn chọn (có thể dùng một trong các thư mục bài học trong repo này).
+Mở rộng trợ lý kỹ thuật cục bộ thành một **công cụ đánh giá tài liệu cục bộ** cho một dự án nhỏ do bạn chọn (nếu muốn, hãy dùng một trong các thư mục bài học của kho lưu trữ này).
 
-Bài nộp của bạn nên:
+Bài nộp của bạn cần:
 
-1. **Lập chỉ mục thư mục tài liệu/code thực tế** vào Chroma (ít nhất năm file).
-2. **Thêm công cụ `find_todos`** quét dự án để tìm comment `TODO`/`FIXME` và trả về với tên file và số dòng — giữ kiểm tra sandbox như `read_file`.
+1. **Lập chỉ mục một thư mục tài liệu/mã thực tế** vào Chroma (ít nhất năm tệp).
+2. **Thêm một công cụ `find_todos`** quét dự án để tìm các nhận xét `TODO`/`FIXME` và trả về chúng kèm tên tệp và số dòng — đồng thời giữ nguyên bước kiểm tra sandbox như `read_file`.
+3. **Đặt cho tác tử ba câu hỏi** buộc nó phải kết hợp các công cụ: một câu hỏi RAG thuần túy, một câu hỏi yêu cầu đọc một tệp cụ thể và một câu hỏi yêu cầu tìm các mục TODO.
+4. **Đo lường**: tính thời gian cho từng câu trả lời trong ba câu và ghi lại trong một ô markdown. Nhận xét liệu độ trễ có chấp nhận được cho quy trình làm việc dự kiến của bạn hay không.
 
-3. **Hỏi đại lý ba câu hỏi** bắt buộc nó kết hợp các công cụ: một câu hỏi thuần RAG, một câu hỏi yêu cầu đọc một tệp cụ thể, và một câu hỏi yêu cầu tìm các TODO.
-4. **Đo thời gian**: đo thời gian cho mỗi câu trả lời trong ba câu hỏi và ghi chú chúng trong một ô markdown. Bình luận xem độ trễ có chấp nhận được cho quy trình làm việc dự định của bạn hay không.
-
-Sau đó, viết một đoạn văn ngắn về **những gì bạn sẽ chuyển lên đám mây và những gì bạn sẽ giữ lại cục bộ** cho bộ đánh giá này, và lý do tại sao. Bạn được đánh giá dựa trên việc các thành phần cục bộ có được kết nối đúng cách không và liệu khả năng lập luận kết hợp của bạn có chắc chắn hay không — không phải về chất lượng mô hình.
+Sau đó viết một đoạn văn ngắn về **những gì bạn sẽ chuyển lên đám mây và những gì bạn sẽ giữ lại cục bộ** cho công cụ rà soát này, và lý do. Bạn được đánh giá dựa trên việc các thành phần cục bộ có được kết nối với nhau đúng cách hay không và lập luận về mô hình lai có vững chắc hay không — chứ không phải chất lượng mô hình.
 
 ## Tóm tắt
 
-Trong bài học này, bạn đã xây dựng một đại lý chạy hoàn toàn trên máy của bạn:
+Trong bài học này, bạn đã xây dựng một tác tử chạy hoàn toàn trên máy của mình:
 
-- **SLMs** đổi lấy sự rộng lớn để lấy quyền riêng tư, chi phí và hoạt động ngoại tuyến — và tỏa sáng khi chúng **điều phối các công cụ** thay vì mang toàn bộ kiến thức.
-- **Foundry Local** phục vụ các mô hình trên thiết bị đằng sau một **điểm cuối tương thích OpenAI**, nên mã đại lý đám mây của bạn có thể chuyển đổi chỉ với một thay đổi dòng.
-- **Các mô hình gọi hàm Qwen** làm cho việc gọi công cụ cục bộ đáng tin cậy — và do đó các *đại lý* cục bộ — trở nên khả thi.
-- **Local RAG** (Chroma) và **local MCP** cung cấp cho đại lý khả năng mà không rời khỏi máy.
-- **Các mô hình kết hợp** cho phép bạn định tuyến theo độ nhạy cảm và độ khó, với chế độ cục bộ như một phương án dự phòng nhẹ nhàng.
+- **SLM** đánh đổi độ bao quát để có quyền riêng tư, chi phí thấp và khả năng hoạt động ngoại tuyến — đồng thời phát huy hiệu quả khi **điều phối các công cụ** thay vì tự mình nắm giữ toàn bộ kiến thức.
+- **Foundry Local** cung cấp mô hình ngay trên thiết bị thông qua **điểm cuối tương thích với OpenAI**, vì vậy mã tác tử trên đám mây của bạn có thể được chuyển đổi chỉ bằng một thay đổi dòng lệnh.
+- **Các mô hình Qwen hỗ trợ gọi hàm** giúp việc gọi công cụ cục bộ trở nên đáng tin cậy — và nhờ đó cho phép xây dựng *tác tử* cục bộ.
+- **RAG cục bộ** (Chroma) và **MCP cục bộ** cung cấp khả năng cho tác tử mà không cần rời khỏi máy.
+- **Các mô hình lai** cho phép bạn định tuyến dựa trên độ nhạy cảm và độ khó, đồng thời dùng cục bộ làm phương án dự phòng linh hoạt.
 
-Điều này hoàn thành vòng triển khai: Bài học 16 đã mở rộng đại lý lên Microsoft Foundry, và bài học này thu nhỏ chúng xuống một trạm làm việc duy nhất. Bài học tiếp theo sẽ nói về cách giữ an toàn cho các đại lý đã triển khai.
+Như vậy là hoàn tất lộ trình triển khai: Bài học 16 mở rộng quy mô tác tử trên Microsoft Foundry, còn bài học này thu nhỏ chúng xuống một máy trạm duy nhất. Bài học tiếp theo sẽ tập trung vào việc giữ an toàn cho các tác tử đã triển khai.
 
 ## Tài nguyên bổ sung
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/foundry-local/" target="_blank">Tài liệu Microsoft Foundry Local</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Tài liệu Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry-local/get-started" target="_blank">Tài liệu Microsoft Foundry Local</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Tài liệu Microsoft Foundry</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Tài liệu gọi hàm Qwen</a>
-- <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
+- <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Tài liệu về tính năng gọi hàm của Qwen</a>
+- <a href="https://modelcontextprotocol.io/" target="_blank">Giao thức Ngữ cảnh Mô hình (MCP)</a>
 - <a href="https://docs.trychroma.com/" target="_blank">Cơ sở dữ liệu vector Chroma</a>
 
 ## Bài học trước
 
-[Triển khai Các Đại lý có thể Mở rộng](../16-deploying-scalable-agents/README.md)
+[Triển khai các tác tử có khả năng mở rộng](../16-deploying-scalable-agents/README.md)
 
 ## Bài học tiếp theo
 
-[Bảo mật Các Đại lý AI](../18-securing-ai-agents/README.md)
+[Bảo mật các tác tử AI](../18-securing-ai-agents/README.md)
 
 ---
 

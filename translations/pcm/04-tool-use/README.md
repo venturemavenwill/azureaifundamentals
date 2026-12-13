@@ -1,76 +1,76 @@
 [![How to Design Good AI Agents](../../../translated_images/pcm/lesson-4-thumbnail.546162853cb3daff.webp)](https://youtu.be/vieRiPRx-gI?si=cEZ8ApnT6Sus9rhn)
 
-> _(Click di image wey dey top to watch video of dis lesson)_
+> _(Click di image wey dey up to watch video of dis lesson)_
 
 # Tool Use Design Pattern
 
-Tools dey interesting becos e dey allow AI agents get wider range of capabilities. Instead make di agent get small set of actions e fit do, if you add tool, di agent fit now do plenty different actions. For dis chapter, we go look Tool Use Design Pattern, wey go show how AI agents fit use certain tools to reach dia goals.
+Tools dey interesting because dem dey give AI agents more things wey dem fit do. Instead of agent get only small number of actions wey e fit perform, when you add tool, agent fit perform plenty different actions. For dis chapter, we go look Tool Use Design Pattern, wey dey explain how AI agents fit use particular tools to achieve wetin dem want.
 
 ## Introduction
 
-For dis lesson, we wan answer dis kain questions:
+For dis lesson, we wan answer dis questions:
 
-- Wetin be tool use design pattern?
-- Which kain cases e fit dey used for?
-- Which blocks or elements you need to build am?
-- Which special tins to consider when you dey use Tool Use Design Pattern to build AI agents wey people fit trust?
+- Wetin be Tool Use Design Pattern?
+- Wetin be di different ways we fit use am?
+- Wetin be di elements/building blocks we need to implement dis design pattern?
+- Wetin be di special things to consider when we use Tool Use Design Pattern to build AI agents wey people fit trust?
 
 ## Learning Goals
 
 After you finish dis lesson, you go fit:
 
-- Talk am say Wetin be Tool Use Design Pattern and why e dey important.
-- Know which cases Tool Use Design Pattern fit work well for.
-- Understand the main parts wey you need to build the design pattern.
-- Know wetin to consider to make AI agents trustworthy when you dey use dis design pattern.
+- Explain wetin Tool Use Design Pattern be and wetin e dey do.
+- Identify situations wey Tool Use Design Pattern fit work for.
+- Understand di main elements wey we need to implement dis design pattern.
+- Recognize wetin to consider to make sure say people fit trust AI agents wey use dis design pattern.
 
 ## Wetin be Tool Use Design Pattern?
 
-**Tool Use Design Pattern** na how we fit give LLMs power to connect and use outside tools to reach specific goals. Tools na code wey agent fit run to do things. Tool fit just be simple function like calculator, or e fit be API call to other service like to check stock price or weather forecast. For AI agents, tools dey designed to be run when agents see **model-generated function calls**.
+Di **Tool Use Design Pattern** dey focus on giving LLMs di ability to interact with external tools to achieve particular goals. Tools na code wey agent fit run to perform actions. Tool fit be simple function like calculator, or API call to third-party service like stock price lookup or weather forecast. For AI agents, tools dey designed so agents fit run dem in response to **model-generated function calls**.
 
-## Which kain cases fit use am?
+## Wetin be di different ways we fit use am?
 
-AI Agents fit take tools finish complicated work, find information, or make decisions. Tool use design pattern dey used for situations wey need to interact well well with outside systems, like databases, web services, or code interpreters. E help for plenty different cases like:
+AI Agents fit use tools to complete complex tasks, retrieve information, or make decisions. Dem dey often use tool use design pattern for situations wey need dynamic interaction with external systems, like databases, web services, or code interpreters. Dis ability dey useful for plenty different things, including:
 
-- **Dynamic Information Retrieval:** Agents fit ask outside APIs or databases for fresh data (like asking SQLite database for analysis, checking stock prices or weather).
-- **Code Execution and Interpretation:** Agents fit run code or scripts to solve math problems, create reports, or do simulations.
-- **Workflow Automation:** You fit take tools like task schedulers, email services, or data pipelines to automatic repeat work or multi-step work.
-- **Customer Support:** Agents fit connect to CRM systems, ticketing platforms, or knowledge bases to answer user questions.
-- **Content Generation and Editing:** Agents fit use tools like grammar checkers, text summarizers, or content safety checkers to help make content.
+- **Dynamic Information Retrieval:** Agents fit query external APIs or databases to collect up-to-date data (for example, querying SQLite database for data analysis, collecting stock prices or weather information).
+- **Code Execution and Interpretation:** Agents fit run code or scripts to solve maths problems, generate reports, or perform simulations.
+- **Workflow Automation:** Automating work wey dey repeat or get plenty steps by connecting tools like task schedulers, email services, or data pipelines.
+- **Customer Support:** Agents fit interact with CRM systems, ticketing platforms, or knowledge bases to answer user questions.
+- **Content Generation and Editing:** Agents fit use tools like grammar checkers, text summarizers, or content safety evaluators to help create content.
 
-## Elements or building blocks wey you need to build the tool use design pattern
+## Wetin be di elements/building blocks we need to implement Tool Use Design Pattern?
 
-These blocks go make AI agent fit do plenty jobs. Make we see the main parts wey you need to build Tool Use Design Pattern:
+Dis building blocks dey help AI agent perform plenty different tasks. Make we look di main elements we need to implement Tool Use Design Pattern:
 
-- **Function/Tool Schemas**: Detailed explanation of tools wey dey available, like function name, purpose, parameters wey e need, and expected output. These schemas go help LLM sabi which tools dey and how to make correct requests.
+- **Function/Tool Schemas**: Detailed definitions of di tools wey dey available, including function name, wetin e dey do, parameters wey e need, and wetin e go return. Dis schemas dey help LLM understand di tools wey dey available and how to make valid requests.
 
-- **Function Execution Logic**: This one dey control how and when tools go dey called depending on user intent and conversation context. E fit include planner modules, routing, or conditional flows wey decide tool usage for the matter.
+- **Function Execution Logic**: E dey control how and when tools go run, based on wetin user wan do and di conversation context. Dis fit include planner modules, routing mechanisms, or conditional flows wey decide when to use tools.
 
-- **Message Handling System**: Parts wey manage conversation flow between user input, LLM answers, tool calls, and tool output.
+- **Message Handling System**: Parts wey dey manage di conversation flow between user inputs, LLM responses, tool calls, and tool outputs.
 
-- **Tool Integration Framework**: System wey connect the agent to different tools, whether na simple function or complex outside service.
+- **Tool Integration Framework**: Infrastructure wey dey connect agent to different tools, whether dem be simple functions or complex external services.
 
-- **Error Handling & Validation**: Ways wey you fit handle tool run failure, check parameters, and manage unexpected responses.
+- **Error Handling & Validation**: Methods to handle problems when tools dey run, check say parameters dey correct, and manage unexpected responses.
 
-- **State Management**: Dey track conversation context, previous tool use, and keep steady data for multistep conversation.
+- **State Management**: E dey track conversation context, previous tool interactions, and data wey dey persist to make sure say things remain consistent throughout conversations with many turns.
 
-Next, make we look Function/Tool Calling more detailed.
+Next, make we look Function/Tool Calling well-well.
  
 ### Function/Tool Calling
 
-Function calling na main way we take make Large Language Models (LLMs) fit take tools work. You go see 'Function' and 'Tool' dey use like say na di same tin because 'functions' (reusable code blocks) na 'tools' wey agents use to do work. To call function code, LLM must compare user request with function description. For do dis, JSON schema with all function descriptions go sent to LLM. Then LLM go pick best function for the work and give its name and arguments. That function go run, response go return to LLM, wey go use am reply user request.
+Function calling na di main way wey we dey give Large Language Models (LLMs) to interact with tools. Many times you go see dem use 'Function' and 'Tool' like say dem mean di same thing because 'functions' (blocks of code wey fit dey used again) na di 'tools' wey agents dey use to do tasks. For function code to run, LLM gats compare wetin user request with di function description. To do dis, dem dey send schema wey get descriptions of all available functions to LLM. LLM go then choose di function wey fit di task pass and return e name and arguments. Dem go run di function wey dem choose, send e response back to LLM, and LLM go use di information to answer wetin user request.
 
-For developers to implement function calling for agents, you need:
+For developers to implement function calling for agents, una go need:
 
-1. LLM model wey fit do function calling
-2. Schema wey carry function descriptions
-3. Code to do every function wey schema talk about
+1. LLM model wey dey support function calling
+2. Schema wey get function descriptions
+3. Code for each function wey dem describe
 
-Make we use example wey be to get current time for one city to show the way:
+Make we use example of getting di current time for one city to show how e work:
 
-1. **Start LLM wey fit call functions:**
+1. **Set up LLM wey dey support function calling:**
 
-    No be all models fit do function calling, so make sure say LLM wey you dey use fit am. <a href="https://learn.microsoft.com/azure/ai-services/openai/how-to/function-calling" target="_blank">Azure OpenAI</a> fit do function calling. We fit start by begin OpenAI client for Azure OpenAI **Responses API** (di `/openai/v1/` endpoint — you no need `api_version`).
+    No be all models dey support function calling, so e important to check say di LLM wey you dey use support am.     <a href="https://learn.microsoft.com/azure/ai-services/openai/how-to/function-calling" target="_blank">Azure OpenAI</a> dey support function calling. We fit start by setting up OpenAI client to connect with Azure OpenAI **Responses API** (di stable `/openai/v1/` endpoint — no `api_version` needed). 
 
     ```python
     # Initialize the OpenAI client for Azure OpenAI (Responses API, v1 endpoint)
@@ -83,8 +83,8 @@ Make we use example wey be to get current time for one city to show the way:
 
 1. **Create Function Schema**:
 
-    Next, we go define JSON schema wey get function name, description of wetin function go do, plus all parameters names and their descriptions.
-    Then we go pass dis schema plus user request make client find time for San Francisco. Wetin make sense know be say dem return **tool call**, no be final answer to question. Like e talk before, LLM go return function name wey e pick for task and arguments for am.
+    Next, we go define JSON schema wey get di function name, description of wetin di function dey do, and di names and descriptions of di function parameters.
+    We go then take dis schema and pass am to di client wey we create before, together with user request to find di time for San Francisco. Wetin important to note be say **tool call** na wetin e return, **no be** di final answer to di question. As we don talk before, LLM dey return di name of di function wey e choose for di task, and di arguments wey dem go pass give am.
 
     ```python
     # Function description for the model to read (Responses API flat tool format)
@@ -135,10 +135,10 @@ Make we use example wey be to get current time for one city to show the way:
     [ResponseFunctionToolCall(arguments='{"location":"San Francisco"}', call_id='call_pOsKdUlqvdyttYB67MOj434b', name='get_current_time', type='function_call')]
     ```
   
-1. **Code wey dey run the function:**
+1. **Di function code wey dem need to do di task:**
 
-    Now we don know which function to run, we need to write code wey go do the work and run am.
-    We fit write code for Python to get current time. We go also write code to take name and arguments from response_message to get final result.
+    Now wey LLM don choose di function wey dem need to run, dem gats implement and run di code wey go do di task.
+    We fit implement di code to get di current time using Python. We go also need write code to collect di name and arguments from di response_message to get di final result.
 
     ```python
       def get_current_time(location):
@@ -198,22 +198,22 @@ Make we use example wey be to get current time for one city to show the way:
       The current time in San Francisco is 09:24 AM.
      ```
 
-Function Calling na heart of most agent tool use design, but to build am from scratch fit hard sometimes.
-Like we learn for [Lesson 2](../../../02-explore-agentic-frameworks), agentic frameworks dey give pre-built blocks to make tool use easy.
+Function Calling dey at di heart of most, if no be all, agent tool use designs, but to implement am from scratch fit sometimes hard.
+As we learn for [Lesson 2](../../../02-explore-agentic-frameworks) agentic frameworks dey give us ready-made building blocks to implement tool use.
  
 ## Tool Use Examples with Agentic Frameworks
 
-Here be some examples how you fit build Tool Use Design Pattern with different agentic frameworks:
+Na dis some examples of how you fit implement Tool Use Design Pattern using different agentic frameworks:
 
 ### Microsoft Agent Framework
 
-<a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Agent Framework</a> na open-source AI framework to build AI agents. E simplify function calling by making you define tools as Python functions with `@tool` decorator. Framework dey handle talk-tok between model and your code. E get pre-built tools like File Search and Code Interpreter through `FoundryChatClient`.
+<a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Framework</a> na open-source AI framework for building AI agents. E dey make function calling easier because e allow you define tools as Python functions with di `@tool` decorator. Di framework dey handle di back-and-forth communication between di model and your code. E dey also give access to tools wey dem don build already, like File Search and Code Interpreter, through `FoundryChatClient`.
 
-Dis diagram dey show how function calling dey happen with Microsoft Agent Framework:
+Di diagram wey follow dey show how function calling dey work with Microsoft Agent Framework:
 
 ![function calling](../../../translated_images/pcm/functioncalling-diagram.a84006fc287f6014.webp)
 
-For Microsoft Agent Framework, tools na decorated functions. We fit change `get_current_time` function we see before to tool by using `@tool` decorator. Framework go automatically serialize function and parameters, create schema to send LLM.
+For Microsoft Agent Framework, dem dey define tools as functions wey dem decorate. We fit turn di `get_current_time` function wey we see before into tool by using di `@tool` decorator. Di framework go automatically serialize di function and e parameters, and create di schema to send to LLM.
 
 ```python
 import os
@@ -238,11 +238,11 @@ agent = provider.as_agent(name="TimeAgent", instructions="Use available tools to
 response = await agent.run("What time is it?")
 ```
 
-#### Tools from an MCP server
+#### Tools from MCP server
 
-Tools no need to be functions wey dey your code only. Server wey speak Model Context Protocol (MCP, we cover am for [Lesson 11](../11-agentic-protocols/README.md)) dey publish tools with schemas, and framework fit load dem same way e serialize decorated function. `MCPStreamableHTTPTool` connect to such server via HTTP, read tool schemas, and offer am to model alongside local tools.
+Tools no gats be functions for your own code. Server wey dey use Model Context Protocol (MCP, wey dem cover for [Lesson 11](../11-agentic-protocols/README.md)) dey publish e tools together with their schemas, and di framework fit load dem di same way e dey serialize function wey dem decorate. `MCPStreamableHTTPTool` dey connect to dat kind server through HTTP, read di tool schemas, and show dem to di model together with any local tools.
 
-Example below use web search server wey <a href="https://keenable.ai" target="_blank">Keenable</a> host. E free to use without account or API key (requests dey limited per IP), so the only credentials you need na your model ones. Like any remote tool, queries wey model write na dem go send to dat server.
+Di example wey dey below dey use di web search server wey <a href="https://keenable.ai" target="_blank">Keenable</a>host. You fit use am free without account or API key (dem dey limit requests for each IP), so di only credentials you need na di ones for your model. Like any remote tool, di queries wey model write dey go to dat server.
 
 ```python
 from agent_framework import MCPStreamableHTTPTool
@@ -263,93 +263,63 @@ async with web_search:
     print(response.text)
 ```
 
-The server dey publish two tools, `search_web_pages` and `fetch_page_content`. When question need current info, model go call `search_web_pages`, get titles, URLs and text snippets, then write answer from dem, same way as `get_current_time` example above.
+Di server dey publish two tools, `search_web_pages` and `fetch_page_content`. When question need current information, model dey call `search_web_pages`, collect titles, URLs and small text sections, then write e answer from dem. Na di same process wey dey happen for di `get_current_time` example wey dey above.
   
 ### Microsoft Foundry Agent Service
 
-<a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Foundry Agent Service</a> na newer agentic framework wey fit make developers build, deploy, and scale secure, high-quality, extensible AI agents without stress about underlying compute and storage. E good for enterprise apps cos e fully managed and get enterprise-level security.
+[Microsoft Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview) na managed service, e no be second agent framework. E matter where tool dey run: Foundry dey run hosted tools like Code Interpreter, but your application gats run custom function call and return e result. Conversation fit store di history between turns; dem no need di classic thread/run API.
 
-Compared to using LLM API directly, Microsoft Foundry Agent Service get these benefits:
+Imagine sales analyst for Contoso. Local function fit collect sales figures wey dem don approve. Hosted tool fit then analyze those figures without running code wey model generate for di analyst workstation.
 
-- Automatic tool calling – no need to parse tool call, run tool, or handle response; server dey do all these
-- Secure data management – no need to manage own conversation state, threads go store all info wey you need
-- Ready tools – tools to connect with data like Bing, Azure AI Search, and Azure Functions.
+![Agentic Service in Action](../../../translated_images/pcm/agent-service-in-action.34fb465c9a84659e.webp)
 
-Tools for Microsoft Foundry Agent Service fall into two groups:
+Di example wey follow dey focus only on di analysis step, using figures wey dem create for practice. E dey call di project Responses API directly, without creating agent wey go persist. [Code Interpreter](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter) need model and region wey dey support am, and e fit cost extra for container. E **no** be something we need for di lesson notebook.
 
-1. Knowledge Tools:
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/bing-grounding?tabs=python&pivots=overview" target="_blank">Grounding with Bing Search</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/file-search?tabs=python&pivots=overview" target="_blank">File Search</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/azure-ai-search?tabs=azurecli%2Cpython&pivots=overview-azure-ai-search" target="_blank">Azure AI Search</a>
-
-2. Action Tools:
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/function-calling?tabs=python&pivots=overview" target="_blank">Function Calling</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/code-interpreter?tabs=python&pivots=overview" target="_blank">Code Interpreter</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/openapi-spec?tabs=python&pivots=overview" target="_blank">OpenAPI defined tools</a>
-    - <a href="https://learn.microsoft.com/azure/ai-services/agents/how-to/tools/azure-functions?pivots=overview" target="_blank">Azure Functions</a>
-
-Agent Service allow us use all these tools as group (`toolset`). E also use `threads` wey dey keep history of messages from one conversation.
-
-Imagine say you be sales agent for company wey name na Contoso. You want build chat agent wey fit answer questions about sales data.
-
-Dis picture show how you fit use Microsoft Foundry Agent Service to analyze sales data:
-
-![Agentic Service In Action](../../../translated_images/pcm/agent-service-in-action.34fb465c9a84659e.webp)
-
-To use any of these tools with service, we fit create client and define tool or toolset. To do am for real, we fit use dis Python code. LLM fit look toolset and decide if e go use user created function, `fetch_sales_data_using_sqlite_query`, or pre-built Code Interpreter based on user request.
-
-```python 
+```python
 import os
+
 from azure.ai.projects import AIProjectClient
-from azure.identity import DefaultAzureCredential
-from fetch_sales_data_functions import fetch_sales_data_using_sqlite_query # fetch_sales_data_using_sqlite_query function which can be found in a fetch_sales_data_functions.py file.
-from azure.ai.projects.models import ToolSet, FunctionTool, CodeInterpreterTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-project_client = AIProjectClient.from_connection_string(
-    credential=DefaultAzureCredential(),
-    conn_str=os.environ["PROJECT_CONNECTION_STRING"],
-)
-
-# Initialize toolset
-toolset = ToolSet()
-
-# Initialize function calling agent with the fetch_sales_data_using_sqlite_query function and adding it to the toolset
-fetch_data_function = FunctionTool(fetch_sales_data_using_sqlite_query)
-toolset.add(fetch_data_function)
-
-# Initialize Code Interpreter tool and adding it to the toolset. 
-code_interpreter = CodeInterpreterTool()toolset.add(code_interpreter)
-
-agent = project_client.agents.create_agent(
-    model="gpt-5-mini", name="my-agent", instructions="You are helpful agent", 
-    toolset=toolset
-)
+load_dotenv()
+credential = AzureCliCredential(tenant_id=os.getenv("AZURE_TENANT_ID") or "")
+with AIProjectClient(endpoint=os.environ["AZURE_AI_PROJECT_ENDPOINT"], credential=credential) as project:
+    with project.get_openai_client() as client:
+        response = client.responses.create(
+            model=os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"],
+            tools=[{"type": "code_interpreter", "container": {"type": "auto"}}],
+            input="Use Python to calculate the mean of these quarterly sales figures: 120, 135, 128, 157.",
+        )
+        print(response.output_text)
 ```
 
-## Wetin special to consider when you dey use Tool Use Design Pattern to build AI agents wey people fit trust?
+## Wetin be di special things to consider when we use Tool Use Design Pattern to build AI agents wey people fit trust?
 
-One worry wey dey common with SQL wey LLMs generate dynamically na security, especially risk of SQL injection or bad things like to drop or damage database. Even though dis worries get meaning, you fit stop am well if you set database permissions correctly. For most databases, you fit set am as read-only. For PostgreSQL or Azure SQL, app suppose get read-only (SELECT) role.
+One common worry about SQL wey LLM generate as e dey work na security, especially di risk of SQL injection or harmful actions, like dropping or tampering with di database. Even though dis worries make sense, we fit reduce dem well by setting database access permissions properly. For most databases, dis mean setting di database to read-only. For database services like PostgreSQL or Azure SQL, dem suppose give di app read-only (SELECT) role.
 
-To run app for secure environment fit add more protection. For enterprize, data dey usually extracted and changed from operational systems to read-only database or warehouse with user-friendly schema. Dis way, data dey safe, optimized for speed and access, and app get limited read-only access.
+Running di app for secure environment dey add more protection. For enterprise situations, dem dey usually extract and transform data from operational systems into read-only database or data warehouse wey get schema wey easy to use. Dis method dey make sure say di data secure and set up for good performance and easy access, and say di app get restricted, read-only access.
 
 ## Sample Codes
+
+Complete di [Foundry notebook setup](../00-course-setup/README.md#verify-your-setup). Di Python notebook dey use local tool functions; e no need remote tool server or model API key.
 
 - Python: [Agent Framework](./code_samples/04-python-agent-framework.ipynb)
 - .NET: [Agent Framework](./code_samples/04-dotnet-agent-framework.md)
 
-## You get more questions about Tool Use Design Patterns?
+## You Get More Questions About Tool Use Design Patterns?
 
-Join [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) to meet other learners, attend office hours and get your AI Agents questions answer.
+Join di [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) to meet other learners, join office hours and get answers to your AI Agents questions.
 
 ## Additional Resources
 
 - <a href="https://microsoft.github.io/build-your-first-agent-with-azure-ai-agent-service-workshop/" target="_blank">Azure AI Agents Service Workshop</a>
 - <a href="https://github.com/Azure-Samples/contoso-creative-writer/tree/main/docs/workshop" target="_blank">Contoso Creative Writer Multi-Agent Workshop</a>
-- <a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Agent Framework Overview</a>
+- <a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Framework overview</a>
 
 ## Smoke-Testing Dis Agent (Optional)
 
-After you don learn how to deploy agents for [Lesson 16](../16-deploying-scalable-agents/README.md), you fit smoke-test dis lesson `TravelToolAgent` (e still dey call im tools and answer?) with [`tests/lesson-04-smoke-tests.json`](../../../tests/lesson-04-smoke-tests.json). See [`tests/README.md`](../tests/README.md) to know how to run am.
+After you learn how to deploy agents for [Lesson 16](../16-deploying-scalable-agents/README.md), you fit smoke-test dis lesson `TravelToolAgent` (e still dey call e tools and answer?) using [`tests/lesson-04-smoke-tests.json`](../../../tests/lesson-04-smoke-tests.json). See [`tests/README.md`](../tests/README.md) to learn how to run am.
 
 ## Previous Lesson
 

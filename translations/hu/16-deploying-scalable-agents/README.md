@@ -1,88 +1,92 @@
-# Skálázható ügynökök telepítése a Microsoft Foundryval
+# Skálázható ügynökök üzembe helyezése a Microsoft Foundryval
 
-![Skálázható ügynökök telepítése](../../../translated_images/hu/lesson-16-thumbnail.d78cace536bc5d50.webp)
+![Skálázható ügynökök üzembe helyezése](../../../translated_images/hu/lesson-16-thumbnail.d78cace536bc5d50.webp)
 
-Eddig a tanfolyamon olyan ügynököket építettél, amelyek a laptopodon futnak, egy jegyzetfüzeten belül, `az login` és néhány környezeti változó vezérlésével. Pontosan ez a helyes mód a tanulásra. Ez azonban nem a helyes mód arra, hogy egy, több ezer ügyféltől függő ügynököt működtess 3 órakor hajnalban.
+A kurzus eddigi részében olyan ügynököket készítettél, amelyek a laptopodon, egy jegyzetfüzetben futnak, és a vezérlésüket ez biztosítja: `az login` és néhány környezeti változó. Tanuláshoz pontosan ez a megfelelő módszer. Viszont nem így kell futtatni egy olyan ügynököt, amelyre ügyfelek ezrei támaszkodnak hajnali háromkor.
 
-Ez a lecke arról szól, hogy milyen szakadék van az „az én gépemen működik” és az „ez megbízhatóan és megfizethetően működik éles környezetben” között. Ezt a szakadékot a **Microsoft Foundry** és a **Microsoft Foundry Agent Service** segítségével hidaljuk át, méghozzá egy valódi ügyféltámogatási ügynök felépítésével, amely eszközökkel, visszakereséssel, memóriával, értékeléssel és monitorozással rendelkezik.
+Ez a lecke az „az én gépemen működik” és az „éles környezetben megbízhatóan és megfizethetően működik” közötti különbségről szól. Ezt a különbséget a következők használatával hidaljuk át: **Microsoft Foundry** és a **Microsoft Foundry Agent Service**, és egy valódi ügyfélszolgálati ügynököt építünk eszközökkel, adat-visszakereséssel, memóriával, kiértékeléssel és monitorozással.
 
 ## Bevezetés
 
-Ez a lecke a következőket fogja lefedni:
+Ebben a leckében a következőket vesszük át:
 
-- A **prototípus ügynök** és a **telepített ügynök** közötti különbséget, és hogy a váltás főként a modell körüli *minden másról* szól.
-- Ügynökök **telepítési mintáit**: kliens által hosztolt, szolgáltatás által hosztolt (Hosted Agents), és munkafolyamat-orchestrált.
-- Az **ügynök életciklusát** a Microsoft Foundryban — létrehozás, verziózás, telepítés, értékelés, megfigyelés, megszüntetés.
-- **Skálázási stratégiák**: modellirányítás, gyorsítótárazás, egyidejűség és állapotmentes dizájn.
-- **Megfigyelhetőség** OpenTelemetry-vel és Foundry-tracinggel.
-- **Költségoptimalizálás** modellválasztással, irányítással és értékelési kapukkal.
-- **Vállalati szempontok**: irányítás, emberi jóváhagyás, és MCP szerverek biztonságos futtatása éles környezetben.
+- A különbség a **prototípus-ügynök** és az **üzembe helyezett ügynök**, között, és hogy az átállás miért szól leginkább minden másról, ami *a* modellt körülveszi.
+- **Ügynökök üzembe helyezési mintái** az ügynökökhöz: kliens által üzemeltetett, szolgáltatás által üzemeltetett (Hosted Agents)és munkafolyamatok által vezérelt.
+- Az **ügynök életciklusa** a Microsoft Foundryban — létrehozás, verziókezelés, üzembe helyezés, kiértékelés, megfigyelés, kivezetés.
+- **Skálázási stratégiák**: modellirányítás, gyorsítótárazás, párhuzamosság és állapot nélküli tervezés.
+- **Megfigyelhetőség** OpenTelemetryvel és Foundry-nyomkövetéssel.
+- **Költségoptimalizálás** modellválasztással, irányítással és kiértékelési kapukkal.
+- **Vállalati szempontok**: irányítás, emberi jóváhagyás és MCP-kiszolgálók biztonságos futtatása éles környezetben.
 
 ## Tanulási célok
 
-A lecke elvégzése után tudni fogod, hogyan:
+A lecke elvégzése után tudni fogod, hogyan kell:
 
-- Válassz megfelelő telepítési mintát egy adott ügynök munkaterheléshez.
-- Telepíts egy ügynököt a Microsoft Foundry Agent Service-re úgy, hogy verziózott, irányított és megfigyelhető legyen.
-- Ösztönözz egy ügynököt tracingre és kapcsolj be egy értékelési folyamatot, amely minden kiadás előtt lefut.
-- Alkalmazz modellirányítást és gyorsítótárazást a késleltetés és költség alacsonyan tartásához skálázás esetén.
-- Adj hozzá emberi jóváhagyási kaput magas kockázatú műveleteknél, és integrálj MCP szervert biztonságos éles üzemmódban.
+- Kiválasztani az adott ügynöki feladathoz megfelelő üzembe helyezési mintát.
+- Ügynököt üzembe helyezni a Microsoft Foundry Agent Service-ben úgy, hogy verziókezelhető, irányított és megfigyelhető legyen.
+- Nyomkövetéssel ellátni egy ügynököt, és olyan kiértékelési folyamatot bekötni, amely minden kiadás előtt lefut.
+- Modellirányítást és gyorsítótárazást alkalmazni a késleltetés és a költségek kordában tartására nagy léptékben.
+- Emberi jóváhagyási kaput beiktatni a magas kockázatú műveletekhez, és MCP-kiszolgálót éles környezetben biztonságosan integrálni.
 
 ## Előfeltételek
 
-Feltételezzük, hogy az előző leckék elvégzése után jártas vagy:
+A lecke feltételezi, hogy elvégezted a korábbi leckéket, és magabiztosan használod a következőket:
 
-- Ügynökök építése a [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) segítségével (14. lecke).
-- [Eszközhasználat](../04-tool-use/README.md) (4. lecke) és [Agentic RAG](../05-agentic-rag/README.md) (5. lecke).
-- [Ügynök memória](../13-agent-memory/README.md) (13. lecke) és [Agentic Protokollok / MCP](../11-agentic-protocols/README.md) (11. lecke).
-- [Megfigyelhetőség és értékelés](../10-ai-agents-production/README.md) (10. lecke) — erre a leckére épít közvetlenül.
+- Ügynökök építése a következővel: [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (14. lecke).
+- [Eszközhasználat](../04-tool-use/README.md) (4. lecke) és [ügynökalapú RAG](../05-agentic-rag/README.md) (5. lecke).
+- [Ügynökmemória](../13-agent-memory/README.md) (13. lecke) és [Ügynökprotokollok / MCP](../11-agentic-protocols/README.md) (11. lecke).
+- [Megfigyelhetőség és kiértékelés](../10-ai-agents-production/README.md) (10. lecke) — ez a lecke közvetlenül erre épül.
 
-Szükséged lesz továbbá:
+A következőkre is szükséged lesz:
 
-- Egy **Azure előfizetésre** és egy **Microsoft Foundry projektre**, amely legalább egy telepített csevegő modellt tartalmaz.
-- Az **Azure CLI** hitelesítésre (`az login`).
-- Python 3.12+-ra és az adattárban lévő csomagokra [`requirements.txt`](../../../requirements.txt).
+- Egy **Azure-előfizetésre** és egy **Microsoft Foundry-projektre** legalább egy üzembe helyezett csevegőmodellel.
+- A **Azure CLI-re** bejelentkezve a projekt könyvtárába, valamint a projekten a következő szerepkörrel: **Foundry User** Kövesd a [kurzus beállítási és bejelentkezési ellenőrzéseit](../00-course-setup/README.md#verify-your-setup).
+- Python 3.12+ és a tárolóban található csomagok [`requirements.txt`](../../../requirements.txt).
 
-## Prototípusról a termelésre: mi változik valójában
+Egy üzembe helyezés és a memóriában tárolt szabályadatok elegendők a teljes jegyzetfüzethez. Ha két irányítási szintet szeretnél kipróbálni, állítsd be a következőket: `AZURE_AI_SMALL_MODEL` és `AZURE_AI_LARGE_MODEL` valódi üzembe helyezési nevekre ugyanabban a projektben. Az opcionális Azure AI Search használatához add meg mindkettőt: `AZURE_SEARCH_SERVICE_ENDPOINT` és egy csak olvasásra jogosító lekérdezési kulcsot a következőben: `AZURE_SEARCH_API_KEY`. A meglévő indexnek (`contoso-policies`vagy `AZURE_SEARCH_INDEX_NAME`) kereshető szabályszöveget kell tartalmaznia, és azt lekérdezhető `content` mezőben kell visszaadnia. A jegyzetfüzet lekérdezi az indexet, de nem hozza létre és nem tölti fel.
 
-Egy prototípus ügynök és egy éles ügynök ugyanazt az alapvető ciklust használja — problémamegoldás, eszközök hívása, válaszadás. Ami változik, az a ciklus köré csomagolt minden más. A modell talán a termelési ügynök 20%-a; a másik 80% az operációs váz.
+## A prototípustól az éles környezetig: mi változik valójában?
 
-| Szempont | Prototípus | Termelés |
+A prototípus- és az éles ügynök ugyanazt az alapvető ciklust használja: következtetés, eszközhívás, válaszadás. Az változik, ami ezt a ciklust körülveszi. Egy éles ügynöknek talán csak a 20%-át teszi ki a modell; a fennmaradó 80% az üzemeltetési váz.
+
+| Szempont | Prototípus | Éles környezet |
 | --- | --- | --- |
-| **Hosztolás** | A jegyzetfüzetedben fut | Szolgáltatásként fut, verziózott és kiterjesztett |
-| **Azonosítás** | A te `az login` tokened | Kezelt azonosítás, scoped RBAC-kal |
-| **Állapot** | Memóriában, újraindításkor elveszik | Külső tárolású (szál tároló, memória szolgáltatás) |
-| **Hiba** | Látod a tracebacket | Újrapróbálkozás, visszaesés, dead-letter, riasztás |
-| **Költség** | "Pár cent" | Kérésenként követett, irányított, gyorsítótárazott, költségvetett |
-| **Minőség** | Kézzel átnézett kimenet | Automatikusan értékelt minden kiadás előtt |
-| **Bizalom** | Minden műveletet jóváhagysz | Szabályzat + emberi jóváhagyás kockázatos műveletekhez |
+| **Üzemeltetés** | A jegyzetfüzetedben fut | Üzemeltetett szolgáltatásként fut, verziózva és fokozatosan bevezetve |
+| **Identitás** | A te `az login` tokened | Hatókörökkel korlátozott RBAC-ot használó felügyelt identitás |
+| **Állapot** | Memóriában tárolódik, újraindításkor elvész | Külső tárolóban (beszélgetésszál-tároló, memóriaszolgáltatás) |
+| **Hiba** | Te látod a veremkiírást | Újrapróbálkozások, tartalékmegoldások, holtbetűsor, riasztások |
+| **Költség** | „Csak néhány cent” | Kérésenként nyomon követve, irányítva, gyorsítótárazva, költségkerethez kötve |
+| **Minőség** | Szemre ellenőrzöd a kimenetet | Minden kiadás előtt automatikusan kiértékelve |
+| **Bizalom** | Minden műveletet jóváhagysz | Szabályzat és emberi felügyelet a kockázatos műveleteknél |
 
-Tartsd szem előtt ezt a táblázatot. Az alábbi szakaszok mindegyike ezek közül az egyiket térképezi fel.
+Tartsd észben ezt a táblázatot. Az alábbi szakaszok mindegyike ezen sorok egyikéhez kapcsolódik.
 
-## Ügynök telepítési minták
+## Ügynökök üzembe helyezési mintái
 
-Három mintát fogsz használni, gyakran kombinálva.
+Három mintát fogsz használni, gyakran egymással kombinálva.
 
-### 1. Kliens által hosztolt ügynökök
+Éles futtatókörnyezet választása előtt hasonlítsd össze a következőket: [A Microsoft ügynöktípusai röviden a 02. leckében](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance). Válassz Foundry promptügynököt, ha elegendő a modell, az utasítások és az eszközök használata; válassz üzemeltetett ügynököt, ha saját keretrendszerre, állapotra, middleware-re vagy többügynökös vezénylésre van szükséged. A Microsoft Copilot harness-szel használt promptügynök (előzetes verziója) felügyelt, többlépéses fájl-, eszköz- és készségműveleteket tesz lehetővé, de a Microsoft nem javasolja ezt az előzetes verziót éles számítási feladatokhoz. A harness egy promptügynök futtatókörnyezeti választása, nem külön ügynöktípus.
 
-Az ügynök objektum *a te* alkalmazásfolyamatodban él. A kódod közvetlenül hívja a modell szolgáltatót; a problémamegoldó ciklus a szolgáltatásodban fut. Ezt használtuk minden korábbi leckében.
+### 1. Kliens által üzemeltetett ügynökök
 
-- **Használd akkor, ha** teljes ellenőrzésre van szükséged a ciklus fölött, egyedi middleware-re, vagy az ügynököt egy meglévő backendbe ágyazod.
-- **Hátrány**: az skálázásról, állapotról és ellenállóságról neked kell gondoskodnod.
+Az ügynökobjektum a *saját* alkalmazásfolyamatodban él. A kódod közvetlenül hívja a modellszolgáltatót; a következtetési ciklus a szolgáltatásodban fut. Ezt csináltuk az összes korábbi leckében.
 
-### 2. Hosztolt ügynökök (Foundry Agent Service)
+- **Akkor használd, ha** teljes irányítást szeretnél a ciklus felett, egyéni middleware-re van szükséged, vagy az ügynököt egy meglévő háttérrendszerbe ágyazod.
+- **Hátránya**: hogy a skálázásról, az állapotról és a rugalmasságról neked kell gondoskodnod.
 
-Az ügynök *erőforrásként van regisztrálva* a Microsoft Foundryban. A Foundry hosztolja a problémamegoldó ciklust, tárolja a szálakat, érvényesíti a tartalombiztonságot és RBAC-ot, és láthatóvá teszi az ügynököt a Foundry portálon. Az alkalmazásod vékony klienssé válik, amely szálakat hoz létre és olvassa a válaszokat.
+### 2. Üzemeltetett ügynökök (Foundry Agent Service)
 
-- **Használd akkor, ha** tartósságot, beépített megfigyelhetőséget, irányítást és kisebb operációs felületet szeretnél.
-- **Hátrány**: kevesebb alacsony szintű kontroll a menedzselt futtatókörnyezetért cserébe.
+Csomagold konténerbe a saját ügynökkódodat és keretrendszeredet. A kódod kezeli a következtetési ciklust és a vezénylést; a Foundry futtatja a konténert, és biztosítja a végpontot, az identitást, a skálázást és a megfigyelhetőséget. Ez eltér a promptügynöktől, amelynél a Foundry a vezénylést is kezeli.
 
-### 3. Ügynök munkafolyamatok
+- **Akkor használd, ha** saját keretrendszerre, állapotra, middleware-re vagy többügynökös vezénylésre van szükséged Foundry által felügyelt üzemeltetéssel.
+- **Hátránya**: hogy az ügynök logikáját és függőségeit továbbra is neked kell karbantartanod, még akkor is, ha a Foundry kezeli az üzemeltetést.
 
-Több ügynököt (és eszközt) komponálnak egy gráffá explicit vezérlési folyamattal — szekvenciális lépések, elágazások, emberi jóváhagyási pontok és tartós ellenőrző pontok, amelyek megállíthatók és folytathatók. Ez a Microsoft Agent Framework **Workflows** képessége telepítési skálán alkalmazva.
+### 3. Ügynöki munkafolyamatok
 
-- **Használd akkor, ha** egy feladat több specializált ügynököt igényel vagy jóváhagyási lépést a közepén.
-- **Hátrány**: több mozgó rész, szükség van orchestrációs szintű megfigyelhetőségre.
+Több ügynök (és eszköz) alkot egy gráfot, amelynek explicit vezérlési folyamata van — egymást követő lépések, elágazások, emberi jóváhagyási csomópontok, valamint tartós ellenőrzőpontok, amelyeknél a folyamat szüneteltethető és folytatható. Ez a Microsoft Agent Framework **Workflows** képessége, éles üzembe helyezési léptékben alkalmazva.
+
+- **Akkor használd, ha** egy feladat több specializált ügynököt érint, vagy közben jóváhagyási lépésre van szükség.
+- **Hátránya**: hogy több az összetevő, és a vezénylés szintjén is megfigyelhetőségre van szükség.
 
 ```mermaid
 flowchart TB
@@ -91,7 +95,7 @@ flowchart TB
     end
     subgraph P2[Hosted Agent]
         A2[Thin Client] --> F2[Foundry Agent Service]
-        F2 --> M2[Model + Tools + Thread Store]
+        F2 --> M2[Your Container: Agent Loop + Model and Tool Calls]
     end
     subgraph P3[Agent Workflow]
         A3[Orchestrator] --> S1[Triage Agent]
@@ -103,7 +107,7 @@ flowchart TB
 
 ## Az ügynök életciklusa a Microsoft Foundryban
 
-Az ügynök telepítése nem egyszeri `push`. Ez egy ciklus, és nagyon hasonlít a szoftver kiadási ciklusára, mert pontosan az.
+Az ügynök üzembe helyezése nem egyszeri `push`. Ez egy ciklus, amely nagyon hasonlít egy szoftverkiadási ciklusra, mert pontosan erről van szó.
 
 ```mermaid
 flowchart LR
@@ -117,19 +121,19 @@ flowchart LR
     Deploy --> Retire[Retire old version]
 ```
 
-A kulcsötlet, amely az [10. leckéből](../10-ai-agents-production/README.md) származik: **az offline értékelés kapu, nem utólagos gondolat.** Egy új ügynök verzió nem kerül szállításra, hacsak nem teljesíti az értékelési küszöböket. Az online megfigyelhetőség pedig visszacsatolja a valós világban történt hibákat az offline tesztkészletedbe. Ez az egész ciklus.
+A 10. leckéből átvett legfontosabb gondolat: [10. lecke](../10-ai-agents-production/README.md): **az offline kiértékelés kapu, nem utólagos teendő.** Az ügynök új verziója csak akkor kerül kiadásra, ha teljesíti a kiértékelési küszöbértékeket. Az online megfigyelhetőség ezután visszacsatolja a valós hibákat az offline tesztkészletbe. Ez a teljes ciklus.
 
 ## Skálázási stratégiák
 
-Az ügynök skálázása különbözik egy állapotmentes web API skálázásától, mert minden kérés több drága modell- és eszközhívást indíthat. Négy technika viszi a terhelés nagy részét.
+Az ügynök skálázása eltér egy állapot nélküli webes API skálázásától, mert minden kérés több költséges modell- és eszközhívást is kiválthat. A terhelés nagy részét négy technika kezeli.
 
-**Állapotmentes kéréskezelés.** Ne tárolj felhasználónkénti állapotot a folyamatod memóriájában. Tárold a beszélgetési szálakat a Foundry száltárolójában vagy memória szolgáltatásban, hogy bármelyik példány kezelni tudjon bármelyik kérést. Ez teszi lehetővé a vízszintes skálázást — példányok hozzáadása, ragadós munkamenetek nélkül.
+**Állapot nélküli kérések kezelése.** Ne tárolj felhasználónkénti állapotot a folyamatod memóriájában. A beszélgetésszálakat tárold a Foundry száltárolójában vagy egy memóriaszolgáltatásban, hogy bármelyik példány bármelyik kérést kezelhesse. Ez teszi lehetővé a horizontális skálázást — több példány hozzáadását, ragadós munkamenetek nélkül.
 
-**Modellirányítás.** Nem minden kérésnek kell a legerősebb (és legdrágább) modell. Egyszerű kéréseket — szándékosztályozás, rövid tényszerű válaszok — irányíts kis, gyors modellhez, és hagyd a nagy modellt az igazi érvelésre. A Foundry **Model Router** ezt megteszi helyetted, vagy te is csinálhatsz egy könnyű osztályozót. A DIY verziót a laborban építed meg.
+**Modellirányítás.** Nem minden kéréshez kell a legnagyobb képességű (és legdrágább) modell. Az egyszerű kéréseket — például a szándék besorolását és a rövid, tényszerű válaszokat — irányítsd egy kicsi, gyors modellhez, a nagy modellt pedig tartsd fenn a valódi következtetést igénylő feladatokra. A Foundry **Model Router** ezt elvégezheti helyetted, vagy magad is megvalósíthatsz egy egyszerű osztályozót. A laborban elkészíted a saját változatodat.
 
-**Válasz gyorsítótárazás.** Sok támogatási kérdés közel azonos („hogyan állíthatom vissza a jelszavam?”). Gyorsítótárazd a gyakori kérdések válaszait, és szolgáld ki anélkül, hogy elérnéd a modellt. Még egy szerény cache találati arány is jelentősen csökkenti a költséget és a késleltetést.
+**Válaszok gyorsítótárazása.** Sok ügyfélszolgálati kérdés majdnem azonos („Hogyan állíthatom vissza a jelszavamat?”). A gyakori kérdésekre adott válaszokat tárold gyorsítótárban, és szolgáld ki őket anélkül, hogy egyáltalán meghívnád a modellt. Már egy mérsékelt gyorsítótár-találati arány is érezhetően csökkenti a költségeket és a késleltetést.
 
-**Egyidejűség és vissznyomás.** A modellszolgáltatóknak sebességkorlátozásaik vannak. Korlátozd az egyidejűséget, használj exponenciális visszakísérletezést, és hibakezelj szépen (egy sorban álló „dolgozunk rajta” válasz jobb egy 500-nál).
+**Párhuzamosság és visszanyomás.** A modellszolgáltatók sebességkorlátokat alkalmaznak. Korlátozd a párhuzamosságot, használj exponenciális késleltetésű újrapróbálkozásokat, és kezeld elegánsan a hibákat (egy sorba állított „már dolgozunk rajta” válasz jobb, mint egy 500-as hibakód).
 
 ```mermaid
 flowchart LR
@@ -145,11 +149,11 @@ flowchart LR
 
 ## Megfigyelhetőség éles környezetben
 
-Amit nem látsz, azt nem tudod működtetni. Ahogy a 10. leckében tárgyaltuk, a Microsoft Agent Framework natívan ad ki **OpenTelemetry** trace-eket — minden modellhívás, eszközmeghívás és orkesztrációs lépés egy span lesz. Élesben ezek a span-ek kiexportálhatók Microsoft Foundryba (vagy bármely OTel-kompatibilis háttérbe), hogy:
+Azt nem tudod üzemeltetni, amit nem látsz. A 10. leckében bemutatottak szerint a Microsoft Agent Framework natív módon bocsát ki **OpenTelemetry** nyomkövetéseket — minden modellhívás, eszközhívás és vezénylési lépés egy-egy span lesz. Éles környezetben ezeket a spaneket a Microsoft Foundryba (vagy bármely OTel-kompatibilis háttérrendszerbe) exportálod, így a következőket teheted:
 
-- Egyetlen ügyfélpanaszt végigkövess modell- és eszközmeghívásokon keresztül.
-- Idővel nyomon kövesd a p50/p95 késleltetést és költséget kérésenként.
-- Hibaarány csúcsokat és költséganomáliákat jelezz a felhasználók (vagy a pénzügyi csapat) előtt.
+- Végigkövethetsz egyetlen ügyfélpanaszt az összes modell- és eszközhíváson keresztül.
+- Nyomon követheted a p50-es/és p95-ös késleltetést, valamint a kérésenkénti költséget az idő függvényében.
+- Riasztást kaphatsz a hibaarány hirtelen növekedéséről és a költségek rendellenes alakulásáról, mielőtt a felhasználók (vagy a pénzügyi csapatod) észrevennék.
 
 ```python
 from agent_framework.observability import get_tracer
@@ -162,25 +166,25 @@ with tracer.start_as_current_span("support_request") as span:
     # agent execution is traced automatically inside this span
 ```
 
-Az olyan attribútumok, mint a `customer.tier` és a `routed.model`, azok, amelyek egy falnyi trace-et feleletre váró kérdésekké alakítanak („a vállalati ügyfeleket túl gyakran irányítja a rendszer a kis modellhez?”).
+Az olyan attribútumok, mint a `customer.tier` és a `routed.model` teszik a nyomkövetések hosszú listáját megválaszolható kérdésekké („Túl gyakran irányítjuk a vállalati ügyfeleket a kisebb modellhez?”).
 
 ## Költségoptimalizálás
 
-A költség a termelési ügynököknél leginkább a tokenekből adódik. Három befolyásoló faktor, fontossági sorrendben:
+Az éles ügynökök költségét leginkább a tokenek határozzák meg. Három beavatkozási lehetőség van, hatásuk szerinti sorrendben:
 
-1. **Megfelelő méretű modell.** Egy kis modell, amely átmegy az értékelési kapun, szinte mindig olcsóbb, mint egy nagy modell, amely szintén átmegy. Használd az értékelést arra, hogy *bizonyítsd*, hogy a kis modell elég jó, ahelyett, hogy alapból a legnagyobb modellt választanád biztonsági okokból.
-2. **Irányítás összetettség alapján.** Ahogy korábban — csak azoknak a kéréseknek fizess nagy modelles árakat, amelyek ténylegesen nagy modelles érvelést igényelnek.
-3. **Erőteljes gyorsítótárazás.** A legolcsóbb modellhívás az, amit sosem csinálsz meg.
+1. **Válassz a feladathoz illő modellt.** Egy kiértékelési kapun átjutó kis modell szinte mindig olcsóbb, mint egy ugyanígy átjutó nagy modell. A kiértékeléssel *bizonyítsd be,* hogy a kis modell elég jó, ahelyett, hogy óvatosságból alapértelmezés szerint a legnagyobb modellt választanád.
+2. **Irányíts a feladat összetettsége szerint.** A fentiek szerint — csak azoknál a kéréseknél fizess nagy modellre jellemző árat, amelyek nagy modell általi következtetést igényelnek.
+3. **Gyorsítótárazz, ahol csak lehet.** A legolcsóbb modellhívás az, amelyet el sem indítasz.
 
-Az értékelési kapuk és költségkontroll ugyanannak a fegyelemnek két oldala: az értékelés megmondja a *minőségi alsó határt*, az irányítás és gyorsítótárazás pedig a költséget tartja olyan közel ehhez az alsó határhoz, amennyire csak lehet.
+A kiértékelési kapuk és a költségszabályozás ugyanannak a gyakorlatnak két nézete: a kiértékelés megmondja a *minőségi alsó határt,*, az irányítás és a gyorsítótárazás pedig segít, hogy a lehető legközelebb maradj ehhez az alsó határhoz a *költség* tekintetében.
 
-## Vállalati telepítési szempontok
+## Vállalati üzembe helyezési szempontok
 
-**Irányítás.** A Hosted Agents örökli a Foundry RBAC-ját, tartalombiztonságát és audit naplózását. Adj minden ügynöknek olyan kezelt identitást, amely a szükséges minimális jogosultságokkal rendelkezik — csak olvasási jogosultság a tudásbázishoz, korlátozott hozzáférés a jegyrendszer API-hoz, semmi több.
+**Irányítás.** Az üzemeltetett ügynökök öröklik a Foundry RBAC-beállításait, tartalombiztonságát és naplózási funkcióit. Minden ügynöknek a szükséges legkisebb jogosultságot biztosító felügyelt identitást adj — csak olvasási hozzáférést a tudásbázishoz, korlátozott hozzáférést a jegykezelő API-hoz, és semmi többet.
 
-**Ember a folyamatban.** Bizonyos műveletek túl kockázatosak az automatikus végrehajtáshoz — visszatérítés kiadása, fiók törlése, jogi csapat bevonása. A Microsoft Agent Framework támogatja az **jóváhagyást igénylő** eszközöket: az ügynök javasolja a műveletet, a végrehajtás szünetel, egy ember jóváhagyja vagy elutasítja, majd a munkafolyamat folytatódik. Ezt a primitívet már láttad a [6. leckében](../06-building-trustworthy-agents/README.md); itt telepíted.
+**Emberi felügyelet.** Egyes műveletek túlságosan jelentősek ahhoz, hogy teljesen automatizáljuk őket — például a visszatérítés kiadása, egy fiók törlése vagy egy ügy jogi csapathoz továbbítása. A Microsoft Agent Framework támogatja a következőket: **jóváhagyást igénylő** eszközök: az ügynök javaslatot tesz a műveletre, a végrehajtás szünetel, egy ember jóváhagyja vagy elutasítja, majd a munkafolyamat folytatódik. Az alapvető megoldással a [6. leckében](../06-building-trustworthy-agents/README.md)ismerkedtél meg; itt üzembe helyezed.
 
-**MCP élesben.** Az [MCP](../11-agentic-protocols/README.md) lehetővé teszi, hogy az ügynök külső eszközöket használjon szabványos interfészen keresztül. Éles környezetben minden MCP szervert megbízhatatlan határként kezelj: rögzítsd a szerver verzióját, futtasd scoped identitással, ellenőrizd az outputokat, és soha ne adj ki neki titkokat. Egy MCP szerver függőség, a függőségeket pedig javítják, auditálják és korlátozzák.
+**MCP éles környezetben.** [Az MCP](../11-agentic-protocols/README.md) lehetővé teszi az ügynök számára, hogy szabványos felületen keresztül használjon külső eszközöket. Éles környezetben minden MCP-kiszolgálót kezelj nem megbízható határfelületként: rögzítsd a kiszolgáló verzióját, futtasd korlátozott jogosultságú identitással, ellenőrizd a kimeneteit, és soha ne tegyél elérhetővé számára titkos adatokat. Az MCP-kiszolgáló függőség, a függőségeket pedig frissíteni, auditálni és sebességkorlátozni kell.
 
 ```mermaid
 flowchart TB
@@ -205,24 +209,24 @@ flowchart TB
     end
 ```
 
-Ezek a három diagram — fejlesztés, telepítés, futási idő — ugyanaz az ügynök a három életszakaszában. A következő labor segít megépíteni ezt.
+Ez a három ábra — a fejlesztés, az üzembe helyezés és a futás — ugyanazt az ügynököt mutatja életének három szakaszában. A következő labor végigvezet a felépítésén.
 
-## Gyakorlati labor: Egy éles környezetre kész ügyféltámogatási ügynök
+## Gyakorlati labor: éles használatra kész ügyfélszolgálati ügynök
 
-Nyisd meg a [`code_samples/16-python-agent-framework.ipynb`](./code_samples/16-python-agent-framework.ipynb) fájlt, és haladj végig rajta teljesen. Összeállítasz egy **Contoso ügyféltámogatási ügynököt**, amibe a termelési szempontok mindegyike be van kötve:
+Nyisd meg a következőt: [`code_samples/16-python-agent-framework.ipynb`](./code_samples/16-python-agent-framework.ipynb) és dolgozd végig az elejétől a végéig. Összeállítasz egy **Contoso ügyfélszolgálati ügynököt,** amelybe minden éles környezeti szempont be van kötve:
 
-1. **Eszköz hívás** — rendelés állapotának lekérdezése és támogatási jegyek megnyitása.
-2. **RAG** — irányelvekre adott válaszok tudásbázisból (Azure AI Search, memóriában lévő visszaeséssel, hogy a jegyzetfüzet Search erőforrás nélkül fusson).
-3. **Memória** — megjegyzi az ügyfelet a beszélgetés fordulói között.
-4. **Modellirányítás** — egy összetettségi osztályozó minden kérést kis vagy nagy modellhez irányít.
-5. **Válasz gyorsítótárazás** — ismétlődő kérdéseket gyorsítótárból szolgál ki.
-6. **Emberi jóváhagyás** — küszöbérték feletti visszatérítések emberi jóváhagyásra várnak.
-7. **Értékelési folyamat** — egy kis offline tesztkészlet pontozza az ügynököt és kiadási kapuként működik.
-8. **Megfigyelhetőség** — OpenTelemetry trace minden kérés körül.
+1. **Eszközhívás** — rendelési állapot lekérdezése és támogatási jegyek megnyitása.
+2. **RAG** — szabályzattal kapcsolatos kérdések megválaszolása egy tudásbázisból (Azure AI Search használatával, memóriában tárolt tartalékmegoldással, így a jegyzetfüzet Search-erőforrás nélkül is fut).
+3. **Memória** — az ügyfél megjegyzése a beszélgetés fordulói között.
+4. **Modellirányítás** — egy összetettségi osztályozó kis vagy nagy modellhez irányítja az egyes kéréseket.
+5. **Válaszok gyorsítótárazása** — az ismétlődő kérdések kiszolgálása a gyorsítótárból.
+6. **Emberi jóváhagyás** — egy küszöbérték feletti visszatérítésnél a folyamat emberi jóváhagyásra vár.
+7. **Kiértékelési folyamat** — egy kis offline tesztkészlet pontozza az ügynököt, és kiadási kapuként működik.
+8. **Megfigyelhetőség** — OpenTelemetry-nyomkövetés minden kérés körül.
 
-### Áttekintés
+### Végigvezetés
 
-A jegyzetfüzet úgy van felépítve, hogy minden termelési szempont önálló, futtatható szakasz legyen. A lényege a routing-plus-caching kéréskezelő:
+A jegyzetfüzet úgy van felépítve, hogy minden éles környezeti szempontot külön, futtatható szakasz mutasson be. A középpontjában az irányítást és a gyorsítótárazást egyesítő kéréskezelő áll:
 
 ```python
 async def handle_support_request(query: str, customer_id: str) -> str:
@@ -245,7 +249,7 @@ async def handle_support_request(query: str, customer_id: str) -> str:
     return response.text
 ```
 
-A kiadást védő értékelési kapu így néz ki:
+A kiadást védő kiértékelési kapu így néz ki:
 
 ```python
 async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
@@ -259,18 +263,18 @@ async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
     return pass_rate >= threshold  # only deploy if the gate passes
 ```
 
-Olvass el minden sort — a jegyzetfüzet szándékosan tartja kicsire a primitíveket, hogy semmi ne legyen elrejtve egy framework-hívás mögött.
+Olvass el minden sort — a jegyzetfüzet szándékosan egyszerűen tartja az alapvető elemeket, hogy semmi ne rejtőzzön el egy keretrendszerhívás mögött.
 
-## Telepített ügynök érvényesítése füst tesztekkel
+## Üzembe helyezett ügynök ellenőrzése füsttesztekkel
 
-A fenti értékelési kapu *offline* lefut az ügynök objektumon. Amint az ügynök Hosted Agent-ként telepítve van, egy további, még olcsóbb ellenőrzésre van szükség: **a telepített végpont tényleg válaszol-e?**
+A fenti kiértékelési kapu *offline* futtatja az ügynökobjektumon. Miután az ügynököt Hosted Agentként üzembe helyezted, még egy, ennél is olcsóbb ellenőrzésre van szükséged: **valóban válaszol az üzembe helyezett végpont??**
 
-A „sikeres” telepítés csak azt bizonyítja, hogy a vezérlési sík elfogadta a definíciót — nem bizonyítja, hogy az ügynök válaszol. Egy hiányzó függőség, rossz modellirányítás vagy lejárt kapcsolat zöld telepítést eredményezhet, amely semmit sem ad vissza. Egy **füst teszt** ezt másodpercek alatt elkapja, minden telepítésnél, anélkül, hogy a teljes értékelést költségeznéd.
+A „sikeres” telepítés csak azt bizonyítja, hogy a vezérlősík elfogadta a definíciót — azt nem, hogy az ügynök válaszol is. Egy hiányzó függőség, egy hibás modellútválasztás vagy egy lejárt kapcsolat olyan zöld telepítést eredményezhet, amely semmit sem ad vissza. Egy **füstteszt** ezt másodpercek alatt észleli minden telepítéskor, egy teljes körű kiértékelés költsége nélkül.
 
-Ez a tárház egy készen álló füstmérési csővezetéket tartalmaz, amely az [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test) GitHub Action alapjaira épül:
+Ez a tárház egy azonnal használható füstteszt-folyamatot tartalmaz, amely erre épül: [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test) GitHub Action:
 
-- **Katalógus** — [`tests/lesson-16-smoke-tests.json`](../../../tests/lesson-16-smoke-tests.json) tartalmaz promptokat és igazolásokat a Contoso ügyféltámogatási ügynökhöz (megalapozott szabályzati válaszok, rendelés lekérdezés, témakövetés és többfordulós beszélgetési folytonosság). Más leckék ügynökeinek katalógusai ezzel együtt élnek — lásd [`tests/README.md`](../tests/README.md).
-- **Munkafolyamat** — [`.github/workflows/smoke-test.yml`](../../../.github/workflows/smoke-test.yml) Azure OIDC-vel jelentkezik be és POST-olja az összes promptot az ügynök válasz végpontjára, meghibásodás esetén a feladatot elutasítva.
+- **A katalógus** — [`tests/lesson-16-smoke-tests.json`](../../../tests/lesson-16-smoke-tests.json) a Contoso ügyfélszolgálati ügynökéhez tartalmaz promptokat és állításokat (szakpolitikai kérdésekre adott, megalapozott válaszokhoz, rendeléslekérdezéshez, a témánál maradáshoz és a többfordulós beszélgetések folytonosságához). A többi lecke ügynökeihez tartozó katalógusok is mellette találhatók — lásd a [`tests/README.md`](../tests/README.md).
+- **Munkafolyamat** — [`.github/workflows/smoke-test.yml`](../../../.github/workflows/smoke-test.yml) Azure OIDC-vel jelentkezik be, majd minden promptot POST-kéréssel elküld az ügynök Responses végpontjára, és bármelyik ellenőrzés sikertelensége esetén meghiúsítja a feladatot.
 
 ```yaml
 - name: Smoke-test hosted agent
@@ -281,120 +285,132 @@ Ez a tárház egy készen álló füstmérési csővezetéket tartalmaz, amely a
     tests_file: tests/lesson-16-smoke-tests.json
 ```
 
-Futtassa az **Actions** fülről, miután az ügynök telepítve lett, megadva a Foundry projekt végpontját és az ügynök nevét. A szövetséges identitásnak a **Azure AI User** szerepre van szüksége a Foundry projekt hatókörében. Gondoljon a rétegekre úgy, mint egy piramisra: a füstpróbák (elérhető és válaszol?) minden telepítéskor futnak, az offline értékelés (elég jó a kiadásra?) a promóció előtt, az online értékelés (hogyan teljesít a valós környezetben?) folyamatosan fut.
+Az **Actions** lapon futtasd, miután telepítetted az ügynököt, és add meg a Foundry-projekt végpontját és az ügynök nevét. A federált identitás az ügynök módosítása nélkül hívja meg a végpontot: rendeld hozzá ezt: **Foundry Agent Consumer** az ügynökhöz, vagy a projekthez, ha több ügynököt szeretnél tesztelni. A rétegeket piramisként képzeld el: a füsttesztek azt vizsgálják, hogy (elérhető és válaszol-e?) minden telepítéskor futnak, az offline kiértékelés azt vizsgálja, hogy (elég jó-e az éles használathoz?) az élesítés előtt fut, az online kiértékelés pedig azt vizsgálja, hogy (hogyan teljesít a való életben?) folyamatosan fut.
 
-## Tudásellenőrzés
+## Ellenőrző kérdések
 
-Tesztelje megértését, mielőtt továbblép a feladatra.
+Mielőtt továbblépnél a feladatra, ellenőrizd, mennyire értetted meg az anyagot.
 
-**1. Körülbelül mennyi egy éles ügynök „modell”, és mi a maradék?**
+**1. Nagyjából mekkora része egy éles ügynöknek „maga a modell”, és miből áll a többi rész?**
 
 <details>
 <summary>Válasz</summary>
 
-A modell a rendszer kisebb része — gyakran kb. 20%-nak tekintik. A maradék az operatív váz: hosztolás és verziókezelés, azonosítás és RBAC, külső állapot, hibakezelés, költségkövetés, értékelés és emberi beavatkozás. A produção-ba lépés főként arról szól, hogy mindent a gondolkodási ciklus *köré* építsen.
+A modell a rendszer kisebbik részét alkotja — gyakran körülbelül 20%-ra teszik. A többi az üzemeltetési váz: az üzemeltetés és a verziókezelés, az identitás és az RBAC, a külső tárolású állapot, a hibakezelés, a költségkövetés, a kiértékelés, valamint az emberi felügyeletet biztosító vezérlők. Az éles üzemre való áttérés leginkább arról szól, hogy kiépítsük mindazt, ami *a* következtetési ciklust körülveszi.
 </details>
 
-**2. Mikor választaná a Hosted Agent-et egy kliens által hosztolt ügynök helyett?**
+**2. Mikor választanál Hosted Agentet a kliens által üzemeltetett ügynök helyett?**
 
 <details>
 <summary>Válasz</summary>
 
-Amikor egy menedzselt futtatókörnyezetet akar beépített tartóssággal (folytonos és visszaállítható szálak), megfigyelhetőséggel, tartalombiztonsággal és RBAC-kal, és hajlandó feláldozni a gondolkodási ciklus alacsony szintű irányításának egy részét a kisebb operatív felületért. A kliens által hosztolt ügynök előnyösebb, ha teljes irányítás kell a ciklus felett, vagy ha az ügynök egy meglévő háttérrendszerbe van beágyazva.
+Akkor válassz hosztolt ügynököt, ha meg szeretnéd tartani a saját keretrendszeredet és következtetési ciklusodat, miközben a Foundry kezeli a konténeres üzemeltetést, a végpontot, a skálázást, az identitást és a megfigyelhetőséget. A kódot és a függőségeket továbbra is te tartod karban. Kliens által üzemeltetett megoldást válassz, ha a kódnak a saját alkalmazásfolyamatodban kell maradnia; promptalapú ügynököt pedig akkor, ha azt szeretnéd, hogy a Foundry a vezénylést is kezelje.
 </details>
 
-**3. Miért kell egy skálázható ügynöknek állapotmentesnek lennie a saját folyamat memóriájában?**
+**3. Miért kell egy skálázható ügynöknek állapotmentesnek lennie a saját folyamatmemóriájában?**
 
 <details>
 <summary>Válasz</summary>
 
-Hogy bármelyik példány tudjon bármilyen kérést kezelni, ami lehetővé teszi a vízszintes skálázást ragadós munkamenetek nélkül. A felhasználónkénti beszélgetési állapot külső tárolóba vagy memóriaszolgáltatásba kerül. Ha az állapot a folyamat memóriájában lenne, elveszne újraindításnál, és nem lehetne szabadon elosztani a terhelést.
+Így bármelyik példány bármelyik kérést kezelheti, ami lehetővé teszi a horizontális skálázást ragadós munkamenetek nélkül. A felhasználónkénti beszélgetési állapot külső tárolóba, például egy szálakat kezelő tárolóba vagy memóriaszolgáltatásba kerül. Ha az állapot a folyamat memóriájában lenne, újraindításkor elveszne, és a terhelést sem lehetne szabadon elosztani.
 </details>
 
-**4. Milyen problémát old meg a modell irányítás, és hogyan kapcsolódik az értékeléshez?**
+**4. Milyen problémát old meg a modellútválasztás, és hogyan kapcsolódik a kiértékeléshez?**
 
 <details>
 <summary>Válasz</summary>
 
-Az irányítás egyszerű kéréseket egy kis, olcsó, gyors modellhez küld, és a nagy modellt a valódi érvelésre tartja fenn, így kontrollálja a késleltetést és a költséget. Kapcsolódik az értékeléshez, mert az értékelés bizonyítja, hogy a kis modell elegendő egy adott kéréskategóriára — az értékelés nélküli irányítás csak találgatás.
+Az útválasztás az egyszerű kéréseket egy kicsi, olcsó és gyors modellhez küldi, a nagyobb modellt pedig a valódi következtetést igénylő feladatokra tartja fenn, így a késleltetést és a költséget is kordában tartja. A kiértékelés azért kapcsolódik hozzá, mert az bizonyítja, hogy *megfelelő* a kis modell egy adott kéréstípushoz — kiértékelés nélkül az útválasztás csak találgatás.
 </details>
 
-**5. Mi az az „értékelési kapu”, és hol helyezkedik el az életciklusban?**
+**5. Mi az a „kiértékelési kapu”, és hol helyezkedik el az életciklusban?**
 
 <details>
 <summary>Válasz</summary>
 
-Egy értékelési kapu új ügynök verzióra offline teszthalmazt futtat, és blokkolja a telepítést, ha a sikerességi arány nem éri el a küszöböt. Az életciklusban a „verzió” és a „telepítés” között helyezkedik el, így a minőség előfeltétele a kiadásnak, nem pedig utólagos ellenőrzés.
+A kiértékelési kapu egy új ügynökverzión futtat egy offline tesztkészletet, és megakadályozza a telepítést, ha a sikeres tesztek aránya nem éri el a küszöbértéket. Az életciklusban a „verzió” és a „telepítés” közé kerül, így a minőség a kiadás előfeltételévé válik, nem pedig olyasmivé, amit csak az élesítés után ellenőrzöl.
 </details>
 
-**6. Miért kell az MCP szervert megbízhatatlan határként kezelni éles környezetben?**
+**6. Miért kell az MCP-kiszolgálót éles környezetben nem megbízható határként kezelni?**
 
 <details>
 <summary>Válasz</summary>
 
-Mert egy külső függőség, amit az ügynök hív meg. Rögzíteni kell a verzióját, scoped identitással futtatni, érvényesíteni a kimeneteit, korlátozni a kihasználhatóságát, és soha nem szabad neki titkokat átadni — ugyanaz a fegyelem kell, mint bármely harmadik fél függőségnél. Kimenetei befolyásolják az ügynök érvelését, így az érvénytelenített bizalom biztonsági kockázat.
+Mert olyan külső függőség, amelyet az ügynököd meghív. Rögzítened kell a verzióját, korlátozott jogosultságú identitással kell futtatnod, ellenőrizned kell a kimeneteit, korlátoznod kell a hívási gyakoriságát, és soha nem szabad titkokat felfedned előtte — ugyanazokat az óvintézkedéseket kell alkalmaznod, mint bármely külső függőség esetén. A kimenetei bekerülnek az ügynök következtetési folyamatába, ezért az ellenőrizetlen bizalom biztonsági kockázatot jelent.
 </details>
 
-**7. Melyik egyetlen változtatás szokta leginkább befolyásolni az éles ügynök költségét és miért?**
+**7. Melyik egyetlen változtatásnak van általában a legnagyobb hatása az éles ügynök költségére, és miért?**
 
 <details>
 <summary>Válasz</summary>
 
-A modell méretezése — a legkisebb olyan modellt használni, amely még átmegy az értékelési kapun. A költség a tokenekből adódik, és egy kisebb, az elvárt minőséget teljesítő modell majdnem mindig olcsóbb, mint a nagyobb. A gyorsítótárazás és az irányítás tovább csökkenti a költségeket, de a megfelelő alapmodell választása a legnagyobb elsődleges hatás.
+A modell megfelelő méretűre választása — a legkisebb olyan modell használata, amely még megfelel a kiértékelési kapu követelményeinek. A költséget főként a tokenek határozzák meg, és a minőségi elvárásokat teljesítő kisebb modell szinte mindig olcsóbb egy nagyobbnál. A gyorsítótárazás és az útválasztás tovább csökkenti a költségeket, de a megfelelő alapmodell kiválasztásának van a legnagyobb közvetlen hatása.
 </details>
 
-**8. Milyen szerepet töltenek be olyan span attribútumok, mint `customer.tier` és `routed.model` a megfigyelhetőségben?**
+**8. Milyen szerepet töltenek be a span attribútumok, például a `customer.tier` és a `routed.model` a megfigyelhetőségben??**
 
 <details>
 <summary>Válasz</summary>
 
-Nyers trace-ekből választható üzleti kérdéseket készítenek. Attribútumok nélkül csak egy span fal; velük meg lehet kérdezni, hogy „a vállalati ügyfeleket túl gyakran irányítják a kicsi modellhez?” vagy „melyik modell kezeli a leglassabb kéréseinket?” Az attribútumokkal szeletelhető a telemetria az üzemeltetés szempontjából fontos dimenziók szerint.
+A nyers nyomkövetési adatokat megválaszolható üzleti kérdésekké alakítják. Attribútumok nélkül csak egy falnyi span áll rendelkezésedre; velük viszont felteheted például azt, hogy „túl gyakran irányítjuk-e a nagyvállalati ügyfeleket a kis modellhez?”, vagy hogy „melyik modell kezeli a leglassabb kéréseinket?”. Az attribútumok segítségével a működésed szempontjából fontos dimenziók szerint bonthatod fel a telemetriai adatokat.
 </details>
 
 ## Feladat
 
-Vegye a laborból a ügyfélszolgálati ügynököt és erősítse meg egy konkrét szcenárióra: **egy SaaS cég előfizetéses számlázási ügyfélszolgálati ügynök.**
+Vedd a laborban készített ügyfélszolgálati ügynököt, és alakítsd át egy konkrét helyzetre: **egy SaaS-vállalat előfizetési számlázással foglalkozó ügyfélszolgálati ügynöke.**
 
-A beadásnak tartalmaznia kell:
+A megoldásodnak a következőket kell tartalmaznia:
 
-1. **Cserélje le az eszközöket** számlázási relevánsakra: `get_subscription_status`, `get_invoice` és `issue_credit` (50 dollár fölötti jóváírások emberi jóváhagyást igényelnek).
-2. **Adjon hozzá három RAG dokumentumot** a cég visszatérítési politikájáról, számlázási ciklusáról és lemondási szabályzatáról.
-3. **Bővítse az értékelési készletet** legalább nyolc esetre, amelyek közül legalább kettőnek *kell* emberi jóváhagyást kiváltania, és erősítse meg, hogy az értékelési kapu helyesen enged vagy tilt.
-4. **Adj hozzá egy költségjelentést**: tíz vegyes lekérdezés lefuttatása után nyomtassa ki, hány ment a kis modellhez, hány a nagy modellhez, és hányt szolgáltak ki gyorsítótárból.
+1. **Cseréld le az eszközöket** számlázással kapcsolatosakra: `get_subscription_status`, `get_invoice`, valamint `issue_credit` (az 50 dollár feletti jóváírásokhoz $emberi jóváhagyás szükséges).
+2. **Adj hozzá három RAG-dokumentumot** a vállalat visszatérítési szabályzatáról, számlázási ciklusáról és lemondási szabályzatáról.
+3. **Bővítsd a kiértékelési készletet** legalább nyolc esetre, köztük legalább kettőre, amelyeknek *kellene* emberi jóváhagyást igénylő folyamatot elindítaniuk, majd ellenőrizd, hogy a kiértékelési kapu helyesen engedélyezi vagy akadályozza meg a folyamatot.
+4. **Adj hozzá egy költségjelentést**: amely tíz vegyes lekérdezés ügynökön keresztüli futtatása után kiírja, hogy hány került a kis modellhez, hány a nagy modellhez, és hányat szolgált ki a gyorsítótár.
 
-Írjon egy rövid bekezdést (markdown cellában), amely elmagyarázza, mely modell-irányítási szabályt választotta, és hogyan validálná azt valódi forgalommal. Nincs egyetlen helyes válasz – az értékelés alapján vizsgálják, hogy az éles környezet aggodalmai koherensen vannak-e összekapcsolva.
+Írj egy rövid bekezdést (egy Markdown-cellába) arról, hogy melyik modellútválasztási szabályt választottad, és hogyan ellenőriznéd valódi forgalommal. Nincs egyetlen helyes válasz — azt értékeljük, hogy az éles üzemi szempontokat mennyire kapcsoltad össze koherens módon.
 
-## Összegzés
+## Összefoglalás
 
-Ebben a leckében egy ügynököt prototípusról átvezettél az éles környezetbe Microsoft Foundry-val:
+Ebben a leckében a Microsoft Foundry segítségével prototípusból éles üzemre kész ügynökké alakítottál egy ügynököt:
 
-- Az élesítés főként a modell köré épülő **operatív váznál** van — hosztolás, azonosítás, állapot, hibakezelés, költség, minőség és bizalom.
-- Megismerted a három **telepítési mintát** — kliens felől hosztolt, Hosted Agent, és Agent Workflow — és hogy melyik mikor illik.
-- Végigmentél az **ügynök életciklusán**, ahol az offline **értékelés kiadási kapuként működik**, és az online megfigyelhetőség visszacsatolja a hibákat a teszthalmazba.
-- Alkalmaztad a **skálázási stratégiákat** — állapotmentes kialakítás, modell irányítás, gyorsítótárazás, és korlátozott párhuzamosság — és összekapcsoltad a **költségoptimalizálással**.
-- Beépítetted a **vállalati vezérléseket**: RBAC, emberi jóváhagyás a beavatkozásban, és éles MCP integráció.
-- Építettél egy **élesre kész ügyfélszolgálati ügynököt**, amely mindezeket az aggodalmakat futtatható kódba köti össze.
+- Az éles üzemre való áttérés leginkább arról szól, hogy kiépítsd a modell körüli **üzemeltetési vázat** — az üzemeltetést, az identitást, az állapotkezelést, a hibakezelést, a költségeket, a minőséget és a bizalmat.
+- Megismerted a három **telepítési mintát** — a kliens által üzemeltetett ügynököt, a Hosted Agentet és az Agent Workflowst —, valamint azt, hogy mikor melyik a megfelelő.
+- Végigjártad az **ügynök életciklusát**, amelyben az offline **kiértékelés kiadási kapuként működik** az online megfigyelhetőség pedig visszacsatolja a hibákat a tesztkészletbe.
+- Alkalmaztál **skálázási stratégiákat** — állapotmentes kialakítást, modellútválasztást, gyorsítótárazást és korlátozott párhuzamosságot —, és összekapcsoltad ezeket a **költségoptimalizálással**.
+- Beépítettél **vállalati vezérlőket**: : RBAC-t, emberi jóváhagyást és éles környezetben biztonságosan használható MCP-integrációt.
+- Felépítettél egy **éles üzemre kész ügyfélszolgálati ügynököt** amely futtatható kódban kapcsolja össze az összes említett szempontot.
 
-A következő lecke az ellentétes utat járja: ahelyett, hogy ügynököket skálázna fel a felhőbe, egyetlen fejlesztői gépre viszi őket és teljesen helyben futtatja.
+A következő lecke az ellenkező irányú utat járja be: ahelyett, hogy felhőben skáláznád az ügynököket, lehozod őket *vissza* egyetlen fejlesztői gépre, és teljes egészében helyben futtatod őket.
 
 ## További források
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry dokumentáció</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service áttekintés</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Microsoft Foundry dokumentáció</a>
+- <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank">A Microsoft Foundry Agent Service áttekintése</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router" target="_blank">Model Router a Microsoft Foundry-ban</a>
+- <a href="https://learn.microsoft.com/azure/foundry/openai/how-to/model-router" target="_blank">Model Router a Microsoft Foundryban</a>
 - <a href="https://learn.microsoft.com/azure/search/search-what-is-azure-search" target="_blank">Azure AI Search</a>
 - <a href="https://opentelemetry.io/" target="_blank">OpenTelemetry</a>
 - <a href="https://github.com/marketplace/actions/ai-smoke-test" target="_blank">AI Smoke Test GitHub Action</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
 
+## Készen állsz az élesítésre?
+
+Megismerted az éles ügynökök körüli üzemeltetési vázat: a telepítési mintákat, a kiértékelési kapukat, a megfigyelhetőséget, a költségszabályozást és a vállalati védelmi intézkedéseket. A 17. és 18. lecke helyi ügynökökkel és az ügynökök biztonságával folytatja a tanfolyamot. Ha egy különálló, elejétől a végéig tartó éles üzemi útmutatót keresel, amely egyetlen ügynökön mutatja be ezeket a gyakorlatokat, nézd meg ezt:
+
+**[MI-ügynökök fejlesztése a nulláról az éles üzemig](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** a lépések sorrendjét követve mutat be egy példát: egy **fejlesztői betanítási ügynököt**. az ügynök teljes életciklusán keresztül vezet végig:
+
+- **Tervezés**, majd **megvalósítás** a Microsoft Agent Frameworkkel.
+- **Kiértékelés** a Microsoft Foundryban, az ebben a leckében használt kiadási kapu elvével.
+- **Telepítés** hosztolt ügynökként, és felkészítés az éles üzemre: irányítás, memória, MCP-alapú eszköztár és A2A.
+
+A tanfolyam az itt tárgyalt éles üzemi szempontokat egyetlen ügynök teljes életciklusán keresztül kapcsolja össze.
+
 ## Előző lecke
 
-[Számítógép-használati ügyfélszolgálati ügynökök (CUA)](../15-browser-use/README.md)
+[Számítógép-használó ügynökök fejlesztése (CUA)](../15-browser-use/README.md)
 
 ## Következő lecke
 
-[Helyi AI ügynökök létrehozása](../17-creating-local-ai-agents/README.md)
+[Helyi MI-ügynökök létrehozása](../17-creating-local-ai-agents/README.md)
 
 ---
 

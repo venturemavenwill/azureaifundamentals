@@ -1,42 +1,43 @@
-# 🎯 Pola Perencanaan & Desain dengan Azure OpenAI (Responses API) (.NET)
+# 🎯 Pola Perencanaan & Desain dengan Microsoft Foundry (Responses API) (.NET)
 
 ## 📋 Tujuan Pembelajaran
 
-Buku catatan ini mendemonstrasikan pola perencanaan dan desain tingkat perusahaan untuk membangun agen cerdas menggunakan Microsoft Agent Framework dalam .NET dengan Azure OpenAI (Responses API). Anda akan belajar membuat agen yang dapat memecah masalah kompleks, merencanakan solusi multi-langkah, dan menjalankan alur kerja canggih dengan fitur perusahaan .NET.
+Notebook ini mendemonstrasikan pola perencanaan dan desain tingkat perusahaan untuk membangun agen cerdas menggunakan Microsoft Agent Framework di .NET dengan Microsoft Foundry (Responses API). Anda akan mempelajari cara membuat agen yang dapat menguraikan masalah kompleks, merencanakan solusi multi-langkah, dan menjalankan alur kerja canggih dengan fitur perusahaan .NET.
 
-## ⚙️ Prasyarat & Pengaturan
+## ⚙️ Prasyarat & Penyiapan
+
+Agen dalam sampel ini berjalan dalam proses. Agen memanggil Responses API proyek untuk inferensi model; agen ini bukan versi agen terdaftar di Foundry. Paket SDK yang dipatok menandai beberapa jenis Responses dan alat sebagai eksperimental; contoh-contohnya secara eksplisit memilih untuk menerima diagnostik tersebut.
 
 **Lingkungan Pengembangan:**
-- .NET 9.0 SDK atau lebih tinggi
-- Visual Studio 2022 atau VS Code dengan ekstensi C#
-- Langganan Azure dengan sumber daya Azure OpenAI dan penempatan model
+- .NET 10 SDK atau yang lebih tinggi
+- Visual Studio dengan dukungan .NET 10 atau VS Code dengan ekstensi C#
+- Langganan Azure dengan proyek Microsoft Foundry dan deployment model yang mendukung Responses
 - Azure CLI — masuk dengan `az login`
 
 **Dependensi yang Diperlukan:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
 **Konfigurasi Lingkungan (file .env):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## Menjalankan Kode
 
-Pelajaran ini mencakup implementasi .NET Single File App. Untuk menjalankannya:
+Pelajaran ini menyertakan implementasi .NET Single File App. Untuk menjalankannya:
 
 ```bash
-# Buat file dapat dijalankan (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# Jalankan aplikasi
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
@@ -51,16 +52,16 @@ dotnet run 07-dotnet-agent-framework.cs
 Implementasi lengkap tersedia di `07-dotnet-agent-framework.cs`, yang mendemonstrasikan:
 
 - Memuat konfigurasi lingkungan dengan DotNetEnv
-- Mengonfigurasi klien Azure OpenAI dan membuat agen AI menggunakan `GetChatClient().AsAIAgent()`
+- Mengonfigurasi klien Microsoft Foundry dan membuat agen AI menggunakan `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
 - Mendefinisikan model data terstruktur (Plan dan TravelPlan) dengan serialisasi JSON
 - Membuat agen AI dengan keluaran terstruktur menggunakan skema JSON
-- Menjalankan permintaan perencanaan dengan respons tipe-aman
+- Menjalankan permintaan perencanaan dengan respons yang aman terhadap tipe
 
-## Konsep Kunci
+## Konsep Utama
 
-### Perencanaan Terstruktur dengan Model Tipe-Aman
+### Perencanaan Terstruktur dengan Model Aman terhadap Tipe
 
-Agen menggunakan kelas C# untuk mendefinisikan struktur keluaran perencanaan:
+Agen menggunakan kelas C# untuk menentukan struktur keluaran perencanaan:
 
 ```csharp
 public class Plan
@@ -90,20 +91,23 @@ Agen dikonfigurasi untuk mengembalikan respons yang sesuai dengan skema TravelPl
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### Instruksi Agen Perencanaan
+### Instruksi Agen Perencana
 
-Agen bertindak sebagai koordinator, mendelegasikan tugas ke sub-agen khusus:
+Perencana menerima instruksi peruteannya melalui `ChatOptions.Instructions` dan menggunakannya untuk menetapkan subtugas kepada agen-agen yang tercantum di bawah.
 
 - FlightBooking: Untuk memesan penerbangan dan memberikan informasi penerbangan
 - HotelBooking: Untuk memesan hotel dan memberikan informasi hotel
@@ -114,7 +118,7 @@ Agen bertindak sebagai koordinator, mendelegasikan tugas ke sub-agen khusus:
 
 ## Keluaran yang Diharapkan
 
-Saat Anda menjalankan agen dengan permintaan perencanaan perjalanan, ia akan menganalisis permintaan dan menghasilkan rencana terstruktur dengan penugasan tugas yang sesuai ke agen khusus, diformat sebagai JSON yang sesuai dengan skema TravelPlan.
+Saat Anda menjalankan agen dengan permintaan perencanaan perjalanan, agen akan menganalisis permintaan tersebut dan menghasilkan rencana terstruktur dengan penetapan tugas yang sesuai kepada agen khusus, yang diformat sebagai JSON sesuai dengan skema TravelPlan.
 
 ---
 

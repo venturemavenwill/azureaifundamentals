@@ -1,88 +1,92 @@
-# Mendeploy Agen Skala Besar dengan Microsoft Foundry
+# Menerapkan Agen yang Dapat Diskalakan dengan Microsoft Foundry
 
-![Mendeploy Agen Skala Besar](../../../translated_images/id/lesson-16-thumbnail.d78cace536bc5d50.webp)
+![Menerapkan Agen yang Dapat Diskalakan](../../../translated_images/id/lesson-16-thumbnail.d78cace536bc5d50.webp)
 
-Hingga titik ini dalam kursus, Anda telah membangun agen yang berjalan di laptop Anda, di dalam notebook, digerakkan oleh `az login` dan beberapa variabel lingkungan. Itu adalah cara yang tepat untuk belajar. Namun itu bukan cara yang tepat untuk menjalankan agen yang ribuan pelanggan andalkan pada jam 3 pagi.
+Hingga tahap ini dalam kursus, Anda telah membangun agen yang berjalan di laptop, di dalam notebook, dan dikendalikan oleh `az login` serta beberapa variabel lingkungan. Itulah cara yang tepat untuk belajar. Namun, bukan cara yang tepat untuk menjalankan agen yang diandalkan ribuan pelanggan pada pukul 3 pagi.
 
-Pelajaran ini tentang kesenjangan antara "berfungsi di mesin saya" dan "berfungsi, dengan andal dan terjangkau, dalam produksi." Kami menutup kesenjangan itu menggunakan **Microsoft Foundry** dan **Microsoft Foundry Agent Service**, dan kami melakukannya dengan membangun agen dukungan pelanggan nyata yang memiliki alat, pengambilan, memori, evaluasi, dan pemantauan.
+Pelajaran ini membahas kesenjangan antara “berfungsi di komputer saya” dan “berfungsi dengan andal dan terjangkau di lingkungan produksi.” Kita menjembatani kesenjangan itu menggunakan **Microsoft Foundry** dan **Microsoft Foundry Agent Service**, dengan membangun agen dukungan pelanggan sungguhan yang memiliki alat, pengambilan informasi, memori, evaluasi, dan pemantauan.
 
-## Pengantar
+## Pendahuluan
 
 Pelajaran ini akan membahas:
 
-- Perbedaan antara **agen prototipe** dan **agen yang terdeploy**, dan mengapa transisi ini sebagian besar tentang segala hal *di sekeliling* model.
-- **Pola deployment** untuk agen: di-host oleh klien, di-host layanan (Hosted Agents), dan terorkestrasi dalam alur kerja.
-- **Siklus hidup agen** di Microsoft Foundry — buat, versi, deploy, evaluasi, amati, pensiunkan.
-- **Strategi skala**: routing model, caching, konkurensi, dan desain tanpa status.
+- Perbedaan antara **agen prototipe** dan **agen yang diterapkan**, serta alasan mengapa peralihan ini terutama berkaitan dengan segala hal *di sekitar* model.
+- **Pola penerapan** untuk agen: di-host pada klien, di-host pada layanan (Hosted Agents), dan diorkestrasi oleh alur kerja.
+- Siklus hidup **agen** di Microsoft Foundry — buat, beri versi, terapkan, evaluasi, amati, hentikan.
+- **Strategi penskalaan**: perutean model, caching, konkurensi, dan desain stateless.
 - **Observabilitas** dengan OpenTelemetry dan pelacakan Foundry.
-- **Optimasi biaya** melalui pemilihan model, routing, dan gerbang evaluasi.
-- **Pertimbangan perusahaan**: tata kelola, persetujuan manusia, dan menjalankan server MCP dengan aman dalam produksi.
+- **Optimalisasi biaya** melalui pemilihan model, perutean, dan gerbang evaluasi.
+- **Pertimbangan perusahaan**: tata kelola, persetujuan manusia, dan menjalankan server MCP dengan aman di lingkungan produksi.
 
 ## Tujuan Pembelajaran
 
 Setelah menyelesaikan pelajaran ini, Anda akan tahu cara:
 
-- Memilih pola deployment yang tepat untuk beban kerja agen tertentu.
-- Mendeploy agen ke Microsoft Foundry Agent Service sehingga agen tersebut memiliki versi, diawasi tata kelolanya, dan dapat diamati.
-- Menginstrumentasi agen untuk pelacakan dan menghubungkan pipeline evaluasi yang berjalan sebelum setiap rilis.
-- Menerapkan routing dan caching model agar latency dan biaya tetap terkendali dalam skala besar.
-- Menambahkan gerbang persetujuan manusia untuk tindakan dengan risiko tinggi dan mengintegrasikan server MCP dengan cara yang aman untuk produksi.
+- Memilih pola penerapan yang tepat untuk beban kerja agen tertentu.
+- Menerapkan agen ke Microsoft Foundry Agent Service agar memiliki versi, tata kelola, dan observabilitas.
+- Menginstrumentasikan agen untuk pelacakan dan menyiapkan pipeline evaluasi yang dijalankan sebelum setiap rilis.
+- Menerapkan perutean model dan caching untuk mengendalikan latensi dan biaya dalam skala besar.
+- Menambahkan gerbang persetujuan manusia untuk tindakan berisiko tinggi dan mengintegrasikan server MCP dengan cara yang aman untuk produksi.
 
 ## Prasyarat
 
-Pelajaran ini mengasumsikan Anda telah menyelesaikan pelajaran sebelumnya dan nyaman dengan:
+Pelajaran ini mengasumsikan Anda telah menyelesaikan pelajaran sebelumnya dan memahami:
 
 - Membangun agen dengan [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (Pelajaran 14).
-- [Penggunaan Alat](../04-tool-use/README.md) (Pelajaran 4) dan [Agentic RAG](../05-agentic-rag/README.md) (Pelajaran 5).
+- [Penggunaan Alat](../04-tool-use/README.md) (Pelajaran 4) dan [RAG Agentik](../05-agentic-rag/README.md) (Pelajaran 5).
 - [Memori Agen](../13-agent-memory/README.md) (Pelajaran 13) dan [Protokol Agentik / MCP](../11-agentic-protocols/README.md) (Pelajaran 11).
-- [Observabilitas dan Evaluasi](../10-ai-agents-production/README.md) (Pelajaran 10) — pelajaran ini membangun langsung dari situ.
+- [Observabilitas dan Evaluasi](../10-ai-agents-production/README.md) (Pelajaran 10) — pelajaran ini dibangun langsung di atasnya.
 
-Anda juga akan memerlukan:
+Anda juga memerlukan:
 
-- **Langganan Azure** dan **proyek Microsoft Foundry** dengan setidaknya satu model chat yang sudah dideploy.
-- **Azure CLI** yang sudah diautentikasi (`az login`).
-- Python 3.12+ dan paket-paket di repositori [`requirements.txt`](../../../requirements.txt).
+- Langganan **Azure** dan **proyek Microsoft Foundry** dengan setidaknya satu model chat yang telah diterapkan.
+- Azure **CLI** masuk ke direktori proyek, dengan peran **Foundry User** pada proyek tersebut. Ikuti [pemeriksaan penyiapan kursus dan masuk](../00-course-setup/README.md#verify-your-setup).
+- Python 3.12+ dan paket-paket dalam repositori [`requirements.txt`](../../../requirements.txt).
+
+Satu deployment dan data kebijakan dalam memori sudah cukup untuk seluruh notebook. Untuk mencoba dua tingkat perutean, tetapkan `AZURE_AI_SMALL_MODEL` dan `AZURE_AI_LARGE_MODEL` ke nama deployment sebenarnya dalam proyek yang sama. Untuk Azure AI Search opsional, berikan keduanya `AZURE_SEARCH_SERVICE_ENDPOINT` dan kunci kueri hanya-baca di `AZURE_SEARCH_API_KEY`. Indeks yang ada (`contoso-policies`, atau `AZURE_SEARCH_INDEX_NAME`) harus berisi teks kebijakan yang dapat ditelusuri dan mengembalikannya dalam `content` kolom yang dapat diambil. Notebook ini mengueri indeks; notebook ini tidak membuat atau mengisinya.
 
 ## Dari Prototipe ke Produksi: Apa yang Sebenarnya Berubah
 
-Agen prototipe dan agen produksi berbagi loop inti yang sama — berpikir, memanggil alat, merespon. Yang berubah adalah segala sesuatu yang membungkus loop itu. Model hanya sekitar 20% dari agen produksi; 80% lainnya adalah kerangka operasional.
+Agen prototipe dan agen produksi memiliki loop inti yang sama — bernalar, memanggil alat, merespons. Yang berubah adalah segala hal yang membungkus loop tersebut. Model mungkin hanya mencakup 20% dari agen produksi; 80% sisanya adalah kerangka operasional.
 
-| Perhatian | Prototipe | Produksi |
+| Aspek | Prototipe | Produksi |
 | --- | --- | --- |
-| **Hosting** | Berjalan di notebook Anda | Berjalan sebagai layanan yang dihost, diberi versi dan diluncurkan |
-| **Identitas** | Token `az login` Anda | Identitas terkelola dengan RBAC cakupan |
-| **Status** | Dalam memori, hilang saat restart | Tersimpan di luar (penyimpanan thread, layanan memori) |
-| **Kegagalan** | Anda melihat traceback | Retry, fallback, dead-letter, peringatan |
-| **Biaya** | "Hanya beberapa sen" | Dilacak per permintaan, diarahkan, di-cache, dianggarkan |
-| **Kualitas** | Anda menilai output secara langsung | Dievaluasi secara otomatis sebelum setiap rilis |
-| **Kepercayaan** | Anda menyetujui setiap tindakan | Kebijakan + human-in-the-loop untuk tindakan berisiko |
+| **Hosting** | Berjalan di notebook Anda | Berjalan sebagai layanan yang di-host, memiliki versi, dan diluncurkan |
+| **Identitas** | Token `az login` Anda | Identitas terkelola dengan RBAC terbatas cakupan |
+| **Status** | Dalam memori, hilang saat dimulai ulang | Disimpan secara eksternal (penyimpanan thread, layanan memori) |
+| **Kegagalan** | Anda melihat traceback | Percobaan ulang, fallback, antrean pesan gagal, peringatan |
+| **Biaya** | “Hanya beberapa sen” | Dilacak per permintaan, dirutekan, di-cache, dianggarkan |
+| **Kualitas** | Anda memeriksa hasilnya secara kasatmata | Dievaluasi secara otomatis sebelum setiap rilis |
+| **Kepercayaan** | Anda menyetujui setiap tindakan | Kebijakan + keterlibatan manusia untuk tindakan berisiko |
 
-Ingat tabel ini. Setiap bagian di bawah ini terkait dengan salah satu baris ini.
+Ingat tabel ini. Setiap bagian di bawah berkaitan dengan salah satu baris ini.
 
-## Pola Deployment Agen
+## Pola Penerapan Agen
 
-Ada tiga pola yang akan Anda gunakan, seringkali dalam kombinasi.
+Ada tiga pola yang akan Anda gunakan, sering kali secara kombinasi.
 
-### 1. Agen yang Di-host oleh Klien
+Sebelum memilih runtime produksi, bandingkan [Sekilas tentang jenis agen Microsoft di Pelajaran 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance). Pilih agen prompt Foundry jika model, instruksi, dan alat sudah memadai, atau hosted agent jika Anda memerlukan framework, status, middleware, atau orkestrasi multiagen sendiri. Agen prompt dengan harness Microsoft Copilot (pratinjau) menambahkan pekerjaan file, alat, dan keterampilan multi-langkah terkelola, tetapi Microsoft tidak menyarankan pratinjau ini untuk beban kerja produksi. Harness adalah pilihan runtime untuk agen prompt, bukan jenis agen yang terpisah.
 
-Objek agen berada di dalam proses aplikasi *Anda*. Kode Anda memanggil penyedia model secara langsung; loop penalaran berjalan di layanan Anda. Ini adalah apa yang dilakukan di setiap pelajaran sebelumnya.
+### 1. Agen yang Di-host pada Klien
 
-- **Gunakan saat** Anda membutuhkan kontrol penuh atas loop, middleware khusus, atau Anda menyematkan agen di backend yang sudah ada.
-- **Pertukaran**: Anda mengelola skala, status, dan ketangguhan sendiri.
+Objek agen berada di dalam proses aplikasi *Anda* . Kode Anda memanggil penyedia model secara langsung; loop penalaran berjalan di layanan Anda. Inilah yang dilakukan setiap pelajaran sebelumnya.
 
-### 2. Agen yang Di-host (Foundry Agent Service)
+- **Gunakan ini jika** Anda memerlukan kendali penuh atas loop, middleware khusus, atau menyematkan agen di dalam backend yang sudah ada.
+- **Konsekuensinya**: Anda sendiri yang mengelola penskalaan, status, dan ketahanan.
 
-Agen *terdaftar sebagai sumber daya* di Microsoft Foundry. Foundry meng-host loop penalaran, menyimpan thread, menegakkan keamanan konten dan RBAC, serta membuat agen terlihat di portal Foundry. Aplikasi Anda menjadi klien ringan yang membuat thread dan membaca respons.
+### 2. Hosted Agents (Foundry Agent Service)
 
-- **Gunakan saat** Anda menginginkan daya tahan, observabilitas bawaan, tata kelola, dan permukaan operasional yang lebih sedikit.
-- **Pertukaran**: kontrol tingkat rendah yang lebih sedikit sebagai imbalan untuk runtime terkelola.
+Kemas kode agen dan framework Anda sendiri dalam sebuah kontainer. Kode Anda mengelola loop penalaran dan orkestrasi; Foundry menjalankan kontainer dan menyediakan endpoint, identitas, penskalaan, serta observabilitas. Ini berbeda dari agen prompt, yang orkestrasi juga dikelola oleh Foundry.
+
+- **Gunakan ini jika** Anda memerlukan framework, status, middleware, atau orkestrasi multiagen sendiri dengan hosting terkelola Foundry.
+- **Konsekuensinya**: Anda tetap memelihara logika agen dan dependensinya, meskipun Foundry mengelola hosting.
 
 ### 3. Alur Kerja Agen
 
-Beberapa agen (dan alat) disusun menjadi grafik dengan alur kontrol eksplisit — langkah berurutan, percabangan, node persetujuan manusia, dan checkpoint tahan lama yang bisa dijeda dan dilanjutkan. Ini adalah kemampuan **Workflows** Microsoft Agent Framework yang diterapkan pada skala deployment.
+Beberapa agen (dan alat) disusun menjadi graf dengan alur kontrol yang eksplisit — langkah berurutan, percabangan, node persetujuan manusia, dan checkpoint persisten yang dapat dijeda dan dilanjutkan. Ini adalah kemampuan Microsoft Agent Framework **Workflows** yang diterapkan pada skala deployment.
 
-- **Gunakan saat** satu tugas mencakup beberapa agen khusus atau membutuhkan langkah persetujuan di tengah.
-- **Pertukaran**: lebih banyak bagian yang bergerak; membutuhkan observabilitas tingkat orkestrasi.
+- **Gunakan ini jika** satu tugas mencakup beberapa agen khusus atau memerlukan langkah persetujuan di tengah proses.
+- **Konsekuensinya**: lebih banyak komponen yang harus dikelola; memerlukan observabilitas tingkat orkestrasi.
 
 ```mermaid
 flowchart TB
@@ -91,7 +95,7 @@ flowchart TB
     end
     subgraph P2[Hosted Agent]
         A2[Thin Client] --> F2[Foundry Agent Service]
-        F2 --> M2[Model + Tools + Thread Store]
+        F2 --> M2[Your Container: Agent Loop + Model and Tool Calls]
     end
     subgraph P3[Agent Workflow]
         A3[Orchestrator] --> S1[Triage Agent]
@@ -103,7 +107,7 @@ flowchart TB
 
 ## Siklus Hidup Agen di Microsoft Foundry
 
-Mendeploy agen bukanlah satu kali `push`. Ini adalah sebuah loop, dan sangat mirip dengan siklus rilis perangkat lunak karena memang itu terjadi.
+Menerapkan agen bukanlah sesuatu yang dilakukan sekali `push`. Ini adalah sebuah siklus, dan sangat mirip dengan siklus rilis perangkat lunak karena memang itulah hakikatnya.
 
 ```mermaid
 flowchart LR
@@ -117,19 +121,19 @@ flowchart LR
     Deploy --> Retire[Retire old version]
 ```
 
-Ide utama, yang diambil dari [Pelajaran 10](../10-ai-agents-production/README.md): **evaluasi offline adalah gerbang, bukan pikiran setelahnya.** Versi agen baru tidak akan dirilis jika tidak lulus ambang evaluasi Anda. Observasi online kemudian memberikan kegagalan dunia nyata kembali ke set pengujian offline Anda. Itu adalah seluruh loop.
+Gagasan utama yang diambil dari [Pelajaran 10](../10-ai-agents-production/README.md): **evaluasi offline adalah gerbang, bukan hal yang dipikirkan belakangan.** Versi agen baru tidak dirilis kecuali memenuhi ambang evaluasi Anda. Observabilitas online kemudian memasukkan kegagalan di dunia nyata kembali ke rangkaian pengujian offline Anda. Itulah keseluruhan siklusnya.
 
-## Strategi Skala
+## Strategi Penskalaan
 
-Meningkatkan skala agen berbeda dengan meningkatkan skala API web tanpa status, karena setiap permintaan bisa memicu banyak panggilan model dan alat yang mahal. Empat teknik membawa sebagian besar beban.
+Menskalakan agen berbeda dari menskalakan API web stateless, karena setiap permintaan dapat memicu beberapa panggilan model dan alat yang mahal. Empat teknik menanggung sebagian besar beban.
 
-**Penanganan permintaan tanpa status.** Jangan simpan status per pengguna dalam memori proses Anda. Simpan percakapan dalam penyimpanan thread Foundry atau layanan memori sehingga instance mana pun dapat menangani permintaan apa pun. Ini yang memungkinkan Anda melakukan scale horizontal — menambah instance, tanpa sesi lengket.
+**Penanganan permintaan stateless.** Jangan simpan status per pengguna di memori proses Anda. Simpan thread percakapan di penyimpanan thread Foundry atau layanan memori agar instance mana pun dapat menangani permintaan apa pun. Inilah yang memungkinkan penskalaan horizontal — tambahkan instance tanpa sesi yang melekat.
 
-**Routing model.** Tidak semua permintaan membutuhkan model paling mampu (dan paling mahal) Anda. Arahkan permintaan sederhana — klasifikasi niat, jawaban faktual singkat — ke model kecil dan cepat, dan simpan model besar untuk penalaran sebenarnya. **Model Router** Foundry bisa melakukan ini untuk Anda, atau Anda dapat mengimplementasikan pengklasifikator ringan sendiri. Anda akan membangun versi DIY di lab.
+**Perutean model.** Tidak setiap permintaan membutuhkan model Anda yang paling mumpuni (dan paling mahal) . Rutekan permintaan sederhana — klasifikasi niat, jawaban faktual singkat — ke model kecil yang cepat, dan gunakan model besar hanya untuk penalaran yang benar-benar membutuhkannya. Fitur **Model Router** Foundry dapat melakukannya untuk Anda, atau Anda dapat menerapkan pengklasifikasi ringan sendiri. Anda akan membuat versi DIY di lab.
 
-**Caching respons.** Banyak pertanyaan dukungan hampir duplikat ("bagaimana cara mereset password saya?"). Cache jawaban untuk pertanyaan umum dan sajikan tanpa memanggil model sama sekali. Bahkan tingkat cache hit yang sederhana secara signifikan mengurangi biaya dan latensi.
+**Caching respons.** Banyak kueri dukungan hampir sama (“bagaimana cara mengatur ulang kata sandi saya?”). Cache jawaban untuk pertanyaan umum dan sajikan tanpa memanggil model sama sekali. Bahkan tingkat cache hit yang moderat dapat memangkas biaya dan latensi secara berarti.
 
-**Konkurensi dan tekanan balik.** Penyedia model memiliki batasan laju. Batasi konkurensi Anda, gunakan retry dengan backoff eksponensial, dan gagal dengan anggun (respons "kami sedang mengerjakannya" yang antri lebih baik daripada error 500).
+**Konkurensi dan backpressure.** Penyedia model memiliki batas laju. Batasi konkurensi, gunakan percobaan ulang dengan backoff eksponensial, dan tangani kegagalan dengan baik (respons “kami sedang menanganinya” yang diantrekan lebih baik daripada respons 500).
 
 ```mermaid
 flowchart LR
@@ -143,13 +147,13 @@ flowchart LR
     Out --> Store[Cache + trace]
 ```
 
-## Observabilitas dalam Produksi
+## Observabilitas di Lingkungan Produksi
 
-Anda tidak bisa mengoperasikan sesuatu yang tidak bisa Anda lihat. Seperti yang dibahas di Pelajaran 10, Microsoft Agent Framework mengeluarkan jejak **OpenTelemetry** secara native — setiap panggilan model, invokasi alat, dan langkah orkestrasi menjadi sebuah span. Dalam produksi Anda mengirimkan span tersebut ke Microsoft Foundry (atau backend kompatibel OTel lain) sehingga Anda bisa:
+Anda tidak dapat mengoperasikan sesuatu yang tidak dapat Anda lihat. Seperti dibahas dalam Pelajaran 10, Microsoft Agent Framework menghasilkan **OpenTelemetry** trace secara bawaan — setiap pemanggilan model, pemanggilan alat, dan langkah orkestrasi menjadi sebuah span. Di lingkungan produksi, Anda mengekspor span tersebut ke Microsoft Foundry (atau backend lain yang kompatibel dengan OTel) agar Anda dapat:
 
-- Melacak keluhan pelanggan tunggal dari awal sampai akhir melalui setiap panggilan model dan alat.
-- Mengamati latency p50/p95 dan biaya per permintaan seiring waktu.
-- Memberi peringatan pada lonjakan tingkat kesalahan dan anomali biaya sebelum pengguna Anda (atau tim keuangan Anda) menyadarinya.
+- Melacak satu keluhan pelanggan secara menyeluruh, dari awal hingga akhir, melalui setiap pemanggilan model dan alat.
+- Memantau latensi p50/p95 dan biaya per permintaan dari waktu ke waktu.
+- Mendapatkan peringatan tentang lonjakan tingkat kesalahan dan anomali biaya sebelum pengguna Anda (atau tim keuangan Anda) menyadarinya.
 
 ```python
 from agent_framework.observability import get_tracer
@@ -162,25 +166,25 @@ with tracer.start_as_current_span("support_request") as span:
     # agent execution is traced automatically inside this span
 ```
 
-Atribut seperti `customer.tier` dan `routed.model` adalah apa yang mengubah tumpukan jejak menjadi pertanyaan yang bisa dijawab ("apakah pelanggan perusahaan terlalu sering diarahkan ke model kecil?").
+Atribut seperti `customer.tier` dan `routed.model` mengubah kumpulan trace yang membingungkan menjadi jawaban atas pertanyaan seperti (“apakah pelanggan perusahaan terlalu sering diarahkan ke model kecil?”).
 
-## Optimasi Biaya
+## Optimalisasi Biaya
 
-Biaya dalam agen produksi didominasi oleh token. Ada tiga tuas, menurut urutan dampak:
+Biaya agen produksi didominasi oleh token. Ada tiga tuas, berdasarkan besarnya dampak:
 
-1. **Ukuran model yang tepat.** Model kecil yang lolos gerbang evaluasi Anda hampir selalu lebih murah daripada model besar yang juga lolos. Gunakan evaluasi untuk *membuktikan* model kecil sudah cukup baik daripada memilih model terbesar tanpa pertimbangan.
-2. **Routing berdasarkan kompleksitas.** Seperti di atas — bayar harga model besar hanya untuk permintaan yang benar-benar butuh penalaran model besar.
-3. **Caching agresif.** Panggilan model termurah adalah yang tidak pernah Anda lakukan.
+1. **Pilih ukuran model yang tepat.** Model kecil yang lolos gerbang evaluasi hampir selalu lebih murah daripada model besar yang juga lolos. Gunakan evaluasi untuk *membuktikan* bahwa model kecil sudah cukup baik, alih-alih memilih model terbesar sebagai pilihan bawaan hanya karena khawatir.
+2. **Rutekan berdasarkan kompleksitas.** Seperti di atas — bayar harga model besar hanya untuk permintaan yang memerlukan penalaran model besar.
+3. **Lakukan caching secara agresif.** Panggilan model termurah adalah panggilan yang tidak pernah dilakukan.
 
-Gerbang evaluasi dan kontrol biaya adalah disiplin yang sama dilihat dari dua sudut: evaluasi memberi tahu *lantai kualitas*, routing dan caching menjaga Anda sedekat mungkin dengan *biaya* lantai itu.
+Gerbang evaluasi dan pengendalian biaya adalah disiplin yang sama jika dilihat dari dua sudut: evaluasi memberi tahu Anda *batas minimum kualitas*, sementara perutean dan caching menjaga agar *biaya* sedekat mungkin dengan batas minimum tersebut.
 
-## Pertimbangan Deployment Perusahaan
+## Pertimbangan Penerapan untuk Perusahaan
 
-**Tata Kelola.** Hosted Agents mewarisi RBAC, keamanan konten, dan pencatatan audit Foundry. Berikan setiap agen identitas terkelola dengan hak akses paling rendah yang dibutuhkan — akses baca-saja ke basis pengetahuan, akses terbatas API tiket, tidak lebih dari itu.
+**Tata kelola.** Hosted Agents mewarisi RBAC, keamanan konten, dan pencatatan audit Foundry. Berikan setiap agen identitas terkelola dengan hak akses minimum yang dibutuhkannya — akses hanya-baca ke basis pengetahuan, akses terbatas ke API tiket, dan tidak lebih dari itu.
 
-**Human-in-the-loop.** Beberapa tindakan terlalu penting untuk diotomasi langsung — mengeluarkan pengembalian dana, menghapus akun, eskalasi ke tim hukum. Microsoft Agent Framework mendukung alat **memerlukan persetujuan**: agen mengusulkan tindakan, eksekusi dijeda, manusia menyetujui atau menolak, dan alur kerja dilanjutkan. Anda sudah melihat primitif ini di [Pelajaran 6](../06-building-trustworthy-agents/README.md); di sini Anda mendeploynya.
+**Keterlibatan manusia.** Beberapa tindakan terlalu berdampak untuk sepenuhnya diotomatisasi — memberikan pengembalian dana, menghapus akun, meneruskan kasus ke tim hukum. Microsoft Agent Framework mendukung alat yang **memerlukan persetujuan** : agen mengusulkan tindakan, eksekusi dijeda, manusia menyetujui atau menolak, lalu alur kerja dilanjutkan. Anda telah melihat mekanisme dasarnya di [Pelajaran 6](../06-building-trustworthy-agents/README.md); di sini Anda menerapkannya.
 
-**MCP dalam produksi.** [MCP](../11-agentic-protocols/README.md) membiarkan agen Anda menggunakan alat eksternal lewat antarmuka standar. Dalam produksi, perlakukan setiap server MCP sebagai batas yang tidak dipercaya: kunci versi server, jalankan dengan identitas yang dibatasi, validasi output-nya, dan jangan pernah berikan rahasia kepadanya. Server MCP adalah dependensi, dan dependensi harus di-patch, diaudit, dan dibatasi laju.
+**MCP di lingkungan produksi.** [MCP](../11-agentic-protocols/README.md) memungkinkan agen menggunakan alat eksternal melalui antarmuka standar. Di lingkungan produksi, perlakukan setiap server MCP sebagai batas yang tidak tepercaya: tetapkan versi server, jalankan dengan identitas yang cakupannya terbatas, validasi keluarannya, dan jangan pernah memaparkan rahasia kepadanya. Server MCP adalah dependensi, dan dependensi harus ditambal, diaudit, serta dibatasi laju penggunaannya.
 
 ```mermaid
 flowchart TB
@@ -205,24 +209,24 @@ flowchart TB
     end
 ```
 
-Ketiga diagram itu — pengembangan, deployment, runtime — adalah agen yang sama dalam tiga tahap kehidupan. Lab berikutnya akan memandu Anda membangunnya.
+Ketiga diagram itu — pengembangan, penerapan, runtime — menggambarkan agen yang sama pada tiga tahap kehidupannya. Lab berikut memandu Anda membangunnya.
 
 ## Lab Praktik: Agen Dukungan Pelanggan Siap Produksi
 
-Buka [`code_samples/16-python-agent-framework.ipynb`](./code_samples/16-python-agent-framework.ipynb) dan kerjakan sampai selesai. Anda akan merakit agen **dukungan pelanggan Contoso** dengan semua perhatian produksi terjamin:
+Buka [`code_samples/16-python-agent-framework.ipynb`](./code_samples/16-python-agent-framework.ipynb) dan kerjakan dari awal hingga akhir. Anda akan merangkai **agen dukungan pelanggan Contoso** dengan setiap kebutuhan produksi yang terpasang:
 
-1. **Pemanggilan alat** — mencari status pesanan dan membuka tiket dukungan.
-2. **RAG** — menjawab pertanyaan kebijakan dari basis pengetahuan (Azure AI Search, dengan fallback di memori agar notebook bisa berjalan tanpa sumber daya Search).
-3. **Memori** — mengingat pelanggan sepanjang percakapan.
-4. **Routing model** — pengklasifikasian kompleksitas mengarahkan setiap permintaan ke model kecil atau besar.
-5. **Caching respons** — pertanyaan berulang disajikan dari cache.
-6. **Persetujuan manusia** — pengembalian dana di atas ambang tertentu menunggu tanda tangan manusia.
-7. **Pipeline evaluasi** — set tes offline kecil menilai agen dan menjadi gerbang rilis.
-8. **Observabilitas** — pelacakan OpenTelemetry di setiap permintaan.
+1. **Pemanggilan alat** — memeriksa status pesanan dan membuka tiket dukungan.
+2. **RAG** — menjawab pertanyaan kebijakan dari basis pengetahuan (Azure AI Search, dengan fallback dalam memori agar notebook dapat dijalankan tanpa sumber daya Search).
+3. **Memori** — mengingat pelanggan dari satu giliran percakapan ke giliran berikutnya.
+4. **Perutean model** — pengklasifikasi kompleksitas merutekan setiap permintaan ke model kecil atau besar.
+5. **Caching respons** — pertanyaan berulang dijawab dari cache.
+6. **Persetujuan manusia** — pengembalian dana di atas ambang batas dijeda untuk menunggu persetujuan manusia.
+7. **Pipeline evaluasi** — rangkaian pengujian offline kecil menilai agen dan berfungsi sebagai gerbang rilis.
+8. **Observabilitas** — pelacakan OpenTelemetry untuk setiap permintaan.
 
-### Panduan Langkah
+### Panduan Langkah demi Langkah
 
-Notebook diorganisasi sehingga setiap perhatian produksi adalah bagian yang berdiri sendiri dan bisa dijalankan. Intinya adalah penangan permintaan routing-plus-caching:
+Notebook disusun sehingga setiap kebutuhan produksi menjadi bagian mandiri yang dapat dijalankan. Intinya adalah penangan permintaan yang menggabungkan perutean dan caching:
 
 ```python
 async def handle_support_request(query: str, customer_id: str) -> str:
@@ -245,7 +249,7 @@ async def handle_support_request(query: str, customer_id: str) -> str:
     return response.text
 ```
 
-Gerbang evaluasi yang menjaga rilis tampak seperti ini:
+Berikut tampilan gerbang evaluasi yang melindungi rilis:
 
 ```python
 async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
@@ -259,18 +263,18 @@ async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
     return pass_rate >= threshold  # only deploy if the gate passes
 ```
 
-Baca setiap baris — notebook membuat primitif sengaja kecil agar tidak ada yang tersembunyi di balik pemanggilan framework.
+Baca setiap baris — notebook sengaja membuat mekanisme dasarnya tetap kecil agar tidak ada yang tersembunyi di balik pemanggilan framework.
 
-## Memvalidasi Agen yang Terdeploy dengan Smoke Test
+## Memvalidasi Agen yang Diterapkan dengan Pengujian Smoke
 
-Gerbang evaluasi di atas dijalankan *offline* terhadap objek agen Anda. Setelah agen di-deploy sebagai Hosted Agent, Anda membutuhkan pengecekan tambahan yang lebih murah: **apakah endpoint deployed benar-benar merespons?**
+Gerbang evaluasi di atas berjalan *secara offline* terhadap objek agen Anda. Setelah agen diterapkan sebagai Hosted Agent, Anda memerlukan satu pemeriksaan lagi yang bahkan lebih murah: **apakah endpoint yang diterapkan benar-benar merespons?**
 
-Mendeploy "berhasil" hanya membuktikan bahwa control plane menerima definisi — itu tidak membuktikan agen merespons. Dependensi yang hilang, routing model yang buruk, atau koneksi kadaluarsa bisa meninggalkan deployment hijau yang tidak mengembalikan apa-apa. **Smoke test** menangkap itu dalam hitungan detik, setiap deploy, tanpa biaya evaluasi penuh.
+Menerapkan agen dengan “berhasil” hanya membuktikan bahwa bidang kontrol menerima definisinya — bukan bahwa agen merespons. Dependensi yang hilang, perutean model yang keliru, atau koneksi yang kedaluwarsa dapat membuat status penerapan tampak berhasil, tetapi tidak menghasilkan apa pun. Sebuah **uji asap** mendeteksinya dalam hitungan detik pada setiap penerapan, tanpa biaya evaluasi penuh.
 
-Repositori ini menyediakan pipeline smoke test siap pakai yang dibangun di atas GitHub Action [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test):
+Repositori ini menyediakan pipeline uji asap siap pakai yang dibangun di atas [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test) GitHub Action:
 
-- **Katalog** — [`tests/lesson-16-smoke-tests.json`](../../../tests/lesson-16-smoke-tests.json) berisi prompt dan penegasan untuk agen dukungan Contoso (jawaban kebijakan berpijak, pencarian pesanan, tetap pada topik, dan kontinuitas thread multi-putaran). Katalog untuk agen pelajaran lain ada bersama di sebelahnya — lihat [`tests/README.md`](../tests/README.md).
-- **Alur kerja** — [`.github/workflows/smoke-test.yml`](../../../.github/workflows/smoke-test.yml) login dengan Azure OIDC dan POST setiap prompt ke endpoint Responses agen, gagal jika ada penegasan yang tidak sesuai.
+- **Katalog** — [`tests/lesson-16-smoke-tests.json`](../../../tests/lesson-16-smoke-tests.json) berisi prompt dan asersi untuk agen dukungan Contoso (jawaban kebijakan yang berlandaskan sumber, pencarian pesanan, tetap sesuai topik, dan kesinambungan utas multi-giliran). Katalog untuk agen pelajaran lain tersedia di sampingnya — lihat [`tests/README.md`](../tests/README.md).
+- **Alur kerja** — [`.github/workflows/smoke-test.yml`](../../../.github/workflows/smoke-test.yml) masuk menggunakan Azure OIDC dan mengirim POST setiap prompt ke endpoint Responses agen, lalu menggagalkan tugas jika ada asersi yang tidak terpenuhi.
 
 ```yaml
 - name: Smoke-test hosted agent
@@ -281,34 +285,34 @@ Repositori ini menyediakan pipeline smoke test siap pakai yang dibangun di atas 
     tests_file: tests/lesson-16-smoke-tests.json
 ```
 
-Jalankan dari tab **Actions** setelah agen Anda dikerahkan, dengan menyuplai endpoint proyek Foundry dan nama agen Anda. Identitas federasi memerlukan peran **Azure AI User** pada cakupan proyek Foundry. Pikirkan lapisan-lapisan seperti sebuah piramida: tes asap (apakah dapat dijangkau dan merespons?) dijalankan pada setiap penyebaran, evaluasi offline (cukup baik untuk dikirim?) dijalankan sebelum promosi, dan evaluasi online (bagaimana performanya di lapangan?) berjalan secara terus-menerus.
+Jalankan dari tab **Actions** setelah agen diterapkan, dengan memberikan endpoint proyek Foundry dan nama agen. Identitas terfederasi memanggil endpoint tanpa mengubah agen: berikan peran **Foundry Agent Consumer** pada agen, atau pada proyek untuk menguji beberapa agen. Bayangkan lapisannya seperti piramida: uji asap memeriksa (apakah dapat dijangkau dan merespons?) dijalankan pada setiap penerapan, evaluasi luring memeriksa (apakah cukup baik untuk dirilis?) dijalankan sebelum promosi, dan evaluasi daring memeriksa (bagaimana kinerjanya di lingkungan nyata?) dijalankan terus-menerus.
 
-## Pemeriksaan Pengetahuan
+## Uji Pemahaman
 
-Uji pemahaman Anda sebelum melanjutkan ke tugas.
+Uji pemahaman Anda sebelum mengerjakan tugas.
 
-**1. Kira-kira berapa proporsi agen produksi yang merupakan "model", dan apa sisanya?**
+**1. Kira-kira berapa bagian dari agen produksi yang merupakan “model”, dan apa sisanya?**
 
 <details>
 <summary>Jawaban</summary>
 
-Model adalah sebagian kecil dari sistem — sering disebut sekitar 20%. Sisanya adalah kerangka operasional: hosting dan versioning, identitas dan RBAC, status yang dieksternalisi, penanganan kegagalan, pelacakan biaya, evaluasi, dan kontrol human-in-the-loop. Pindah ke produksi sebagian besar tentang membangun segala sesuatu *di sekitar* siklus penalaran.
+Model hanya sebagian kecil dari sistem — sering disebut sekitar 20%. Sisanya adalah kerangka operasional: hosting dan pembuatan versi, identitas dan RBAC, status eksternal, penanganan kegagalan, pelacakan biaya, evaluasi, serta kontrol human-in-the-loop. Peralihan ke produksi sebagian besar berarti membangun segala sesuatu *di sekitar* siklus penalaran.
 </details>
 
-**2. Kapan Anda memilih Hosted Agent dibandingkan agen yang di-host oleh klien?**
+**2. Kapan Anda sebaiknya memilih Hosted Agent daripada agen yang di-host oleh klien?**
 
 <details>
 <summary>Jawaban</summary>
 
-Saat Anda menginginkan runtime terkelola dengan daya tahan bawaan (thread yang bertahan dan bisa dilanjutkan), observabilitas, keamanan konten, dan RBAC, serta Anda bersedia mengorbankan sedikit kontrol tingkat rendah pada siklus penalaran demi area operasional yang lebih sedikit. Agen yang di-host oleh klien lebih disukai ketika Anda membutuhkan kontrol penuh atas siklus atau menyisipkan agen dalam backend yang sudah ada.
+Pilih Hosted Agent ketika Anda ingin mempertahankan framework dan siklus penalaran sendiri, sementara Foundry mengelola hosting kontainer, endpoint, penskalaan, identitas, dan observabilitas. Anda tetap memelihara kode dan dependensi Anda. Pilih agen yang di-host oleh klien ketika kode tersebut harus tetap berada dalam proses aplikasi Anda sendiri; pilih agen prompt ketika Anda juga ingin Foundry mengelola orkestrasi.
 </details>
 
-**3. Mengapa agen yang skalabel harus tanpa status di memori prosesnya sendiri?**
+**3. Mengapa agen yang dapat diskalakan harus bersifat stateless dalam memori prosesnya sendiri?**
 
 <details>
 <summary>Jawaban</summary>
 
-Agar setiap instance dapat menangani permintaan apa pun, yang memungkinkan penskalaan horizontal tanpa sesi yang melekat. Status percakapan per pengguna dieksternalisi ke penyimpanan thread atau layanan memori. Jika status disimpan di memori proses, Anda akan kehilangannya saat restart dan tidak dapat mendistribusikan beban secara bebas.
+Agar instans mana pun dapat menangani permintaan apa pun, sehingga penskalaan horizontal dapat dilakukan tanpa sesi yang melekat pada instans tertentu. Status percakapan per pengguna disimpan secara eksternal di penyimpanan utas atau layanan memori. Jika status berada di memori proses, status itu akan hilang saat proses dimulai ulang dan beban tidak dapat didistribusikan secara bebas.
 </details>
 
 **4. Masalah apa yang diselesaikan oleh perutean model, dan bagaimana kaitannya dengan evaluasi?**
@@ -316,81 +320,93 @@ Agar setiap instance dapat menangani permintaan apa pun, yang memungkinkan pensk
 <details>
 <summary>Jawaban</summary>
 
-Perutean mengirimkan permintaan sederhana ke model kecil, murah, dan cepat dan menyisihkan model besar untuk penalaran sesungguhnya, mengendalikan latensi dan biaya. Ini berkaitan dengan evaluasi karena evaluasi adalah yang *membuktikan* bahwa model kecil cukup baik untuk kelas permintaan tertentu — perutean tanpa evaluasi adalah menebak.
+Perutean mengirim permintaan sederhana ke model kecil yang murah dan cepat, serta menyisakan model besar untuk penalaran yang sesungguhnya, sehingga latensi dan biaya dapat dikendalikan. Kaitannya dengan evaluasi adalah bahwa evaluasilah yang *membuktikan* model kecil cukup baik untuk kelas permintaan tertentu — melakukan perutean tanpa evaluasi sama saja dengan menebak.
 </details>
 
-**5. Apa itu "evaluation gate" dan di mana posisinya dalam siklus hidup?**
+**5. Apa itu “gerbang evaluasi” dan di bagian mana gerbang tersebut berada dalam siklus hidup?**
 
 <details>
 <summary>Jawaban</summary>
 
-Evaluation gate menjalankan tes offline terhadap versi agen baru dan memblokir penyebaran kecuali tingkat kelulusan melewati ambang batas. Ini berada di antara "versi" dan "penyebaran" dalam siklus hidup, menjadikan kualitas sebagai prasyarat untuk rilis, bukan sesuatu yang diperiksa setelah pengiriman.
+Gerbang evaluasi menjalankan rangkaian pengujian luring terhadap versi agen baru dan memblokir penerapan kecuali tingkat kelulusannya melampaui ambang batas. Gerbang ini berada di antara “versi” dan “penerapan” dalam siklus hidup, sehingga kualitas menjadi prasyarat rilis, bukan sesuatu yang baru diperiksa setelah peluncuran.
 </details>
 
-**6. Mengapa server MCP harus diperlakukan sebagai batas yang tidak dipercaya dalam produksi?**
+**6. Mengapa server MCP harus diperlakukan sebagai batas yang tidak tepercaya di lingkungan produksi?**
 
 <details>
 <summary>Jawaban</summary>
 
-Karena itu merupakan ketergantungan eksternal yang dipanggil agen Anda. Anda harus menetapkan versinya, menjalankannya dengan identitas terbatas, memvalidasi outputnya, membatasi laju, dan tidak pernah mengekspos rahasia kepadanya — disiplin yang sama yang diterapkan pada ketergantungan pihak ketiga manapun. Outputnya mengalir ke penalaran agen Anda, jadi kepercayaan yang tidak tervalidasi adalah risiko keamanan.
+Karena server tersebut merupakan dependensi eksternal yang dipanggil oleh agen Anda. Anda harus menetapkan versi secara spesifik, menjalankannya dengan identitas yang cakupannya terbatas, memvalidasi keluarannya, membatasi laju permintaan, dan tidak pernah memberinya akses ke rahasia — disiplin yang sama seperti untuk dependensi pihak ketiga lainnya. Keluarannya masuk ke penalaran agen, sehingga kepercayaan yang tidak divalidasi merupakan risiko keamanan.
 </details>
 
-**7. Perubahan tunggal apa yang biasanya memiliki dampak terbesar pada biaya agen produksi, dan mengapa?**
+**7. Satu perubahan apa yang biasanya paling berdampak pada biaya agen produksi, dan mengapa?**
 
 <details>
 <summary>Jawaban</summary>
 
-Menyesuaikan ukuran model — menggunakan model terkecil yang masih melewati evaluation gate Anda. Biaya didominasi oleh token, dan model yang lebih kecil yang memenuhi standar kualitas hampir selalu lebih murah dibanding yang lebih besar. Caching dan perutean selanjutnya mengurangi biaya lebih jauh, tetapi memilih model dasar yang tepat memiliki efek utama orde pertama terbesar.
+Memilih ukuran model yang tepat — menggunakan model terkecil yang tetap lulus gerbang evaluasi Anda. Biaya didominasi oleh token, dan model yang lebih kecil tetapi memenuhi standar kualitas hampir selalu lebih murah daripada model yang lebih besar. Caching dan perutean selanjutnya dapat mengurangi biaya, tetapi memilih model dasar yang tepat memberikan dampak awal terbesar.
 </details>
 
-**8. Peran apa yang dimainkan atribut span seperti `customer.tier` dan `routed.model` dalam observabilitas?**
+**8. Apa peran atribut span seperti `customer.tier` dan `routed.model` dalam observabilitas?**
 
 <details>
 <summary>Jawaban</summary>
 
-Mereka mengubah jejak mentah menjadi pertanyaan bisnis yang bisa dijawab. Tanpa atribut Anda hanya memiliki tembok span; dengan atribut Anda bisa bertanya "apakah pelanggan enterprise terlalu sering diarahkan ke model kecil?" atau "model mana yang menangani permintaan paling lambat kita?" Atribut adalah cara Anda mengiris telemetri berdasarkan dimensi yang penting untuk operasi Anda.
+Atribut tersebut mengubah trace mentah menjadi pertanyaan bisnis yang dapat dijawab. Tanpa atribut, Anda hanya melihat sekumpulan span; dengannya, Anda dapat bertanya, “apakah pelanggan perusahaan terlalu sering diarahkan ke model kecil?” atau “model mana yang menangani permintaan kami yang paling lambat?” Atribut memungkinkan Anda mengelompokkan telemetri menurut dimensi yang penting bagi operasi Anda.
 </details>
 
 ## Tugas
 
 Ambil agen dukungan pelanggan dari lab dan perkuat untuk skenario tertentu: **agen dukungan penagihan langganan untuk perusahaan SaaS.**
 
-Pengiriman Anda harus:
+Hasil kerja Anda harus:
 
-1. **Ganti alat-alatnya** dengan yang relevan untuk penagihan: `get_subscription_status`, `get_invoice`, dan `issue_credit` (kredit di atas $50 memerlukan persetujuan manusia).
-2. **Tambahkan tiga dokumen RAG** yang mencakup kebijakan pengembalian uang perusahaan, siklus penagihan, dan kebijakan pembatalan.
-3. **Perluas set evaluasi** menjadi setidaknya delapan kasus, termasuk setidaknya dua yang *harus* memicu jalur persetujuan manusia, dan pastikan evaluation gate Anda benar melewati atau gagal.
-4. **Tambahkan satu laporan biaya**: setelah menjalankan sepuluh kueri campuran melalui agen, cetak berapa banyak yang menggunakan model kecil, berapa banyak ke model besar, dan berapa banyak yang dilayani dari cache.
+1. **Ganti alat-alat** dengan alat yang relevan untuk penagihan: `get_subscription_status`, `get_invoice`, dan `issue_credit` (kredit di atas $50 memerlukan persetujuan manusia).
+2. **Tambahkan tiga dokumen RAG** yang mencakup kebijakan pengembalian dana, siklus penagihan, dan kebijakan pembatalan perusahaan.
+3. **Perluas rangkaian evaluasi** menjadi sedikitnya delapan kasus, termasuk sedikitnya dua kasus yang *seharusnya* memicu jalur persetujuan manusia, lalu pastikan gerbang evaluasi Anda lulus atau gagal dengan benar.
+4. **Tambahkan satu laporan biaya**: setelah menjalankan sepuluh kueri campuran melalui agen, tampilkan berapa banyak kueri yang menggunakan model kecil, model besar, dan cache.
 
-Tulislah paragraf pendek (dalam sel markdown) yang menjelaskan aturan perutean model mana yang Anda pilih dan bagaimana Anda akan memvalidasinya dengan lalu lintas nyata. Tidak ada jawaban tunggal yang benar — Anda akan dinilai apakah kekhawatiran produksi disatukan dengan koheren.
+Tulis paragraf singkat (dalam sel markdown) yang menjelaskan aturan perutean model yang Anda pilih dan cara memvalidasinya dengan lalu lintas nyata. Tidak ada satu jawaban yang benar — penilaian didasarkan pada apakah berbagai pertimbangan produksi terhubung secara koheren.
 
 ## Ringkasan
 
-Dalam pelajaran ini Anda memindahkan agen dari prototipe ke produksi dengan Microsoft Foundry:
+Dalam pelajaran ini, Anda membawa agen dari prototipe ke produksi dengan Microsoft Foundry:
 
-- Lompatan ke produksi sebagian besar tentang **kerangka operasional** di sekitar model — hosting, identitas, status, penanganan kegagalan, biaya, kualitas, dan kepercayaan.
-- Anda mempelajari tiga **pola penyebaran** — agen host-klien, Hosted Agents, dan Agent Workflows — dan kapan masing-masing sesuai.
-- Anda menelusuri **siklus hidup agen**, di mana evaluasi offline **bertindak sebagai gerbang rilis** dan observabilitas online mengalirkan kegagalan kembali ke set tes.
-- Anda menerapkan **strategi penskalaan** — desain tanpa status, perutean model, caching, dan batasan konkurensi — dan menghubungkannya dengan **optimisasi biaya**.
-- Anda memasang **kontrol enterprise**: RBAC, persetujuan human-in-the-loop, dan integrasi MCP yang aman untuk produksi.
-- Anda membangun **agen dukungan pelanggan siap produksi** yang mengikat setiap kekhawatiran ini dalam kode yang dapat dijalankan.
+- Lompatan ke produksi sebagian besar berkaitan dengan **kerangka operasional** di sekitar model — hosting, identitas, status, penanganan kegagalan, biaya, kualitas, dan kepercayaan.
+- Anda mempelajari tiga **pola penerapan** — di-host oleh klien, Hosted Agents, dan Agent Workflows — serta kapan masing-masing sesuai.
+- Anda menelusuri **siklus hidup agen**, di mana evaluasi luring **berfungsi sebagai gerbang rilis** dan observabilitas daring memasukkan kembali kegagalan ke dalam rangkaian pengujian.
+- Anda menerapkan **strategi penskalaan** — desain stateless, perutean model, caching, dan konkurensi terbatas — serta mengaitkannya dengan **pengoptimalan biaya**.
+- Anda menerapkan **kontrol perusahaan**: RBAC, persetujuan human-in-the-loop, dan integrasi MCP yang aman untuk produksi.
+- Anda membangun **agen dukungan pelanggan siap produksi** yang menggabungkan semua pertimbangan ini dalam kode yang dapat dijalankan.
 
-Pelajaran berikutnya mengambil perjalanan berlawanan: alih-alih meningkatkan agen ke cloud, Anda akan membawanya *turun* ke mesin pengembang tunggal dan menjalankannya sepenuhnya secara lokal.
+Pelajaran berikutnya menempuh perjalanan sebaliknya: alih-alih meningkatkan skala agen ke cloud, Anda akan membawanya *turun* ke satu mesin pengembang dan menjalankannya sepenuhnya secara lokal.
 
 ## Sumber Daya Tambahan
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Dokumentasi Microsoft Foundry</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/agents/overview" target="_blank">Ikhtisar Layanan Agen Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Dokumentasi Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank">Ikhtisar Microsoft Foundry Agent Service</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router" target="_blank">Model Router di Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry/openai/how-to/model-router" target="_blank">Model Router di Microsoft Foundry</a>
 - <a href="https://learn.microsoft.com/azure/search/search-what-is-azure-search" target="_blank">Azure AI Search</a>
 - <a href="https://opentelemetry.io/" target="_blank">OpenTelemetry</a>
 - <a href="https://github.com/marketplace/actions/ai-smoke-test" target="_blank">AI Smoke Test GitHub Action</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
 
+## Siap dirilis?
+
+Anda telah mempelajari kerangka operasional di sekitar agen produksi: pola penerapan, gerbang evaluasi, observabilitas, kontrol biaya, dan perlindungan tingkat perusahaan. Pelajaran 17 dan 18 melanjutkan kursus ini dengan agen lokal dan keamanan agen. Untuk perjalanan produksi menyeluruh terpisah yang merangkum praktik-praktik ini dalam satu agen, lihat:
+
+**[Membangun Agen AI dari Nol hingga Produksi](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** dirancang untuk diikuti secara berurutan dengan menggunakan satu contoh: **agen Orientasi Pengembang**. Agen tersebut melewati seluruh siklus hidup:
+
+- **Rancang**, lalu **bangun** dengan Microsoft Agent Framework.
+- **Evaluasi** di Microsoft Foundry, dengan gagasan gerbang rilis yang sama seperti yang Anda gunakan dalam pelajaran ini.
+- **Terapkan** sebagai agen ter-host dan siapkan untuk produksi: tata kelola, memori, perangkat melalui MCP, dan A2A.
+
+Kursus ini menghubungkan berbagai pertimbangan produksi yang dibahas di sini melalui seluruh siklus hidup satu agen.
+
 ## Pelajaran Sebelumnya
 
-[Membangun Agen Pengguna Komputer (CUA)](../15-browser-use/README.md)
+[Membangun Agen Penggunaan Komputer (CUA)](../15-browser-use/README.md)
 
 ## Pelajaran Berikutnya
 

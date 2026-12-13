@@ -2,306 +2,313 @@
 
 ![Kohalike tehisintellekti agentide loomine](../../../translated_images/et/lesson-17-thumbnail.f86434c595a408fc.webp)
 
-Eelmine õppetund laiendas agente *pilves*. See õpetus toob need *alla* ühele masinale. Lõpuks on sul töökorras inseneriabi, mis mõtleb, kasutab tööriistu, loeb su faile ja otsib dokumentatsiooni — **ilma ühegi pilvepõhise järelduse päringuta.**
+Eelmises õppetunnis skaleerisime agendid *üles* pilve. See õppetund toob nad *alla* ühte masinasse. Õppetunni lõpuks on teil toimiv inseneriassistent, mis arutleb, kasutab tööriistu, loeb teie faile ja otsib dokumentatsioonist — **ilma ühegi pilvepõhise järelduskutsungita.**
 
-Miks seda soovida? On kolm põhjust, mis reaalses inseneritöös pidevalt ette tulevad:
+Milleks seda vaja võiks olla? Kolm põhjust, mis päris inseneritöös pidevalt esile kerkivad:
 
-- **Privaatsus.** Kood ja dokumendid ei lahku kunagi masinast. Ühtki käsku, lõiku ega kliendiandmeid ei saadeta võrgupiiri taha.
-- **Maksumus.** Kohalik järeldus ei tekita mingeid tasusid märke kohta. Võid kogu päev katsetada vaid elektri hinna eest.
-- **Võrguvabadus.** Lennukis, turvatsoonis või voolukatkestuse ajal agent ikkagi töötab.
+- **Privaatsus.** Kood ja dokumendid ei lahku kunagi masinast. Ükski prompt, koodijupp ega kliendiandmed ei ületa võrgupiiri.
+- **Kulu.** Kohaliku järeldamise eest ei esitata tokenipõhist arvet. Saate terve päeva katsetada elektrikulu hinnaga.
+- **Võrguühenduseta töö.** Lennukis, turvalises asutuses või katkestuse ajal töötab agent endiselt.
 
-Kinni on see, et sa vahetad tipptasemel pilvemudeli välja **väikese keelemudeli (SLM)** vastu, mis jookseb su protsessoril, graafikakaardil või närvivõtmel. See õppetund räägib, kuidas ehitada agente, kes on *head* selle piirangu sees, mitte ette kujutada, et piirangut ei eksisteeri.
+Konks on selles, et vahetate tipptasemel pilvemudeli **väikese keelemudeli (SLM)** vastu, mis töötab teie protsessoril, graafikaprotsessoril või NPU-l. See õppetund käsitleb selliste agentide loomist, mis on nende piirangute raames *head*, mitte teesklemist, nagu piiranguid poleks.
 
 ## Sissejuhatus
 
-See õppetund käsitleb:
+Selles õppetunnis käsitleme järgmist:
 
-- **Väikesed keelemudelid (SLMid)** — mis need on, kus nad on head ja kus mitte.
-- **Microsoft Foundry Local** — jooksuaeg, mis laadib ja teenindab mudeleid seadmel läbi **OpenAI-ühilduva API**.
-- **Qweni funktsioonikutsumise mudelid** — SLMid, mis kindlalt toodavad tööriistakutseid, mis muudab kohalikud *agentid* (mitte lihtsalt kohtlused) võimalikuks.
-- **Kohalikud tööriistad, kohalik RAG ja kohalik MCP** — andes agendile võimekuse ilma pilvita.
-- **Hübriid-mustrid** — millal hoida asjad kohalikud ja millal pöörduda pilve poole.
+- **Väikesed keelemudelid (SLM-id)** — mis need on, milles nad head on ja milles mitte.
+- **Microsoft Foundry Local** — käituskeskkond, mis laadib mudeleid alla ja teenindab neid seadmes **OpenAI-ga ühilduva API** kaudu.
+- **Qweni funktsioonikutsete mudelid** — SLM-id, mis genereerivad usaldusväärselt tööriistakutseid ja võimaldavad seega kasutada kohalikke *agente* (mitte ainult kohalikku vestlust).
+- **Kohalikud tööriistad, kohalik RAG ja kohalik MCP** — agendile võimaluste andmine ilma pilveta.
+- **Hübriidmustrid** — millal hoida asju kohalikuna ja millal kasutada pilve.
 
 ## Õpieesmärgid
 
-Pärast selle õppetunni läbimist oskad:
+Pärast selle õppetunni läbimist oskate:
 
-- Selgitada SLMide kompromisse ja valida sobivad kohalikud kasutusjuhtumid.
-- Pakku Qwen mudeli kohapeal Foundry Localiga ja ühendada sellega OpenAI-ühilduva lõpp-punkti kaudu.
-- Ehitada tööriistakutseid kasutav agent, mis jookseb täielikult su töökohal.
-- Lisada kohaliku vektordokumendi baasi (Chroma) abil kohalik RAG oma dokumentide jaoks.
-- Ühenduda agendiga kohaliku MCP serveri kaudu ja mõtiskleda hübriidse kohaliku/pilvelahenduse üle.
+- Selgitada SLM-ide kompromisse ja valida sobivad kohalike agentide kasutusjuhud.
+- Teenindada Qweni mudelit Foundry Localiga kohalikult ja luua sellega ühendus OpenAI-ga ühilduva lõpp-punkti kaudu.
+- Luua tööriistakutseid kasutav agent, mis töötab täielikult teie tööjaamas.
+- Lisada oma dokumentidele kohaliku RAG-i, kasutades kohalikku vektorandmebaasi (Chroma).
+- Ühendada agent kohaliku MCP-serveriga ning arutleda kohaliku ja pilvepõhise lahenduse hübriidkujunduse üle.
 
 ## Eeltingimused
 
-Eeldame, et oled läbinud varasemad õppetunnid ja oskad:
+Eeldame, et olete varasemad õppetunnid läbinud ja oskate järgmist:
 
-- [Tööriistade kasutamine](../04-tool-use/README.md) (õppetund 4) ja [Agentne RAG](../05-agentic-rag/README.md) (õppetund 5).
-- [Agentlikud protokollid / MCP](../11-agentic-protocols/README.md) (õppetund 11).
-- [Microsofti agendiraamistik](../14-microsoft-agent-framework/README.md) (õppetund 14).
+- [Tööriistade kasutamine](../04-tool-use/README.md) (4. õppetund) ja [Agentipõhine RAG](../05-agentic-rag/README.md) (5. õppetund).
+- [Agentipõhised protokollid / MCP](../11-agentic-protocols/README.md) (11. õppetund).
+- [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (14. õppetund).
 
-Vajalik on ka:
+Teil läheb vaja ka järgmist:
 
-- Arendaja töökohamasin. **8 GB RAM on realistlik miinimum**; 16 GB+ on mugav. GPU või NPU aitab, aga pole kohustuslik.
-- **Microsoft Foundry Local** installeeritud (vt allpool paigaldusjuhendit).
-- Python 3.12+ ja reposti [`requirements.txt`](../../../requirements.txt) paketid ning lisaks `foundry-local-sdk`, `openai` ja `chromadb` selle õppetunni jaoks.
+- Arendaja tööjaama. **8 GB muutmälu on realistlik miinimum**; 16 GB või rohkem on mugav. Graafikaprotsessor või NPU aitab, kuid pole nõutav.
+- Paigaldatud **Microsoft Foundry Local** (vt allolevat häälestusjaotist).
+- Python 3.12+ ja hoidlas olevad paketid [`requirements.txt`](../../../requirements.txt), lisaks selle õppetunni jaoks `foundry-local-sdk` (2.x), `openai` ja `chromadb`.
 
-## Väikesed keelemudelid: õige tööriist kohaliku töö jaoks
+## Väikesed keelemudelid: õige tööriist kohalikuks tööks
 
-Tipptasemel pilvemudelil on sadu miljardeid parameetreid ja taga andmekeskus. Väikesel keelemudelil on paar miljardit parameetrit ja see peab mahtuma sinu sülearvuti mällu. See vahe seab selged ootused.
+Tipptasemel pilvemudelil on sadu miljardeid parameetreid ja selle taga andmekeskus. SLM-il on mõni miljard parameetrit ja see peab mahtuma teie sülearvuti muutmällu. See erinevus seab selged ootused.
 
-**SLMid on head:**
+**SLM-id sobivad hästi järgmisteks ülesanneteks:**
 
-- Struktureeritud ja piiritletud ülesannetes — klassifitseerimine, info eraldus, kokkuvõtete tegemine tuntud dokumendist.
-- **Tööriistakutse tegemine** — otsustada, millist funktsiooni kutsuda ja milliste argumentidega.
-- Kiire, odav, privaatne kordamine oma andmetega.
+- Piiritletud ja struktureeritud ülesanded — klassifitseerimine, eraldamine ja tuntud dokumendi kokkuvõtmine.
+- **Tööriistakutsed** — otsustamine, millist funktsiooni ja milliste argumentidega kutsuda.
+- Kiire, odav ja privaatne katsetamine teie enda andmetega.
 
-**SLMid on nõrgemad:**
+**SLM-id on nõrgemad järgmistes valdkondades:**
 
-- Avatud lõimestatusega, mitmetasandiline mõtlemine üle suure konteksti.
-- Lai maailmateadmine (näha on vähem ja unustatakse rohkem).
+- Avatud otsaga, mitmeastmeline arutlemine suure konteksti põhjal.
+- Laiad üldteadmised (nad on vähem näinud ja unustavad rohkem).
 
-Seega on kohalike agentide võidustrateegia: **las SLM koordineerib ja tööriistad teevad raske töö.** Mudelil ei pea olema *teadmist* sinu koodibaasist — ta peab teadma, millal kutsuda `read_file` ja `search_docs`. See mängib täpselt SLMi tugevuste kasuks.
+Kohalike agentide võidustrateegia on seega järgmine: **laske SLM-il töö korraldada ja tööriistadel teha raske töö.** Mudel ei pea teie koodibaasi *tundma* — ta peab teadma, millal kutsuda `read_file` ja `search_docs`. See sobib hästi SLM-i tugevustega.
 
 ```mermaid
 flowchart LR
-    U[Arendaja] --> A[Kohalik SLM-agent]
-    A -->|otsustab, millist tööriista kasutada| T1[loe_faili]
-    A -->|otsustab, millist tööriista kasutada| T2[otsi_dokumendid RAG]
-    A -->|otsustab, millist tööriista kasutada| T3[analüüsi_koodi]
+    U[Developer] --> A[Local SLM Agent]
+    A -->|decides which tool| T1[read_file]
+    A -->|decides which tool| T2[search_docs RAG]
+    A -->|decides which tool| T3[analyze_code]
     T1 --> A
     T2 --> A
     T3 --> A
-    A --> R[Vastus, täielikult seadmes]
+    A --> R[Answer, fully on-device]
 ```
 
 ## Microsoft Foundry Local
 
-**Microsoft Foundry Local** on kergekaaluline jooksuaeg, mis laadib, haldab ja teenindab mudeleid täielikult su masinal. Meie jaoks on tähtsaim omadus, et see pakub **OpenAI-ühilduvat HTTP lõpp-punkti** — mis tähendab, et OpenAI SDK ja Microsoft Agent Frameworki OpenAI klient töötavad selle vastu vaid muutes `base_url`. Kõik agentide loomise teadmised on otse rakendatavad; ainult lõpp-punkt nihkub pilvest `localhost`i.
+**Microsoft Foundry Local** on kerge käituskeskkond, mis laadib mudeleid alla, haldab ja teenindab neid täielikult teie masinas. Meie jaoks on selle tähtsaim omadus see, et see pakub **OpenAI-ga ühilduvat HTTP-lõpp-punkti** — see tähendab, et OpenAI SDK ja Microsoft Agent Frameworki OpenAI klient töötavad sellega, kui muudate vaid väärtust `base_url`. Kõik, mida agentide loomise kohta õppisite, kandub otse üle; muutub ainult lõpp-punkt, pilvest väärtusele `localhost`.
 
-Foundry Local valib automaatselt sobivaima mudeli ehituse sinu riistvarale — kas CPU, CUDA/GPU või NPU — nii ei pea sa iga masina jaoks käsitsi optimeerima.
+Foundry Local valib teie riistvarale automaatselt mudeli sobiva järgu — protsessori-, CUDA-/GPU- või NPU-järgu — nii et te ei pea iga masina jaoks eraldi optimeerima.
 
-### Paigaldus
+### Häälestus
 
-Paigalda Foundry Local (vt [dokumentatsiooni](https://learn.microsoft.com/azure/ai-foundry/foundry-local/) oma operatsioonisüsteemi kohta), seejärel kinnita, et töötab:
+Paigaldage Foundry Local (oma operatsioonisüsteemi kohta leiate teavet [dokumentatsioonist](https://learn.microsoft.com/azure/foundry-local/get-started)) ja seejärel kontrollige, kas see töötab:
 
 ```bash
-# Paigalda (näiteks; järgi oma platvormi juhiseid)
+# Install (example; follow the docs for your platform)
 winget install Microsoft.FoundryLocal      # Windows
 # brew install microsoft/foundrylocal/foundrylocal   # macOS
 
-# Laadi alla ja käivita Qweni mudel, seejärel alusta lokaalteenust
-foundry model run qwen2.5-7b-instruct
+# Download and run a Qwen model, then start the local service
+foundry model run qwen2.5-7b
 foundry service status
 ```
 
-Kui teenus töötab, on sul olemas kohalik OpenAI-ühilduv lõpp-punkt (tavaliselt `http://localhost:PORT/v1`). Märkmik kasutab `foundry-local-sdk` automaatseks lõpp-punkti avastamiseks, nii et porti ei pea käsitsi kodeerima.
+Kui teenus töötab, on teil kohalik, OpenAI-ga ühilduv lõpp-punkt (tavaliselt `http://localhost:PORT/v1`). Märkmik kasutab mudeli allalaadimiseks ja laadimiseks ning lõpp-punkti käivitamiseks `foundry-local-sdk`, seejärel loeb URL-i SDK-st, nii et te ei pea porti koodi sisse kirjutama.
 
-## Qweni funktsioonikutsumine: miks see oluline on
+## Qweni funktsioonikutsed: miks need on olulised
 
-Agent on agent ainult siis, kui ta oskab tööriistu kutsuda. Paljud SLMid oskavad suhelda, kuid toodavad ebausaldusväärseid ja valesti vormistatud tööriistakutseid. **Qwen** mudelid on koolitatud funktsioonikutsumiseks ja toodavad järjekindlalt õigesti vormistatud tööriistakutseid — mis teeb kohalikust vestlusmudelist tõelise *agendi*.
+Agent on agent ainult siis, kui ta suudab tööriistu kutsuda. Paljud SLM-id oskavad vestelda, kuid genereerivad ebausaldusväärseid ja vigaseid tööriistakutseid. **Qweni** mudeleid on treenitud funktsioonikutsete jaoks ja need väljastavad järjepidevalt korrektselt vormindatud tööriistakutseid — just see muudab kohaliku vestlusmudeli kohalikuks *agendiks*.
 
-Töövoog on juba teada-tuntud tööriistakutseloop, lihtsalt jooksutatakse otse seadmel:
+Töövoog on tuttav standardne tööriistakutsete tsükkel, mis töötab lihtsalt seadmes:
 
 ```mermaid
 sequenceDiagram
-    participant U as Kasutaja
-    participant A as Qwen Agent (kohalik)
-    participant T as Kohalik tööriist
-    U->>A: "Mida teeb auth.py?"
-    A->>A: Otsusta: kutsu read_file
+    participant U as User
+    participant A as Qwen Agent (local)
+    participant T as Local Tool
+    U->>A: "What does auth.py do?"
+    A->>A: Decide: call read_file
     A->>T: read_file("auth.py")
-    T-->>A: faili sisu
-    A->>A: Sisu üle mõtisklema
-    A-->>U: Selgitus
+    T-->>A: file contents
+    A->>A: Reason over contents
+    A-->>U: Explanation
 ```
 
 ## Kohalik RAG
 
-Dokumentatsiooni otsing on koht, kus kohalikud agentid ennast tõestavad. Selle asemel, et loota SLMi mälu peale, sulandad need dokumendid kohalikku **vektorandmebaasi** ja lased agendil vajadusel sobivad tükid üles otsida.
+Dokumentatsiooniotsing on valdkond, kus kohalikud agendid oma väärtust tõestavad. Selle asemel et loota, et SLM on teie raamistiku dokumentatsiooni pähe õppinud, manustate dokumentatsiooni **kohalikku vektorandmebaasi** ja lasete agendil vajaduse korral asjakohased lõigud sealt tuua.
 
-Kasutame **Chromat**, sisseehitatud vektorpoodi, mis jookseb protsessis ega vaja serverit. Taim on täiesti kohalik: kohalik embeding mudel → kohalikud vektorid → kohalik otsing → kohalik SLM.
+Kasutame **Chromat**, protsessi sees töötavat vektorihoidlat, mille haldamiseks pole serverit vaja. Töövoog on täielikult kohalik: kohalik manustamismudel → kohalikud vektorid → kohalik otsing → kohalik SLM.
 
 ```mermaid
 flowchart TB
-    D[Teie dokumendid / kood] --> E[Kohalik manustamismudel]
-    E --> V[(Chroma vektori andmebaas - kettal)]
-    Q[Agendi päring] --> QE[Manusta päring kohalikult]
+    D[Your docs / code] --> E[Local embedding model]
+    E --> V[(Chroma vector DB - on disk)]
+    Q[Agent query] --> QE[Embed query locally]
     QE --> V
-    V -->|parimad-k tükid| A[Qweni agent]
-    A --> Ans[Põhjuslik vastus]
+    V -->|top-k chunks| A[Qwen agent]
+    A --> Ans[Grounded answer]
 ```
 
-See on sama Agentic RAG-muster nagu õppetund 5 — ainus erinevus on see, et kõik komponendid jooksevad su masinal.
+See on sama agentipõhise RAG-i muster nagu 5. õppetunnis — ainsaks erinevuseks on see, et iga komponent töötab teie masinas.
 
-## Kohalikud MCP serverid
+## Kohalikud MCP-serverid
 
-[MCP](../11-agentic-protocols/README.md) on transpordikiht, mitte pilveteenus. MCP server võib jooksutada kohaliku protsessina `stdio`l, pakkudes tööriistu su agendile standardprotokolli kaudu. See võimaldab taaskasutada kasvavat MCP serverite ökosüsteemi — failisüsteemi ligipääs, git-operatsioonid, andmebaasipäringud — täiesti võrguvabalt.
+[MCP](../11-agentic-protocols/README.md) on edastusprotokoll, mitte pilveteenus. MCP-server võib töötada kohaliku protsessina `stdio`-is ning pakkuda teie agendile tööriistu standardprotokolli kaudu. Nii saate taaskasutada kasvavat MCP-serverite ökosüsteemi — failisüsteemile juurdepääs, git-toimingud, andmebaasipäringud — täielikult võrguühenduseta.
 
-Turvalisus on erinev pilvest, aga mitte puuduv: kohalik MCP server jookseb su kasutaja õigustega, seega piira, mida ta võib puudutada (nt projekti kaust, mitte kogu kodukaust) ja käsitle selle väljundeid sisenditena, mida vajadusel valideerida.
+Turvameetmed erinevad pilve omadest, kuid need pole olematud: kohalik MCP-server töötab endiselt teie kasutajaõigustega, seega piirake, millele see ligi pääseb (projektikataloog, mitte kogu kodukaust), ja käsitlege selle väljundeid valideerimist vajavate sisenditena.
 
 ## Hübriidsed pilve- ja kohalikud mustrid
 
-Esmalt kohalik pole sama, mis ainult kohalik. Küpsed süsteemid marsruutivad tundlikkuse ja keerukuse alusel:
+Kohalik lahendus ei tähenda ainult kohalikku lahendust. Küpsed süsteemid suunavad päringuid tundlikkuse ja keerukuse alusel:
 
-| Situatsioon | Kus jookseb |
+| Olukord | Kus töötab |
 | --- | --- |
-| Tundlik kood/andmed või võrguvaba | **Kohalik SLM** |
+| Tundlik kood / andmed või võrguühenduseta töö | **Kohalik SLM** |
 | Lihtne, piiritletud ülesanne | **Kohalik SLM** (odav, kiire) |
-| Raske mitmetasandiline mõtlemine mitte-tundlikel andmetel | **Pilvemudel** |
-| Kõik, katkestuse ajal | **Kohalik SLM** (läbimõeldud degradeerumine) |
+| Keeruline mitmeastmeline arutlemine mittetundlike andmete põhjal | **Pilvemudel** |
+| Kõik ülesanded katkestuse ajal | **Kohalik SLM** (sujuv degradeerumine) |
 
-See peegeldab **mudeleid marsruutimise** ideed õppetundist 16 — ainult et üks „mudelitest“ on nüüd sinu enda masin. Vastupidav disain lülitub pilve puudumisel automaatselt kohalikule, nii et agent halveneb kvaliteedis, mitte ei vea alt.
+See peegeldab 16. õppetunnist tuttavat **mudelite suunamise** ideed — ainult et üks „mudelitest” on nüüd teie enda masin. Töökindel lahendus kasutab pilve kättesaamatuse korral varuvariandina kohalikku mudelit, nii et agenti kvaliteet langeb järk-järgult, mitte ei kao täielikult.
 
 ```mermaid
 flowchart LR
-    Q[Päring] --> S{Tundlik või võrguühenduseta?}
-    S -->|jah| L[Kohalik SLM]
-    S -->|ei| C{Vajab sügavat mõtlemist?}
-    C -->|ei| L
-    C -->|jah| Cloud[Pilvemudel]
-    L --> Out[Vastus]
+    Q[Request] --> S{Sensitive or offline?}
+    S -->|yes| L[Local SLM]
+    S -->|no| C{Needs deep reasoning?}
+    C -->|no| L
+    C -->|yes| Cloud[Cloud model]
+    L --> Out[Response]
     Cloud --> Out
 ```
 
-## Praktiline ülesanne: Kohalik inseneriabimees
+## Praktiline labor: kohalik inseneriassistent
 
-Ava [`code_samples/17-local-agent-foundry-local.ipynb`](./code_samples/17-local-agent-foundry-local.ipynb) ja tööta sellega. Ehita **kohalik inseneriabimees**, mis jookseb su töökohal ja suudab:
+Avage [`code_samples/17-local-agent-foundry-local.ipynb`](./code_samples/17-local-agent-foundry-local.ipynb) ja läbige see. Loote **kohaliku inseneriassistendi**, mis töötab täielikult teie tööjaamas ja suudab:
 
-1. **Kutsuda tööriistu** — Qweni funktsioonikutsumise kaudu Foundry Localiga.
-2. **Teha kohalikke failitöid** — listida ja lugeda faile projekti kaustast.
-3. **Analüüsida koodi** — anda lihtsad mõõdikud lähtefailist.
-4. **Otsida dokumentatsioonist** — kohalik RAG dokumentide kaustas Chromat kasutades.
-5. **Kasutada MCPd** — ühendada kohaliku MCP serveriga (kerge vahelejätmisega, kui pole konfigureeritud).
+1. **Kutsuda tööriistu** — Qweni funktsioonikutsete kaudu Foundry Localis.
+2. **Teha kohalikke failitoiminguid** — loetleda ja lugeda faile projektikataloogis.
+3. **Analüüsida koodi** — esitada lähtefaili kohta põhilisi mõõdikuid.
+4. **Otsida dokumentatsioonist** — kohalik RAG dokumentatsioonikausta põhjal Chroma abil.
+5. **Kasutada MCP-d** — luua ühendus kohaliku MCP-serveriga (kui server pole seadistatud, jätkatakse tõrgeteta).
 
-Ühtegi pilvepõhist järeldust ei tehta.
+Pilvepõhist järeldamist ei kasutata üheski etapis.
 
 ### Läbikäik
 
-Assistendil on ühendus Foundry Localiga OpenAI-ühilduva lõpp-punkti kaudu, nii et agendi kood näeb peaaegu pilveteemaliste õppetundide moodi välja — ainult klient vahetub:
+Assistent loob ühenduse Foundry Localiga OpenAI-ga ühilduva lõpp-punkti kaudu, seega näeb agendi kood välja peaaegu samasugune nagu pilveõppetundides — muutub ainult klient:
 
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 from openai import OpenAI
 
-# Foundry Local leiab/laadib mudeli alla ja annab meile kohaliku lõpp-punkti.
-manager = FoundryLocalManager(\"qwen2.5-7b-instruct\")
-client = OpenAI(base_url=manager.endpoint, api_key=manager.api_key)  # api_key on kohalik kohthoidja
+# Initialise the SDK, then download (first run only) and load the model from the catalog.
+FoundryLocalManager.initialize(Configuration(app_name="ai_agents_for_beginners"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model("qwen2.5-7b")
+if not model.is_cached:
+    model.download()
+model.load()
+
+# Start the built-in OpenAI-compatible web service and point the OpenAI SDK at it.
+manager.start_web_service()
+client = OpenAI(base_url=manager.urls[0].rstrip("/") + "/v1", api_key="not-required")  # api_key is a local placeholder
 ```
 
-Tööriistad on tavapärased Pythoni funktsioonid, mis piiritletud projekti kaustaga:
+Tööriistad on tavalised Pythoni funktsioonid, mille kasutusala on piiratud projektikataloogiga:
 
 ```python
 def read_file(path: str) -> str:
-    \"\"\"Read a file, but only inside the sandboxed project directory.\"\"\"
+    """Read a file, but only inside the sandboxed project directory."""
     full = (PROJECT_ROOT / path).resolve()
     if PROJECT_ROOT not in full.parents and full != PROJECT_ROOT:
-        return \"Access denied: path is outside the project directory.\"
-    return full.read_text(encoding=\"utf-8\")
+        return "Access denied: path is outside the project directory."
+    return full.read_text(encoding="utf-8")
 ```
 
-Märka liivakasti-kontrolli — isegi kohapeal on tööriist, mis loeb suvalisi teid, risk. Märkmik hoiab iga tööriista piiratuna ühele projekti juurele.
+Pange tähele liivakasti kontrolli — isegi kohalikus keskkonnas on suvalisi teid lugev tööriist risk. Märkmik piirab iga tööriista kasutusala ühe projektijuurega.
 
 ## Teadmiste kontroll
 
-Testi oma arusaamist enne ülesande lahendamist.
+Kontrollige enne ülesande juurde asumist oma arusaamist.
 
-**1. Too kaks konkreetset põhjust, miks agent tööle panna kohapeal, mitte pilves.**
+**1. Tooge kaks konkreetset põhjust, miks agenti pilve asemel kohalikult käitada.**
 
 <details>
 <summary>Vastus</summary>
 
-Kõik kaks järgnevatest: **privaatsus** (kood ja andmed ei lahku masinast), **kulud** (ei maksa märgi kohta järelduse eest) ja **võrguvabadus** (töötab ilma võrguühenduseta — lennukis, turvatsoonis või voolukatkestuse ajal). Regulatiivsed ja vastavusnõuded, mis keelavad andmeid seadmeväliselt saatmast, on tihti privaatsuse põhjuseks.
+Valige neist kaks: **privaatsus** (kood ja andmed ei lahku kunagi masinast), **kulu** (puudub tokenipõhine järeldamise arve) ja **võrguühenduseta võimekus** (töötab ilma võrguta — lennukis, turvalises asutuses või katkestuse ajal). Privaatsuse vajaduse sagedaseks põhjuseks on regulatiivsed või vastavusnõuded, mis keelavad andmete saatmise seadmest välja.
 </details>
 
-**2. Kuidas on SLM ja selle tööriistade tööjaotus kohaliku agendi puhul ning miks?**
+**2. Milline on soovitatav tööjaotus SLM-i ja selle tööriistade vahel kohalikus agendis ning miks?**
 
 <details>
 <summary>Vastus</summary>
 
-Lase SLMil **koordineerida** (otsustada, mida ja kuidas kutsuda) ning lase **tööriistadel teha raske töö** (failide lugemine, dokumentide otsimine, arvutamine). SLMid on head piiritletud otsustes (nt tööriista valik) aga nõrgemad laiema teadmisruumi ja pika mitmeastmelise mõtlemisega, seega tugineda tööriistadele on nende tugevus.
+Laske SLM-il **töö korraldada** (otsustada, millist tööriista ja milliste argumentidega kutsuda) ning laske **tööriistadel teha raske töö** (faile lugeda, dokumente otsida, tulemusi arvutada). SLM-id on tugevad piiritletud otsustes, näiteks tööriista valimisel, kuid nõrgemad laiade teadmiste ja pika mitmeastmelise arutlemise puhul, seega kasutage nende tugevusi ja toetuge tööriistadele.
 </details>
 
-**3. Miks on võimalik taaskasutada pilveagentide koodi Foundry Localiga?**
+**3. Mis võimaldab pilveagentide koodi Foundry Localiga taaskasutada?**
 
 <details>
 <summary>Vastus</summary>
 
-Foundry Local pakub **OpenAI-ühilduvat HTTP lõpp-punkti**. OpenAI SDK ja agendiraamistiku OpenAI klient töötavad selle vastu ainult muutes `base_url` (kasutades kohalikku asendust API võtmele). Kõik muu agentkoodis jääb samaks.
+Foundry Local pakub **OpenAI-ga ühilduvat HTTP-lõpp-punkti**. OpenAI SDK ja Agent Frameworki OpenAI klient töötavad sellega, kui muudate ainult väärtust `base_url` (ja kasutate kohalikku kohatäite-API-võtit). Kõik muu agendi koodis jääb samaks.
 </details>
 
-**4. Miks kasutame just Qweni funktsioonikutsumist, mitte suvalist SLMi?**
+**4. Miks kasutame just Qweni funktsioonikutsete mudelit, mitte suvalist SLM-i?**
 
 <details>
 <summary>Vastus</summary>
 
-Sest agent peab tootma usaldusväärseid ja hästi vormistatud **tööriistakutseid**. Paljud SLMid oskavad vestelda, aga toodavad valevormis või ebajärjekindlaid tööriistakutseid. Qweni mudelid on koolitatud funktsioonikutsumiseks ja toodavad järjekindlaid tööriistakutseid, mis teeb kohalikust vestlussüsteemist toimiva agendi.
+Sest agent peab genereerima usaldusväärseid ja korrektselt vormindatud **tööriistakutseid**. Paljud SLM-id oskavad vestelda, kuid väljastavad vigaseid või ebaühtlase struktuuriga tööriistakutseid. Qweni mudeleid on treenitud funktsioonikutsete jaoks ja need genereerivad järjepidevaid tööriistakutseid, mis muudab kohaliku vestlusmudeli toimivaks kohalikuks agendiks.
 </details>
 
-**5. Millised komponendid jooksevad masinal kohaliku RAG pipelinis?**
+**5. Millised komponendid töötavad kohaliku RAG-i töövoos masinas?**
 
 <details>
 <summary>Vastus</summary>
 
-Kõik: embeding-mudel, vektordata baas (Chroma kettal), otsinguetapp ja SLM. Dokumendid embedditakse kohapeal, salvestatakse kohapeal, leitakse kohapeal ja SLM paneb neile mõtlema — ükski komponent ei puutu pilve.
+Kõik komponendid: manustamismudel, vektorandmebaas (Chroma kettal), otsingusamm ja SLM. Dokumendid manustatakse kohalikult, salvestatakse kohalikult, otsitakse kohalikult ja nende põhjal arutleb kohalik mudel — ükski komponent ei kasuta pilve.
 </details>
 
-**6. Kohalik MCP server töötab su masinal. Kas see teeb selle automaatselt turvaliseks? Milliseid ettevaatusabinõusid peaksid siiski kasutama?**
+**6. Kohalik MCP-server töötab teie masinas. Kas see tähendab, et see on automaatselt turvaline? Milliseid ettevaatusabinõusid peaksite siiski rakendama?**
 
 <details>
 <summary>Vastus</summary>
 
-Ei. Kohalik MCP server töötab su kasutaja õigustes, nii et pääseb ligi kõikjale, kuhu sinu kasutaja pääseb. Piira teda vaid sellele, mida ta vajab (nt ühele projekti kaustale, mitte tervele kodukaustale) ja käsitle selle väljundeid nagu sisendeid, mida enne kasutamist peaks valideerima.
+Ei. Kohalik MCP-server töötab teie kasutajaõigustega, seega pääseb see ligi kõigele, millele teiegi. Piirake selle ligipääs vajaliku ulatusse (näiteks ühe projektikataloogiga, mitte kogu kodukaustaga) ja käsitlege selle väljundeid sisenditena, mida tuleb enne nende põhjal tegutsemist valideerida.
 </details>
 
-**7. Kirjelda mõistlikku hübriidset marsruutimise reeglit, mis hõlmab lokaalset mudelit.**
+**7. Kirjeldage mõistlikku suunamisreeglit, mis hõlmab kohalikku mudelit.**
 
 <details>
 <summary>Vastus</summary>
 
-Saada tundlikud või võrguvabad päringud kohalikule SLMile; saada lihtsad ja piiritletud ülesanded kohalikule SLMile kiiruse ja maksumuse tõttu; saada keerukas mitmesammuline mõtlemine mitte-tundlikel andmetel pilvemudelile; ja lülitu pilve puudumisel tagasi kohalikule SLMile nii, et agent degradeerub sujuvalt, mitte ei vea alt. See on mudelite marsruutimine (õppetund 16) kus ühe mudelina on sinu masin.
+Suunake tundlikud või võrguühenduseta päringud kohalikule SLM-ile; suunake lihtsad piiritletud ülesanded kiiruse ja kuluefektiivsuse huvides kohalikule SLM-ile; suunake keeruline mitmeastmeline arutlemine mittetundlike andmete põhjal pilvemudelile; ning kui pilv pole kättesaadav, kasutage varuvariandina kohalikku SLM-i, nii et agenti kvaliteet langeb sujuvalt, mitte ei lakka töötamast. See on mudelite suunamine (16. õppetund), kus üks mudelitest on kohalik masin.
 </details>
 
-**8. Mis on selle õppetunni kohaliku agendi jooksutamiseks realistlik miinimum RAM maht ja mida rohkem RAMi annab?**
+**8. Kui palju muutmälu on selle õppetunni kohaliku agendi käitamiseks realistlikult vähemalt vaja ja mida annab suurem muutmälu?**
 
 <details>
 <summary>Vastus</summary>
 
-Ligikaudu **8 GB** on realistlik miinimum; 16 GB+ on mugav. Rohkem RAMi võimaldab jooksutada suuremaid ja võimekamaid mudeleid ning hoida rohkem konteksti mälus. GPU või NPU kiirendab järeldust, aga pole kohustuslik — Foundry Local valib CPU ehituse, kui kiirendajat pole.
+Realistlik miinimum on umbes **8 GB**; 16 GB või rohkem on mugav. Suurem muutmälu võimaldab käitada suuremaid ja võimekamaid mudeleid ning hoida mälus rohkem konteksti. Graafikaprotsessor või NPU kiirendab järeldamist, kuid pole nõutav — Foundry Local valib protsessorijärgu, kui kiirendi pole saadaval.
 </details>
 
 ## Ülesanne
 
-Laienda kohaliku inseneriabi rakendus **kohalikuks dokumentatsiooni vaatlejaks** väikese valitud projekti jaoks (kasuta soovi korral mõnda selle reposti õppetundide kaustadest).
+Laiendage kohalik inseneriassistent enda valitud väikese projekti **kohalikuks dokumentatsiooniülevaatajaks** (soovi korral kasutage selle hoidla mõnda õppetunni kausta).
 
-Sinu lahendus peaks:
+Teie esitus peaks:
 
-1. **Indekseerima reaalse dokumendi/koodi kausta** Chromasse (vähemalt viis faili).
-2. **Lisama `find_todos` tööriista**, mis skaneerib projekti `TODO`/`FIXME` kommentaaride leidmiseks ja tagastab need koos faili ja rea numbriga — säilitades sama liivakasti kontrolli nagu `read_file`.
+1. **Indekseerima päris dokumentatsiooni-/koodikausta** Chromasse (vähemalt viis faili).
+2. **Lisa `find_todos` tööriist**, mis otsib projektist `TODO`/`FIXME` kommentaare ja tagastab need koos faili ja reanumbriga — kasutades sama liivakasti kontrolli nagu `read_file`.
+3. **Esita agendile kolm küsimust**, mis sunnivad seda tööriistu kombineerima: üks puhas RAG-küsimus, üks, mis nõuab konkreetse faili lugemist, ja üks, mis nõuab TODO-de leidmist.
+4. **Mõõda seda**: mõõda iga kolme vastuse aega ja pane need kirja Markdowni lahtrisse. Kommenteeri, kas viiteaeg on sinu kavandatud töövoo jaoks vastuvõetav.
 
-3. **Esitage agendile kolm küsimust**, mis sunnivad seda tööriistu kombineerima: üks puhas RAG-küsimus, üks, mis nõuab konkreetse faili lugemist, ja üks, mis nõuab TODOde leidmist.
-4. **Mõõtke see**: aeglustage iga kolme vastuse aeg ja märkige see markdown-rakku. Kommenteerige, kas latentsus on teie planeeritud töövoo jaoks aktsepteeritav.
-
-Kirjutage seejärel lühike lõik **mida te pilve viiksite ja mida hoiaksite lokaalselt** selle hindaja jaoks ning miks. Teid hinnatakse selle järgi, kas lokaalsed komponendid on õigesti omavahel ühendatud ja kas teie hübriidne mõtlemine on põhjendatud — mitte mudeli kvaliteedi järgi.
+Seejärel kirjuta lühike lõik selle kohta, **mida sa selle ülevaataja puhul pilve viiksid ja mida kohapeale jätaksid** ning miks. Sind hinnatakse selle põhjal, kas kohalikud komponendid on õigesti ühendatud ja kas sinu hübriidlahenduse põhjendus on mõistlik — mitte mudeli kvaliteedi põhjal.
 
 ## Kokkuvõte
 
-Selles õppetükis ehitasite agendi, mis töötab täielikult teie enda masinal:
+Selles õppetunnis lõid agendi, mis töötab täielikult sinu enda arvutis:
 
-- **SLM-id** vahetavad laiaulatuslikkuse privaatsuse, hinna ja võrguühenduseta töö eest — ja paistavad silma, kui nad **orkestreerivad tööriistu** selle asemel, et kogu teadmist endas kanda.
-- **Foundry Local** teenindab mudeleid seadmes OpenAI-ga ühilduva lõpp-punkti taga, nii et teie pilveagendi kood kandub üle ühe reaga.
-- **Qwen funktsioonikutsumise mudelid** võimaldavad usaldusväärset kohaliku tööriista kutsumist — ja seega kohalikke *agente*.
-- **Lokaalne RAG** (Chroma) ja **lokaalne MCP** annavad agendile võimekuse ilma masina juurest lahkumata.
-- **Hübriidmudelid** lasevad marsruutida tundlikkuse ja raskusastme järgi, kus lokaalne on peen langusvariant.
+- **SLM-id** vahetavad laia võimekuse privaatsuse, kulude ja võrguühenduseta töötamise vastu — ning paistavad silma siis, kui nad **tööriistu orkestreerivad**, mitte kogu teadmist endas ei kanna.
+- **Foundry Local** pakub mudeleid seadmes **OpenAI-ga ühilduva lõpp-punkti** kaudu, nii et sinu pilveagendi kood vajab üleviimiseks vaid üherealist muudatust.
+- **Qweni funktsioonikutsega mudelid** võimaldavad usaldusväärset kohalikku tööriistade kasutamist — ja seega ka kohalike *agentide* loomist.
+- **Kohalik RAG** (Chroma) ja **kohalik MCP** annavad agendile võimekuse arvutist lahkumata.
+- **Hübriidmustrid** võimaldavad päringuid tundlikkuse ja keerukuse järgi suunata, kusjuures kohalik lahendus toimib sujuva varuvariandina.
 
-Sellega lõpeb juurutuse ring: Õppetund 16 skaleeris agendid Microsoft Foundrysse ja see õppetund skaleeris neid ühele tööjaamale. Järgmine õppetund keskendub juurutatud agentide turvalisusele.
+Sellega jõuab juurutamise teekond lõpule: 16. õppetunnis skaleerisid agendid Microsoft Foundrysse ning selles õppetunnis vähendasid nende ulatuse ühe tööjaamani. Järgmises õppetunnis käsitleme juurutatud agentide turvalisuse tagamist.
 
-## Täiendavad ressursid
+## Lisamaterjalid
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/foundry-local/" target="_blank">Microsoft Foundry Local dokumentatsioon</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry dokumentatsioon</a>
+- <a href="https://learn.microsoft.com/azure/foundry-local/get-started" target="_blank">Microsoft Foundry Locali dokumentatsioon</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Microsoft Foundry dokumentatsioon</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Qweni funktsioonikutsumise dokumentatsioon</a>
+- <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Qweni funktsioonikutsete dokumentatsioon</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
 - <a href="https://docs.trychroma.com/" target="_blank">Chroma vektorandmebaas</a>
 
@@ -311,7 +318,7 @@ Sellega lõpeb juurutuse ring: Õppetund 16 skaleeris agendid Microsoft Foundrys
 
 ## Järgmine õppetund
 
-[AI agentide turvamine](../18-securing-ai-agents/README.md)
+[AI-agentide turvalisuse tagamine](../18-securing-ai-agents/README.md)
 
 ---
 

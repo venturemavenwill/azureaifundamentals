@@ -1,317 +1,324 @@
-# Lokale KI-Agenten erstellen mit Microsoft Foundry Local und Qwen
+# Lokale KI-Agenten mit Microsoft Foundry Local und Qwen erstellen
 
 ![Lokale KI-Agenten erstellen](../../../translated_images/de/lesson-17-thumbnail.f86434c595a408fc.webp)
 
-Die vorherige Lektion hat Agenten *hochskaliert* in die Cloud. Diese bringt sie *herunter* auf eine einzelne Maschine. Am Ende wirst du einen funktionierenden Engineering-Assistenten haben, der logisch denkt, Werkzeuge aufruft, deine Dateien liest und deine Dokumentation durchsucht — **ohne einen einzigen Cloud-Inferenzaufruf.**
+In der vorherigen Lektion wurden Agenten *hoch* in die Cloud skaliert. Diese Lektion bringt sie *herunter* auf einen einzelnen Rechner. Am Ende haben Sie einen funktionsfähigen Engineering-Assistenten, der Schlussfolgerungen zieht, Tools aufruft, Ihre Dateien liest und Ihre Dokumentation durchsucht — **ohne einen einzigen Inferenzaufruf in der Cloud.**
 
-Warum sollte man das wollen? Drei Gründe, die in der echten Ingenieurarbeit ständig auftauchen:
+Warum sollten Sie das wollen? Drei Gründe, die in der alltäglichen Engineering-Arbeit ständig vorkommen:
 
-- **Datenschutz.** Code und Dokumente verlassen niemals die Maschine. Kein Prompt, kein Ausschnitt, keine Kundendaten überschreiten die Netzwerkgrenze.
-- **Kosten.** Lokale Inferenz verursacht keine Gebühren pro Token. Du kannst den ganzen Tag iterieren zum Preis des Stroms.
-- **Offline.** Im Flugzeug, in einer sicheren Einrichtung oder bei einem Ausfall funktioniert der Agent trotzdem.
+- **Datenschutz.** Der Code und die Dokumente verlassen den Rechner nie. Kein Prompt, kein Ausschnitt und keine Kundendaten überschreiten die Netzwerkgrenze.
+- **Kosten.** Für lokale Inferenz fallen keine Kosten pro Token an. Sie können den ganzen Tag zum Preis des Stroms iterieren.
+- **Offline.** Im Flugzeug, in einer gesicherten Einrichtung oder während eines Ausfalls funktioniert der Agent weiterhin.
 
-Der Haken ist, dass du ein Cloud-Frontier-Modell gegen ein **Small Language Model (SLM)** eintauschst, das auf deiner CPU, GPU oder NPU läuft. Diese Lektion handelt davon, Agenten zu bauen, die *gut* innerhalb dieser Einschränkung sind und nicht so tun, als gäbe es sie nicht.
+Der Haken ist, dass Sie ein Cloud-Modell der Spitzenklasse gegen ein **Small Language Model (SLM)** eintauschen, das auf Ihrer CPU, GPU oder NPU läuft. In dieser Lektion geht es darum, Agenten zu entwickeln, die innerhalb dieser Einschränkung *gut* funktionieren, anstatt so zu tun, als gäbe es diese Einschränkung nicht.
 
 ## Einführung
 
 Diese Lektion behandelt:
 
-- **Small Language Models (SLMs)** — was sie sind, wo sie glänzen und wo nicht.
-- **Microsoft Foundry Local** — eine Laufzeitumgebung, die Modelle auf dem Gerät herunterlädt und über eine **OpenAI-kompatible API** bereitstellt.
-- **Qwen Function-Calling-Modelle** — SLMs, die zuverlässig Werkzeugaufrufe erzeugen, was lokale *Agenten* (nicht nur lokale Chats) ermöglicht.
-- **Lokale Werkzeuge, lokales RAG und lokales MCP** — um dem Agenten Fähigkeiten ohne Cloud zu geben.
-- **Hybride Muster** — wann man lokal bleibt und wann man die Cloud nutzt.
+- **Small Language Models (SLMs)** — was sie sind, worin sie glänzen und worin nicht.
+- **Microsoft Foundry Local** — eine Laufzeitumgebung, die Modelle herunterlädt und auf dem Gerät über eine **OpenAI-kompatible API** bereitstellt.
+- **Qwen-Modelle mit Function Calling** — SLMs, die zuverlässig Tool-Aufrufe erzeugen, wodurch lokale *Agenten* (und nicht nur lokale Chats) möglich werden.
+- **Lokale Tools, lokales RAG und lokales MCP** — dem Agenten Fähigkeiten ohne Cloud bereitstellen.
+- **Hybride Muster** — wann Sie alles lokal ausführen sollten und wann die Cloud sinnvoll ist.
 
 ## Lernziele
 
-Nach Abschluss dieser Lektion wirst du wissen, wie man:
+Nach Abschluss dieser Lektion wissen Sie, wie Sie:
 
-- die Kompromisse von SLMs erklärt und passende lokale Agent-Anwendungsfälle auswählt.
-- ein Qwen-Modell lokal mit Foundry Local bedient und über den OpenAI-kompatiblen Endpunkt verbindet.
-- einen Werkzeug-aufrufenden Agenten baut, der vollständig auf deinem Arbeitsplatz läuft.
-- lokales RAG über eigene Dokumente mit einer lokalen Vektordatenbank (Chroma) hinzufügt.
-- den Agenten mit einem lokalen MCP-Server verbindet und über hybride lokal/Cloud-Designs nachdenkt.
+- die Abwägungen bei SLMs erläutern und geeignete Anwendungsfälle für lokale Agenten auswählen.
+- ein Qwen-Modell mit Foundry Local lokal bereitstellen und über den OpenAI-kompatiblen Endpunkt damit verbinden.
+- einen Tool-aufrufenden Agenten erstellen, der vollständig auf Ihrer Workstation läuft.
+- lokales RAG über Ihre eigenen Dokumente mit einer lokalen Vektordatenbank (Chroma) hinzufügen.
+- den Agenten mit einem lokalen MCP-Server verbinden und hybride lokale/Cloud-Architekturen beurteilen.
 
 ## Voraussetzungen
 
-Diese Lektion setzt voraus, dass du frühere Lektionen abgeschlossen hast und sicher bist in:
+In dieser Lektion wird vorausgesetzt, dass Sie die vorherigen Lektionen abgeschlossen haben und mit Folgendem vertraut sind:
 
-- [Werkzeugnutzung](../04-tool-use/README.md) (Lektion 4) und [Agentic RAG](../05-agentic-rag/README.md) (Lektion 5).
-- [Agentic Protocols / MCP](../11-agentic-protocols/README.md) (Lektion 11).
+- [Tool-Nutzung](../04-tool-use/README.md) (Lektion 4) und [Agentic RAG](../05-agentic-rag/README.md) (Lektion 5).
+- [Agentenprotokolle / MCP](../11-agentic-protocols/README.md) (Lektion 11).
 - Dem [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (Lektion 14).
 
-Du benötigst außerdem:
+Außerdem benötigen Sie:
 
-- Eine Entwickler-Workstation. **8 GB RAM sind ein realistisches Minimum**; 16 GB+ sind angenehm. Eine GPU oder NPU hilft, ist aber nicht zwingend erforderlich.
-- **Microsoft Foundry Local** installiert (siehe Abschnitt Einrichtung unten).
-- Python 3.12+ und die Pakete im Repositorium [`requirements.txt`](../../../requirements.txt) sowie `foundry-local-sdk`, `openai` und `chromadb` für diese Lektion.
+- Eine Entwickler-Workstation. **8 GB RAM sind ein realistisches Minimum**; mit mindestens 16 GB sind Sie gut aufgestellt. Eine GPU oder NPU ist hilfreich, aber nicht erforderlich.
+- Eine installierte **Microsoft Foundry Local**-Instanz (siehe den Einrichtungsabschnitt unten).
+- Python 3.12+ und die Pakete im Repository [`requirements.txt`](../../../requirements.txt) sowie `foundry-local-sdk` (2.x), `openai` und `chromadb` für diese Lektion.
 
-## Small Language Models: Das richtige Werkzeug für lokale Arbeit
+## Small Language Models: Das richtige Werkzeug für lokale Aufgaben
 
-Ein Frontier-Cloud-Modell hat hunderte Milliarden Parameter und ein Rechenzentrum dahinter. Ein SLM hat wenige Milliarden Parameter und muss in den RAM deines Laptops passen. Dieser Unterschied setzt klare Erwartungen.
+Ein Cloud-Modell der Spitzenklasse verfügt über Hunderte Milliarden Parameter und ein Rechenzentrum im Hintergrund. Ein SLM hat einige Milliarden Parameter und muss in den Arbeitsspeicher Ihres Laptops passen. Dieser Unterschied setzt klare Erwartungen.
 
-**SLMs sind gut bei:**
+**SLMs eignen sich gut für:**
 
-- Strukturierten, begrenzten Aufgaben — Klassifikation, Extraktion, Zusammenfassung eines bekannten Dokuments.
-- **Werkzeugaufruf** — entscheiden, welche Funktion mit welchen Argumenten aufgerufen wird.
-- Schneller, günstiger, privater Iteration mit eigenen Daten.
+- Strukturierte, klar begrenzte Aufgaben — Klassifizierung, Extraktion und Zusammenfassung eines bekannten Dokuments.
+- **Tool-Aufrufe** — entscheiden, welche Funktion mit welchen Argumenten aufgerufen werden soll.
+- Schnelles, kostengünstiges und privates Iterieren mit Ihren eigenen Daten.
 
-**SLMs sind schwächer bei:**
+**SLMs sind weniger gut bei:**
 
-- Offener, mehrstufiger Schlussfolgerung über großen Kontext.
-- Umfassendes Weltwissen (sie haben weniger gesehen und vergessen mehr).
+- Offenem, mehrstufigem Schlussfolgern über einen großen Kontext hinweg.
+- Umfassendem Weltwissen (sie haben weniger gesehen und vergessen mehr).
 
-Die erfolgreiche Strategie für lokale Agenten ist deshalb: **lass das SLM orchestrieren und die Werkzeuge die schwere Arbeit machen.** Das Modell muss deinen Code nicht *kennen* — es muss wissen, wann es `read_file` und `search_docs` aufruft. Das spielt direkt in die Stärken eines SLM.
+Die erfolgversprechende Strategie für lokale Agenten lautet daher: **Lassen Sie das SLM orchestrieren und die Tools die schwere Arbeit erledigen.** Das Modell muss Ihre Codebasis nicht *kennen* — es muss wissen, wann es `read_file` und `search_docs` aufrufen soll. Das spielt die Stärken eines SLM direkt aus.
 
 ```mermaid
 flowchart LR
-    U[Entwickler] --> A[Lokaler SLM-Agent]
-    A -->|entscheidet, welches Werkzeug| T1[datei_lesen]
-    A -->|entscheidet, welches Werkzeug| T2[Dokumente durchsuchen RAG]
-    A -->|entscheidet, welches Werkzeug| T3[Code analysieren]
+    U[Developer] --> A[Local SLM Agent]
+    A -->|decides which tool| T1[read_file]
+    A -->|decides which tool| T2[search_docs RAG]
+    A -->|decides which tool| T3[analyze_code]
     T1 --> A
     T2 --> A
     T3 --> A
-    A --> R[Antwort, vollständig auf dem Gerät]
+    A --> R[Answer, fully on-device]
 ```
 
 ## Microsoft Foundry Local
 
-**Microsoft Foundry Local** ist eine leichte Laufzeitumgebung, die Modelle komplett auf deinem Gerät herunterlädt, verwaltet und bereitstellt. Das wichtigste Merkmal für uns ist, dass es einen **OpenAI-kompatiblen HTTP-Endpunkt** bereitstellt — das bedeutet, das OpenAI SDK und der OpenAI-Client des Microsoft Agent Frameworks funktionieren damit mit nur einem Wechsel der `base_url`. Alles, was du über das Bauen von Agenten gelernt hast, lässt sich eins zu eins übertragen; nur der Endpunkt verschiebt sich von der Cloud auf `localhost`.
+**Microsoft Foundry Local** ist eine leichtgewichtige Laufzeitumgebung, die Modelle vollständig auf Ihrem Rechner herunterlädt, verwaltet und bereitstellt. Für uns ist ihr wichtigstes Merkmal, dass sie einen **OpenAI-kompatiblen HTTP-Endpunkt** bereitstellt — dadurch funktionieren das OpenAI SDK und der OpenAI-Client des Microsoft Agent Framework damit, wenn Sie lediglich `base_url` ändern. Alles, was Sie über die Entwicklung von Agenten gelernt haben, lässt sich direkt übertragen; nur der Endpunkt wechselt von der Cloud zu `localhost`.
 
-Foundry Local wählt außerdem automatisch die beste Modellversion für deine Hardware — eine CPU-Version, eine CUDA/GPU-Version oder eine NPU-Version — so musst du deine Maschine nicht manuell optimieren.
+Foundry Local wählt außerdem automatisch den am besten geeigneten Build eines Modells für Ihre Hardware aus — einen CPU-, CUDA/GPU- oder NPU-Build — sodass Sie nicht für jeden Rechner manuell optimieren müssen.
 
 ### Einrichtung
 
-Installiere Foundry Local (siehe die [Dokumentation](https://learn.microsoft.com/azure/ai-foundry/foundry-local/) für dein Betriebssystem), und verifiziere dann, dass es funktioniert:
+Installieren Sie Foundry Local (Informationen zu Ihrem Betriebssystem finden Sie in der [Dokumentation](https://learn.microsoft.com/azure/foundry-local/get-started)) und überprüfen Sie anschließend, ob es funktioniert:
 
 ```bash
-# Installieren (Beispiel; folgen Sie der Dokumentation für Ihre Plattform)
+# Install (example; follow the docs for your platform)
 winget install Microsoft.FoundryLocal      # Windows
 # brew install microsoft/foundrylocal/foundrylocal   # macOS
 
-# Laden Sie ein Qwen-Modell herunter und führen Sie es aus, starten Sie dann den lokalen Dienst
-foundry model run qwen2.5-7b-instruct
+# Download and run a Qwen model, then start the local service
+foundry model run qwen2.5-7b
 foundry service status
 ```
 
-Sobald der Dienst läuft, hast du einen lokalen, OpenAI-kompatiblen Endpunkt (typischerweise `http://localhost:PORT/v1`). Das Notebook verwendet das `foundry-local-sdk`, um den Endpunkt automatisch zu finden, sodass du den Port nicht hartkodieren musst.
+Sobald der Dienst läuft, steht Ihnen ein lokaler, OpenAI-kompatibler Endpunkt zur Verfügung (normalerweise `http://localhost:PORT/v1`). Das Notebook verwendet das `foundry-local-sdk`, um das Modell herunterzuladen und zu laden sowie den Endpunkt selbst zu starten. Anschließend liest es die URL aus dem SDK aus, sodass Sie den Port nicht fest codieren müssen.
 
 ## Qwen Function Calling: Warum es wichtig ist
 
-Ein Agent ist nur ein Agent, wenn er Werkzeuge aufrufen kann. Viele SLMs können chatten, erzeugen aber unzuverlässige, fehlerhafte Werkzeugaufrufe. **Qwen**-Modelle sind für den Funktionsaufruf trainiert und geben konsistent wohlgeformte Werkzeugaufrufstrukturen aus — genau das macht aus einem lokalen Chatmodell einen lokalen *Agenten*.
+Ein Agent ist nur dann ein Agent, wenn er Tools aufrufen kann. Viele SLMs können chatten, erzeugen aber unzuverlässige oder fehlerhafte Tool-Aufrufe. **Qwen**-Modelle werden auf Function Calling trainiert und erzeugen durchgehend wohlgeformte Tool-Aufrufstrukturen — genau dadurch wird aus einem lokalen Chatmodell ein lokaler *Agent*.
 
-Der Ablauf ist die bekannte Werkzeugaufrufschleife, nur eben lokal ausgeführt:
+Der Ablauf entspricht der üblichen Tool-Aufruf-Schleife, die Sie bereits kennen, läuft aber direkt auf dem Gerät:
 
 ```mermaid
 sequenceDiagram
-    participant U as Benutzer
-    participant A as Qwen Agent (lokal)
-    participant T as Lokales Werkzeug
-    U->>A: "Was macht auth.py?"
-    A->>A: Entscheiden: read_file aufrufen
+    participant U as User
+    participant A as Qwen Agent (local)
+    participant T as Local Tool
+    U->>A: "What does auth.py do?"
+    A->>A: Decide: call read_file
     A->>T: read_file("auth.py")
-    T-->>A: Dateiinhalte
-    A->>A: Inhalte analysieren
-    A-->>U: Erklärung
+    T-->>A: file contents
+    A->>A: Reason over contents
+    A-->>U: Explanation
 ```
 
 ## Lokales RAG
 
-Dokumentensuche ist der Ort, an dem lokale Agenten ihren Mehrwert zeigen. Anstatt zu hoffen, dass das SLM sich die Dokumentation deines Frameworks gemerkt hat, bettest du diese Dokumente in eine **lokale Vektordatenbank** ein und lässt den Agenten die relevanten Abschnitte bei Bedarf abrufen.
+Bei der Dokumentationssuche zeigen lokale Agenten, was sie können. Statt darauf zu hoffen, dass sich das SLM die Dokumentation Ihres Frameworks eingeprägt hat, betten Sie diese Dokumentation in eine **lokale Vektordatenbank** ein und lassen den Agenten bei Bedarf die relevanten Abschnitte abrufen.
 
-Wir verwenden **Chroma**, einen eingebetteten Vektorstore, der im Prozess ohne Server läuft. Die Pipeline ist komplett lokal: lokales Einbettungsmodell → lokale Vektoren → lokale Suche → lokales SLM.
+Wir verwenden **Chroma**, einen eingebetteten Vektorspeicher, der im Prozess läuft und keinen zu verwaltenden Server benötigt. Die gesamte Pipeline ist lokal: lokales Einbettungsmodell → lokale Vektoren → lokaler Abruf → lokales SLM.
 
 ```mermaid
 flowchart TB
-    D[Deine Dokumente / Code] --> E[Lokales Einbettungsmodell]
-    E --> V[(Chroma Vektor-Datenbank - auf der Festplatte)]
-    Q[Agentenabfrage] --> QE[Frage lokal einbetten]
+    D[Your docs / code] --> E[Local embedding model]
+    E --> V[(Chroma vector DB - on disk)]
+    Q[Agent query] --> QE[Embed query locally]
     QE --> V
-    V -->|Top-k Abschnitte| A[Qwen-Agent]
-    A --> Ans[Fundierte Antwort]
+    V -->|top-k chunks| A[Qwen agent]
+    A --> Ans[Grounded answer]
 ```
 
-Das ist das gleiche Agentic RAG-Muster aus Lektion 5 — der einzige Unterschied ist, dass jede Komponente auf deiner Maschine läuft.
+Dies ist dasselbe Agentic-RAG-Muster wie in Lektion 5 — der einzige Unterschied besteht darin, dass jede Komponente auf Ihrem Rechner läuft.
 
 ## Lokale MCP-Server
 
-[MCP](../11-agentic-protocols/README.md) ist ein Transport, kein Cloud-Service. Ein MCP-Server kann lokal als Prozess über `stdio` laufen und Werkzeuge über das Standardprotokoll für deinen Agenten bereitstellen. So kannst du das wachsende Ökosystem an MCP-Servern wiederverwenden — Dateisystemzugriff, Git-Operationen, Datenbankabfragen — komplett offline.
+[MCP](../11-agentic-protocols/README.md) ist ein Transportprotokoll und kein Cloud-Dienst. Ein MCP-Server kann als lokaler Prozess auf `stdio` laufen und Ihrem Agenten über das Standardprotokoll Tools bereitstellen. So können Sie das wachsende Ökosystem der MCP-Server — Dateisystemzugriff, Git-Operationen, Datenbankabfragen — vollständig offline wiederverwenden.
 
-Die Sicherheitslage unterscheidet sich von der Cloud, ist aber nicht absent: ein lokaler MCP-Server läuft immer noch mit den Berechtigungen deines Nutzers, also begrenze, was er erreichen kann (ein Projektordner, nicht dein gesamtes Heimatverzeichnis) und behandle seine Ausgaben als Eingaben, die du validieren solltest.
+Die Sicherheitslage unterscheidet sich von der Cloud, aber es gibt weiterhin Sicherheitsrisiken: Ein lokaler MCP-Server läuft nach wie vor mit den Berechtigungen Ihres Benutzers. Beschränken Sie daher, worauf er zugreifen darf (auf ein Projektverzeichnis statt auf Ihren gesamten Benutzerordner), und behandeln Sie seine Ausgaben als Eingaben, die überprüft werden müssen.
 
-## Hybride Cloud-und-Lokal-Muster
+## Hybride Muster aus Cloud und lokaler Ausführung
 
-Local-first heißt nicht lokal-allein. Reife Systeme routen nach Sensibilität und Schwierigkeit:
+„Local-first“ bedeutet nicht „nur lokal“. Ausgereifte Systeme leiten Anfragen nach Sensibilität und Schwierigkeit weiter:
 
-| Situation | Wo es läuft |
+| Situation | Ausführungsort |
 | --- | --- |
-| Sensibler Code / Daten oder offline | **Lokales SLM** |
-| Einfache, begrenzte Aufgabe | **Lokales SLM** (günstig, schnell) |
-| Komplexe mehrstufige Schlussfolgerungen bei nicht-sensiblen Daten | **Cloud-Modell** |
-| Alles, während eines Ausfalls | **Lokales SLM** (sanfter Abbau) |
+| Sensibler Code / sensible Daten oder Offlinebetrieb | **Lokales SLM** |
+| Einfache, klar begrenzte Aufgabe | **Lokales SLM** (günstig, schnell) |
+| Schwieriges mehrstufiges Schlussfolgern mit nicht sensiblen Daten | **Cloud-Modell** |
+| Alles während eines Ausfalls | **Lokales SLM** (eleganter Ausweichbetrieb) |
 
-Das spiegelt die **Modell-Routing**-Idee aus Lektion 16 wider — nur dass eines der "Modelle" jetzt deine eigene Maschine ist. Ein robustes Design weicht auf lokal aus, wenn die Cloud nicht verfügbar ist, so dass der Agent in der Qualität abnimmt statt komplett auszufallen.
+Dies entspricht der Idee des **Model-Routings** aus Lektion 16 — nur dass nun einer der „Modelle“ Ihr eigener Rechner ist. Ein robustes Design greift auf die lokale Ausführung zurück, wenn die Cloud nicht verfügbar ist, sodass die Qualität des Agenten sinkt, statt dass er vollständig ausfällt.
 
 ```mermaid
 flowchart LR
-    Q[Anfrage] --> S{Sensibel oder offline?}
-    S -->|ja| L[Lokales SLM]
-    S -->|nein| C{Benötigt tiefgehendes Nachdenken?}
-    C -->|nein| L
-    C -->|ja| Cloud[Cloud-Modell]
-    L --> Out[Antwort]
+    Q[Request] --> S{Sensitive or offline?}
+    S -->|yes| L[Local SLM]
+    S -->|no| C{Needs deep reasoning?}
+    C -->|no| L
+    C -->|yes| Cloud[Cloud model]
+    L --> Out[Response]
     Cloud --> Out
 ```
 
-## Praxislabor: Ein lokaler Engineering-Assistent
+## Praktische Übung: Ein lokaler Engineering-Assistent
 
-Öffne [`code_samples/17-local-agent-foundry-local.ipynb`](./code_samples/17-local-agent-foundry-local.ipynb) und bearbeite es Schritt für Schritt. Du baust einen **lokalen Engineering-Assistenten**, der vollständig auf deinem Arbeitsplatz läuft und kann:
+Öffnen Sie [`code_samples/17-local-agent-foundry-local.ipynb`](./code_samples/17-local-agent-foundry-local.ipynb) und arbeiten Sie es durch. Sie erstellen einen **lokalen Engineering-Assistenten**, der vollständig auf Ihrer Workstation läuft und Folgendes kann:
 
-1. **Werkzeuge aufrufen** — via Qwen Function Calling durch Foundry Local.
-2. **Lokale Dateioperationen ausführen** — Dateien in einem Projektverzeichnis listen und lesen.
-3. **Code analysieren** — grundlegende Metriken zu einer Quelldatei melden.
-4. **Dokumentation durchsuchen** — lokales RAG über einen Docs-Ordner mit Chroma.
-5. **MCP verwenden** — Verbindung zu einem lokalen MCP-Server (mit sanftem Überspringen, falls keiner konfiguriert ist).
+1. **Tools aufrufen** — über Qwen Function Calling mit Foundry Local.
+2. **Lokale Dateioperationen ausführen** — Dateien in einem Projektverzeichnis auflisten und lesen.
+3. **Code analysieren** — einfache Kennzahlen zu einer Quelldatei ausgeben.
+4. **Dokumentation durchsuchen** — lokales RAG über einen Dokumentationsordner mit Chroma.
+5. **MCP verwenden** — eine Verbindung zu einem lokalen MCP-Server herstellen (mit elegantem Überspringen, wenn keiner konfiguriert ist).
 
-Zu keinem Zeitpunkt wird Cloud-Inferenz genutzt.
+Zu keinem Zeitpunkt wird Cloud-Inferenz verwendet.
 
-### Durchgang
+### Schritt-für-Schritt-Anleitung
 
-Der Assistent verbindet sich über den OpenAI-kompatiblen Endpunkt mit Foundry Local, sodass der Agenten-Code fast identisch mit den Cloud-Lektionen aussieht — nur der Client ändert sich:
+Der Assistent verbindet sich über den OpenAI-kompatiblen Endpunkt mit Foundry Local. Daher sieht der Agentencode fast genauso aus wie in den Cloud-Lektionen — nur der Client ändert sich:
 
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 from openai import OpenAI
 
-# Foundry Local entdeckt/lädt das Modell herunter und stellt uns einen lokalen Endpunkt zur Verfügung.
-manager = FoundryLocalManager(\"qwen2.5-7b-instruct\")
-client = OpenAI(base_url=manager.endpoint, api_key=manager.api_key)  # api_key ist ein lokaler Platzhalter
+# Initialise the SDK, then download (first run only) and load the model from the catalog.
+FoundryLocalManager.initialize(Configuration(app_name="ai_agents_for_beginners"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model("qwen2.5-7b")
+if not model.is_cached:
+    model.download()
+model.load()
+
+# Start the built-in OpenAI-compatible web service and point the OpenAI SDK at it.
+manager.start_web_service()
+client = OpenAI(base_url=manager.urls[0].rstrip("/") + "/v1", api_key="not-required")  # api_key is a local placeholder
 ```
 
-Die Werkzeuge sind übliche Python-Funktionen mit Geltungsbereich auf ein Projektverzeichnis:
+Bei den Tools handelt es sich um gewöhnliche Python-Funktionen, die auf ein Projektverzeichnis beschränkt sind:
 
 ```python
 def read_file(path: str) -> str:
-    \"\"\"Read a file, but only inside the sandboxed project directory.\"\"\"
+    """Read a file, but only inside the sandboxed project directory."""
     full = (PROJECT_ROOT / path).resolve()
     if PROJECT_ROOT not in full.parents and full != PROJECT_ROOT:
-        return \"Access denied: path is outside the project directory.\"
-    return full.read_text(encoding=\"utf-8\")
+        return "Access denied: path is outside the project directory."
+    return full.read_text(encoding="utf-8")
 ```
 
-Beachte die Sandbox-Prüfung — selbst lokal ist ein Werkzeug, das beliebige Pfade liest, ein Risiko. Das Notebook hält alle Werkzeuge strikt auf einen Projekt-Stammordner begrenzt.
+Beachten Sie die Sandbox-Prüfung — auch lokal ist ein Tool, das beliebige Pfade liest, ein Risiko. Im Notebook ist jedes Tool auf ein einzelnes Projektstammverzeichnis beschränkt.
 
-## Wissenscheck
+## Wissensüberprüfung
 
-Teste dein Verständnis, bevor du zur Übung weitergehst.
+Überprüfen Sie Ihr Verständnis, bevor Sie mit der Aufgabe fortfahren.
 
-**1. Nenne zwei konkrete Gründe, einen Agenten lokal statt in der Cloud laufen zu lassen.**
+**1. Nennen Sie zwei konkrete Gründe, einen Agenten lokal statt in der Cloud auszuführen.**
 
 <details>
 <summary>Antwort</summary>
 
-Jeweils zwei von: **Datenschutz** (Code und Daten verlassen nie die Maschine), **Kosten** (keine Abrechnung pro Token) und **Offline-Fähigkeit** (funktioniert ohne Netzwerk — im Flugzeug, in einer sicheren Einrichtung oder bei einem Ausfall). Regulatorische/Compliance-Einschränkungen, die das Versenden von Daten außerhalb des Geräts verbieten, sind ein häufiger Grund für den Datenschutzaspekt.
+Beliebige zwei der folgenden Gründe: **Datenschutz** (Code und Daten verlassen den Rechner nie), **Kosten** (keine Inferenzkosten pro Token) und **Offlinefähigkeit** (funktioniert ohne Netzwerk — im Flugzeug, in einer gesicherten Einrichtung oder während eines Ausfalls). Regulatorische oder Compliance-Vorgaben, die das Senden von Daten außerhalb des Geräts verbieten, sind ein häufiger Grund für den Datenschutzaspekt.
 </details>
 
-**2. Wie ist die empfohlene Arbeitsteilung zwischen einem SLM und seinen Werkzeugen in einem lokalen Agenten, und warum?**
+**2. Wie sollte die Arbeit zwischen einem SLM und seinen Tools in einem lokalen Agenten aufgeteilt werden, und warum?**
 
 <details>
 <summary>Antwort</summary>
 
-Lass das SLM **orchestrieren** (entscheiden, welches Werkzeug mit welchen Argumenten aufzurufen ist) und die **Werkzeuge die schwere Arbeit erledigen** (Dateien lesen, Dokumente abrufen, Ergebnisse berechnen). SLMs sind stark bei begrenzten Entscheidungen wie Werkzeugauswahl, aber schwächer beim breiten Wissen und langen mehrstufigen Schlussfolgerungen, daher spielt das Nutzen von Werkzeugen ihre Stärken aus.
+Lassen Sie das SLM **orchestrieren** (entscheiden, welches Tool mit welchen Argumenten aufgerufen wird) und die **Tools die schwere Arbeit erledigen** (Dateien lesen, Dokumente abrufen, Ergebnisse berechnen). SLMs sind stark bei begrenzten Entscheidungen wie der Tool-Auswahl, aber weniger stark bei umfassendem Wissen und langem mehrstufigem Schlussfolgern. Sich auf Tools zu stützen, spielt daher ihre Stärken aus.
 </details>
 
-**3. Was macht es möglich, Cloud-Agenten-Code mit Foundry Local wiederzuverwenden?**
+**3. Was ermöglicht die Wiederverwendung von Cloud-Agentencode mit Foundry Local?**
 
 <details>
 <summary>Antwort</summary>
 
-Foundry Local bietet einen **OpenAI-kompatiblen HTTP-Endpunkt**. Das OpenAI SDK und der OpenAI-Client des Agent Frameworks funktionieren damit, indem sie nur die `base_url` ändern (und einen lokalen Platzhalter-API-Schlüssel verwenden). Alles andere am Agenten-Code bleibt gleich.
+Foundry Local stellt einen **OpenAI-kompatiblen HTTP-Endpunkt** bereit. Das OpenAI SDK und der OpenAI-Client des Agent Framework funktionieren damit, wenn Sie nur `base_url` ändern (und einen lokalen Platzhalter-API-Schlüssel verwenden). Der übrige Agentencode bleibt unverändert.
 </details>
 
-**4. Warum verwenden wir speziell ein Qwen Function-Calling-Modell statt irgendeines SLM?**
+**4. Warum verwenden wir speziell ein Qwen-Modell mit Function Calling statt irgendeines SLMs?**
 
 <details>
 <summary>Antwort</summary>
 
-Weil ein Agent zuverlässige, wohlgeformte **Werkzeugaufrufe** erzeugen muss. Viele SLMs können chatten, erzeugen aber fehlerhafte oder inkonsistente Werkzeugaufrufstrukturen. Qwen-Modelle sind für Funktionsaufrufe trainiert und produzieren konsistente Werkzeugaufrufe, was aus einem lokalen Chatmodell einen funktionierenden lokalen Agenten macht.
+Weil ein Agent zuverlässige, wohlgeformte **Tool-Aufrufe** erzeugen muss. Viele SLMs können chatten, geben aber fehlerhafte oder uneinheitliche Tool-Aufrufstrukturen aus. Qwen-Modelle werden auf Function Calling trainiert und erzeugen konsistente Tool-Aufrufe. Genau dadurch wird aus einem lokalen Chatmodell ein funktionsfähiger lokaler Agent.
 </details>
 
-**5. Welche Komponenten laufen in der lokalen RAG-Pipeline auf der Maschine?**
+**5. Welche Komponenten der lokalen RAG-Pipeline laufen auf dem Rechner?**
 
 <details>
 <summary>Antwort</summary>
 
-Alle: das Einbettungsmodell, die Vektordatenbank (Chroma, auf der Festplatte), der Retrieval-Schritt und das SLM. Dokumente werden lokal eingebettet, lokal gespeichert, lokal abgerufen und von einem lokalen Modell verarbeitet — keine Komponente berührt die Cloud.
+Alle: das Einbettungsmodell, die Vektordatenbank (Chroma auf der Festplatte), der Abrufschritt und das SLM. Dokumente werden lokal eingebettet, lokal gespeichert und lokal abgerufen; ein lokales Modell zieht Schlussfolgerungen daraus — keine Komponente greift auf die Cloud zu.
 </details>
 
-**6. Ein lokaler MCP-Server läuft auf deiner Maschine. Macht ihn das automatisch sicher? Welche Vorsichtsmaßnahme solltest du trotzdem ergreifen?**
+**6. Ein lokaler MCP-Server läuft auf Ihrem Rechner. Ist er dadurch automatisch sicher? Welche Vorsichtsmaßnahme sollten Sie dennoch treffen?**
 
 <details>
 <summary>Antwort</summary>
 
-Nein. Ein lokaler MCP-Server läuft mit den Berechtigungen deines Nutzers, somit kann er alles erreichen, was du auch kannst. Begrenze ihn auf das, was er braucht (zum Beispiel ein einzelnes Projektverzeichnis statt deines gesamten Heimordners) und behandle seine Ausgaben als Eingaben, die du validieren solltest, bevor du darauf reagierst.
+Nein. Ein lokaler MCP-Server läuft mit den Berechtigungen Ihres Benutzers und kann daher auf alles zugreifen, worauf auch Sie zugreifen können. Beschränken Sie ihn auf das, was er benötigt (beispielsweise auf ein einzelnes Projektverzeichnis statt auf Ihren gesamten Benutzerordner), und behandeln Sie seine Ausgaben als Eingaben, die vor ihrer Verwendung überprüft werden müssen.
 </details>
 
-**7. Beschreibe eine sinnvolle hybride Routing-Regel, die ein lokales Modell einbezieht.**
+**7. Beschreiben Sie eine sinnvolle hybride Routing-Regel, die ein lokales Modell einbezieht.**
 
 <details>
 <summary>Antwort</summary>
 
-Route sensible oder Offline-Anfragen an das lokale SLM; routen einfache begrenzte Aufgaben an das lokale SLM für Geschwindigkeit und Kosten; routen schwierige mehrstufige Schlussfolgerungen bei nicht-sensiblen Daten an ein Cloud-Modell; und fall zurück auf das lokale SLM, falls die Cloud nicht verfügbar ist, damit der Agent sanft degradiert statt auszufallen. Das ist Modell-Routing (Lektion 16) mit der lokalen Maschine als einem der Modelle.
+Leiten Sie sensible Anfragen oder Offlineanfragen an das lokale SLM weiter; einfache, klar begrenzte Aufgaben an das lokale SLM, um Geschwindigkeit und Kosten zu optimieren; schwierige mehrstufige Schlussfolgerungen mit nicht sensiblen Daten an ein Cloud-Modell; und greifen Sie auf das lokale SLM zurück, wenn die Cloud nicht verfügbar ist, damit die Qualität des Agenten elegant sinkt, statt dass er ausfällt. Das ist Model-Routing (Lektion 16), wobei der lokale Rechner eines der Modelle ist.
 </details>
 
-**8. Was ist eine realistische Mindest-RAM-Größe für den lokalen Agenten in dieser Lektion, und was bringt mehr RAM?**
+**8. Wie viel RAM ist realistisch mindestens erforderlich, um den lokalen Agenten aus dieser Lektion auszuführen, und welchen Vorteil bietet mehr RAM?**
 
 <details>
 <summary>Antwort</summary>
 
-Etwa **8 GB** sind ein realistisches Minimum; 16 GB+ sind bequem. Mehr RAM ermöglicht das Ausführen größerer, fähigerer Modelle und mehr Kontext im Speicher zu behalten. Eine GPU oder NPU beschleunigt die Inferenz, ist aber nicht zwingend erforderlich — Foundry Local wählt eine CPU-Version, wenn kein Beschleuniger verfügbar ist.
+Rund **8 GB** sind ein realistisches Minimum; mit mindestens 16 GB sind Sie gut aufgestellt. Mehr RAM ermöglicht es Ihnen, größere und leistungsfähigere Modelle auszuführen und mehr Kontext im Speicher zu halten. Eine GPU oder NPU beschleunigt die Inferenz, ist aber nicht erforderlich — Foundry Local wählt einen CPU-Build aus, wenn kein Beschleuniger verfügbar ist.
 </details>
 
 ## Aufgabe
 
-Erweitere den lokalen Engineering-Assistenten zu einem **lokalen Dokumentationsprüfer** für ein kleines Projekt deiner Wahl (verwende bei Bedarf einen der Lektionen-Ordner aus diesem Repo).
+Erweitern Sie den lokalen Engineering-Assistenten zu einem **lokalen Dokumentationsprüfer** für ein kleines Projekt Ihrer Wahl (Sie können dafür auch einen der Lektionenordner dieses Repositories verwenden).
 
-Deine Abgabe sollte:
+Ihre Abgabe sollte:
 
-1. Einen echten Docs-/Code-Ordner in Chroma indexieren (mindestens fünf Dateien).
-2. Ein `find_todos`-Werkzeug hinzufügen, das das Projekt nach `TODO`-/`FIXME`-Kommentaren durchsucht und diese mit Datei- und Zeilennummer zurückgibt — dabei die gleiche Sandbox-Prüfung wie `read_file` einhalten.
+1. **Einen echten Dokumentations-/Codeordner** in Chroma indizieren (mindestens fünf Dateien).
+2. **Füge ein `find_todos`-Tool hinzu**, das das Projekt nach `TODO`/`FIXME`-Kommentaren durchsucht und sie mit Datei- und Zeilennummer zurückgibt — unter Beibehaltung derselben Sandbox-Prüfung wie bei `read_file`.
+3. **Stelle dem Agenten drei Fragen**, die ihn dazu zwingen, Tools zu kombinieren: eine reine RAG-Frage, eine, für die eine bestimmte Datei gelesen werden muss, und eine, für die TODOs gefunden werden müssen.
+4. **Miss die Zeit**: Stoppe die Zeit für jede der drei Antworten und notiere sie in einer Markdown-Zelle. Kommentiere, ob die Latenz für deinen vorgesehenen Arbeitsablauf akzeptabel ist.
 
-3. **Stellen Sie dem Agenten drei Fragen**, die ihn zwingen, Werkzeuge zu kombinieren: eine reine RAG-Frage, eine, die das Lesen einer bestimmten Datei erfordert, und eine, die das Finden von TODOs erfordert.
-4. **Messen Sie es**: messen Sie die Zeit jeder der drei Antworten und notieren Sie sie in einer Markdown-Zelle. Kommentieren Sie, ob die Latenz für Ihren beabsichtigten Arbeitsablauf akzeptabel ist.
-
-Schreiben Sie dann einen kurzen Absatz darüber, **was Sie für diesen Reviewer in die Cloud verlagern und was Sie lokal behalten würden**, und warum. Bewertet wird, ob die lokalen Komponenten korrekt verbunden sind und ob Ihr hybrides Denken stichhaltig ist – nicht die Modellqualität.
+Schreibe anschließend einen kurzen Absatz darüber, **was du für diesen Reviewer in die Cloud verlagern und was du lokal behalten würdest** und warum. Bewertet wird, ob die lokalen Komponenten korrekt miteinander verbunden sind und ob deine hybride Abwägung stichhaltig ist — nicht die Modellqualität.
 
 ## Zusammenfassung
 
-In dieser Lektion haben Sie einen Agenten gebaut, der vollständig auf Ihrem eigenen Rechner läuft:
+In dieser Lektion hast du einen Agenten erstellt, der vollständig auf deinem eigenen Rechner läuft:
 
-- **SLMs** tauschen Breite gegen Privatsphäre, Kosten und Offline-Betrieb — und glänzen, wenn sie **Werkzeuge orchestrieren**, anstatt das gesamte Wissen selbst zu tragen.
-- **Foundry Local** stellt Modelle auf dem Gerät hinter einem **OpenAI-kompatiblen Endpunkt** bereit, sodass Ihr Cloud-Agenten-Code mit einer einzigen Zeilenänderung übertragen wird.
-- **Qwen-Funktionsaufruf-Modelle** ermöglichen zuverlässige lokale Werkzeugaufrufe — und damit lokale *Agenten*.
-- **Lokaler RAG** (Chroma) und **lokaler MCP** geben dem Agenten Fähigkeiten, ohne die Maschine zu verlassen.
-- **Hybride Muster** erlauben es, nach Sensitivität und Schwierigkeit zu routen, mit lokal als elegante Rückfalloption.
+- **SLMs** tauschen Reichweite gegen Datenschutz, Kosten und Offline-Betrieb ein — und spielen ihre Stärken aus, wenn sie **Tools orchestrieren**, statt selbst das gesamte Wissen bereitzustellen.
+- **Foundry Local** stellt Modelle auf dem Gerät über einen **OpenAI-kompatiblen Endpunkt** bereit, sodass sich dein Cloud-Agentencode mit einer Änderung in einer Zeile übertragen lässt.
+- **Qwen-Modelle mit Function Calling** ermöglichen zuverlässige lokale Tool-Aufrufe — und damit lokale *Agenten*.
+- **Lokales RAG** (Chroma) und **lokales MCP** geben dem Agenten Fähigkeiten, ohne die Maschine zu verlassen.
+- **Hybride Muster** ermöglichen das Routing nach Sensibilität und Schwierigkeit, wobei lokal als nahtlose Ausweichlösung dient.
 
-Dies schließt den Bereitstellungsbogen ab: Lektion 16 hat Agenten in Microsoft Foundry skaliert, und diese Lektion hat sie auf einen einzelnen Arbeitsplatz herunter skaliert. Die nächste Lektion beschäftigt sich damit, bereitgestellte Agenten sicher zu halten.
+Damit ist der Bereitstellungsbogen abgeschlossen: Lektion 16 skalierte Agenten mit Microsoft Foundry nach oben, und diese Lektion brachte sie auf eine einzelne Arbeitsstation. In der nächsten Lektion geht es darum, bereitgestellte Agenten sicher zu halten.
 
 ## Zusätzliche Ressourcen
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/foundry-local/" target="_blank">Microsoft Foundry Local Dokumentation</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry Dokumentation</a>
+- <a href="https://learn.microsoft.com/azure/foundry-local/get-started" target="_blank">Dokumentation zu Microsoft Foundry Local</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Dokumentation zu Microsoft Foundry</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Qwen Funktionsaufruf-Dokumentation</a>
+- <a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html" target="_blank">Dokumentation zu Qwen Function Calling</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
-- <a href="https://docs.trychroma.com/" target="_blank">Chroma Vektordatenbank</a>
+- <a href="https://docs.trychroma.com/" target="_blank">Vektordatenbank Chroma</a>
 
 ## Vorherige Lektion
 
-[Bereitstellen skalierbarer Agenten](../16-deploying-scalable-agents/README.md)
+[Skalierbare Agenten bereitstellen](../16-deploying-scalable-agents/README.md)
 
 ## Nächste Lektion
 
-[KI-Agenten sichern](../18-securing-ai-agents/README.md)
+[KI-Agenten absichern](../18-securing-ai-agents/README.md)
 
 ---
 

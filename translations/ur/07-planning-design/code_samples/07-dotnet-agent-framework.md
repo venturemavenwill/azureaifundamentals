@@ -1,42 +1,43 @@
-# 🎯 ایزور اوپن اے آئی (Responses API) کے ساتھ منصوبہ بندی اور ڈیزائن پیٹرنز (.NET)
+# 🎯 Microsoft Foundry (Responses API) کے ساتھ منصوبہ بندی اور ڈیزائن کے نمونے (.NET)
 
 ## 📋 سیکھنے کے مقاصد
 
-یہ نوٹ بک مائیکروسافٹ ایجنٹ فریم ورک کو .NET میں ایزور اوپن اے آئی (Responses API) کے ساتھ استعمال کرتے ہوئے ذہین ایجنٹس بنانے کے لئے انٹرپرائز درجے کی منصوبہ بندی اور ڈیزائن پیٹرنز دکھاتی ہے۔ آپ سیکھیں گے کہ ایسے ایجنٹس کیسے بنائیں جو پیچیدہ مسائل کو توڑ سکیں، کثیر مرحلہ حل کی منصوبہ بندی کر سکیں، اور .NET کی انٹرپرائز خصوصیات کے ساتھ پیچیدہ ورک فلو کو انجام دے سکیں۔
+یہ نوٹ بک .NET میں Microsoft Foundry (Responses API) کے ساتھ Microsoft Agent Framework استعمال کرتے ہوئے ذہین ایجنٹس بنانے کے لیے، انٹرپرائز درجے کی منصوبہ بندی اور ڈیزائن کے نمونے دکھاتی ہے۔ آپ سیکھیں گے کہ ایسے ایجنٹس کیسے بنائے جاتے ہیں جو پیچیدہ مسائل کو حصوں میں تقسیم کر سکیں، متعدد مراحل پر مشتمل حل کی منصوبہ بندی کر سکیں، اور .NET کی انٹرپرائز خصوصیات کے ساتھ پیچیدہ ورک فلو انجام دے سکیں۔
 
-## ⚙️ ضروریات اور ترتیب
+## ⚙️ ضروریات اور سیٹ اپ
 
-**ڈیولپمنٹ کا ماحول:**
-- .NET 9.0 SDK یا اس سے اوپر
-- Visual Studio 2022 یا VS Code C# ایکسٹینشن کے ساتھ
-- ایک ایزور سبسکرپشن جس میں ایزور اوپن اے آئی ریسورس اور ماڈل ڈپلائمنٹ ہو
-- ایزور CLI — `az login` کے ذریعے سائن ان کریں
+اس نمونے کے ایجنٹس عمل کے اندر چلتے ہیں۔ وہ ماڈل انفرنس کے لیے پروجیکٹ Responses API کو کال کرتے ہیں؛ یہ Foundry میں رجسٹرڈ ایجنٹ ورژنز نہیں ہیں۔ پن کردہ SDK پیکیجز میں Responses اور ٹول کی کچھ اقسام کو تجرباتی نشان زد کیا گیا ہے؛ مثالیں ان تشخیصی پیغامات کے لیے واضح طور پر آپٹ اِن کرتی ہیں۔
 
-**ضروری ڈیپنڈنسیز:**
+**ترقیاتی ماحول:**
+- .NET 10 SDK یا اس سے نیا
+- .NET 10 سپورٹ کے ساتھ Visual Studio یا C# ایکسٹینشن کے ساتھ VS Code
+- Microsoft Foundry پروجیکٹ اور Responses کو سپورٹ کرنے والی ماڈل ڈیپلائمنٹ کے ساتھ Azure سبسکرپشن
+- Azure CLI — `az login` کے ساتھ سائن ان کریں
+
+**مطلوبہ انحصارات:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**ماحول کی ترتیب (.env فائل):**
+**ماحول کی تشکیل (.env فائل):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## کوڈ چلانا
 
-یہ سبق ایک .NET سنگل فائل ایپ کی امپلیمینٹیشن شامل کرتا ہے۔ اسے چلانے کے لئے:
+اس سبق میں .NET Single File App کا نفاذ شامل ہے۔ اسے چلانے کے لیے:
 
 ```bash
-# فائل کو قابلِ اجرا بنائیں (لینکس/میک او ایس)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# ایپلیکیشن چلائیں
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
@@ -46,21 +47,21 @@ chmod +x 07-dotnet-agent-framework.cs
 dotnet run 07-dotnet-agent-framework.cs
 ```
 
-## کوڈ کی امپلیمینٹیشن
+## کوڈ کا نفاذ
 
-مکمل امپلیمینٹیشن `07-dotnet-agent-framework.cs` میں دستیاب ہے، جو یہ دکھاتی ہے:
+مکمل نفاذ `07-dotnet-agent-framework.cs` میں دستیاب ہے، جو یہ دکھاتا ہے:
 
-- DotNetEnv کے ساتھ ماحول کی ترتیب لوڈ کرنا
-- Azure OpenAI کلائنٹ کی ترتیب اور `GetChatClient().AsAIAgent()` کے ذریعے AI ایجنٹ بنانا
-- JSON سیریلائزیشن کے ساتھ ساختہ ڈیٹا ماڈلز (Plan اور TravelPlan) کی تعریف کرنا
-- JSON اسکیمہ کے ذریعے ساختہ آؤٹ پٹ کے ساتھ AI ایجنٹ بنانا
-- ٹائپ-سیف جوابات کے ساتھ منصوبہ بندی کی درخواستیں انجام دینا
+- DotNetEnv کے ساتھ ماحول کی تشکیل لوڈ کرنا
+- Microsoft Foundry کلائنٹ کی تشکیل اور `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()` استعمال کرتے ہوئے AI ایجنٹ بنانا
+- JSON سیریلائزیشن کے ساتھ منظم ڈیٹا ماڈلز (Plan اور TravelPlan) متعین کرنا
+- JSON اسکیما استعمال کرتے ہوئے منظم آؤٹ پٹ کے ساتھ AI ایجنٹ بنانا
+- قسم سے محفوظ جوابات کے ساتھ منصوبہ بندی کی درخواستیں انجام دینا
 
-## کلیدی تصورات
+## اہم تصورات
 
-### ٹائپ-سیف ماڈلز کے ساتھ ساختہ منصوبہ بندی
+### قسم سے محفوظ ماڈلز کے ساتھ منظم منصوبہ بندی
 
-ایجنٹ منصوبہ بندی کے آؤٹ پٹس کی ساخت کو C# کلاسز کے ذریعے بیان کرتا ہے:
+ایجنٹ منصوبہ بندی کے آؤٹ پٹس کی ساخت متعین کرنے کے لیے C# کلاسز استعمال کرتا ہے:
 
 ```csharp
 public class Plan
@@ -82,39 +83,42 @@ public class TravelPlan
 }
 ```
 
-### ساختہ آؤٹ پٹس کے لئے JSON اسکیمہ
+### منظم آؤٹ پٹس کے لیے JSON اسکیما
 
-ایجنٹ کو اس بات کی ترتیب دی گئی ہے کہ وہ TravelPlan اسکیمہ سے مطابقت رکھنے والے جوابات دے:
+ایجنٹ کو TravelPlan اسکیما سے مطابقت رکھنے والے جوابات واپس کرنے کے لیے تشکیل دیا گیا ہے:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### منصوبہ بندی ایجنٹ کی ہدایات
+### منصوبہ بندی کرنے والے ایجنٹ کی ہدایات
 
-ایجنٹ بطور کوآرڈینیٹر کام کرتا ہے، اور مخصوص سب-ایجنٹس کو کام تفویض کرتا ہے:
+منصوبہ ساز کو اپنی روٹنگ کی ہدایات `ChatOptions.Instructions` کے ذریعے ملتی ہیں اور وہ انہیں نیچے درج ایجنٹس کو ذیلی کام سونپنے کے لیے استعمال کرتا ہے۔
 
-- FlightBooking: پروازیں بک کرنے اور پرواز کی معلومات فراہم کرنے کے لئے
-- HotelBooking: ہوٹلز بک کرنے اور ہوٹل کی معلومات فراہم کرنے کے لئے
-- CarRental: گاڑیاں کرایہ پر لینے اور کرایہ کار کی معلومات کے لئے
-- ActivitiesBooking: سرگرمیاں بک کرنے اور سرگرمی کی معلومات دینے کے لئے
-- DestinationInfo: مقامات کی معلومات فراہم کرنے کے لئے
-- DefaultAgent: عمومی درخواستوں کو سنبھالنے کے لئے
+- FlightBooking: پروازیں بک کرنے اور پروازوں کی معلومات فراہم کرنے کے لیے
+- HotelBooking: ہوٹل بک کرنے اور ہوٹل کی معلومات فراہم کرنے کے لیے
+- CarRental: گاڑیاں بک کرنے اور کار کرائے پر لینے کی معلومات فراہم کرنے کے لیے
+- ActivitiesBooking: سرگرمیاں بک کرنے اور سرگرمیوں کی معلومات فراہم کرنے کے لیے
+- DestinationInfo: مقامات کے بارے میں معلومات فراہم کرنے کے لیے
+- DefaultAgent: عمومی درخواستیں سنبھالنے کے لیے
 
-## متوقع نتیجہ
+## متوقع آؤٹ پٹ
 
-جب آپ ایجنٹ کو ایک سفر کی منصوبہ بندی کی درخواست کے ساتھ چلائیں گے، تو یہ درخواست کا تجزیہ کرے گا اور مخصوص ایجنٹس کو مناسب کام تفویض کرتے ہوئے ایک ساختہ منصوبہ تخلیق کرے گا، جو JSON کی شکل میں TravelPlan اسکیمہ کے مطابق ہوگا۔
+جب آپ سفری منصوبہ بندی کی درخواست کے ساتھ ایجنٹ چلاتے ہیں، تو یہ درخواست کا تجزیہ کرے گا اور مخصوص ایجنٹس کو مناسب کام سونپتے ہوئے ایک منظم منصوبہ تیار کرے گا، جو TravelPlan اسکیما کے مطابق JSON کی صورت میں فارمیٹ ہوگا۔
 
 ---
 

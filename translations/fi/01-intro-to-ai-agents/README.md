@@ -1,151 +1,153 @@
-[![Intro to AI Agents](../../../translated_images/fi/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
+[![Johdanto tekoälyagentteihin](../../../translated_images/fi/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
 
-> _(Klikkaa yllä olevaa kuvaa katsoaksesi tämän oppitunnin videon)_
+> _(Katso tämän oppitunnin video napsauttamalla yllä olevaa kuvaa)_
 
 # Johdanto tekoälyagentteihin ja agenttien käyttötapauksiin
 
-Tervetuloa **AI Agents for Beginners** -kurssille! Tämä kurssi antaa sinulle perustiedot — ja oikeaa toimivaa koodia — aloittaaksesi tekoälyagenttien rakentamisen alusta alkaen.
+Tervetuloa **Tekoälyagentit aloittelijoille** -kurssille! Tällä kurssilla saat perustiedot — ja toimivaa koodia — joiden avulla voit alkaa rakentaa tekoälyagentteja alusta alkaen.
 
-Tule sanomaan hei <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord -yhteisöön</a> — siellä on paljon oppijoita ja tekoälyn rakentajia, jotka mielellään vastaavat kysymyksiin.
+Tule moikkaamaan <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord -yhteisössä</a> — siellä on paljon oppijoita ja tekoälykehittäjiä, jotka vastaavat mielellään kysymyksiin.
 
-Ennen kuin ryhdymme rakentamaan, varmistetaan, että ymmärrämme oikeasti, mitä tekoälyagentti *on* ja milloin sen käyttö on järkevää.
+Ennen kuin ryhdymme rakentamaan, varmistetaan, että todella ymmärrämme, mitä tekoälyagentti *on* ja milloin sitä kannattaa käyttää.
 
 ---
 
 ## Johdanto
 
-Tässä oppitunnissa käsittelemme:
+Tässä oppitunnissa käsitellään seuraavia aiheita:
 
-- Mitä tekoälyagentit ovat ja erilaiset olemassa olevat tyypit
-- Minkälaisissa tehtävissä tekoälyagentit sopivat parhaiten käytettäväksi
-- Keskeiset rakennuspalikat, joita käytät agenttiratkaisua suunnitellessasi
+- Mitä tekoälyagentit ovat ja millaisia tyyppejä niistä on olemassa
+- Millaisiin tehtäviin tekoälyagentit sopivat parhaiten
+- Agenttipohjaisen ratkaisun suunnittelussa käytettävät keskeiset rakennuspalikat
 
 ## Oppimistavoitteet
 
-Tämän oppitunnin lopussa sinun tulisi osata:
+Oppitunnin lopussa sinun pitäisi osata:
 
-- Selittää, mitä tekoälyagentti on ja miten se eroaa tavallisesta tekoälyratkaisusta
+- Selittää, mikä tekoälyagentti on ja miten se eroaa tavallisesta tekoälyratkaisusta
 - Tietää, milloin kannattaa käyttää tekoälyagenttia (ja milloin ei)
-- Laatia perussuunnitelma agenttiratkaisulle todelliseen ongelmaan
+- Hahmotella perustason agenttipohjaisen ratkaisun todelliseen ongelmaan
 
 ---
 
-## Tekoälyagenttien määrittely ja tekoälyagenttien tyypit
+## Tekoälyagenttien määritelmä ja tekoälyagenttien tyypit
 
 ### Mitä tekoälyagentit ovat?
 
-Tässä yksinkertainen tapa ajatella asiaa:
+Asiaa voi ajatella yksinkertaisesti näin:
 
-> **Tekoälyagentit ovat järjestelmiä, jotka antavat suurille kielimalleille (LLM) mahdollisuuden *toimia* — tarjoamalla niille työkaluja ja tietoa toimia maailman kanssa, eivät vain vastata kehotteisiin.**
+> **Tekoälyagentit ovat järjestelmiä, joiden avulla suuret kielimallit (LLM:t) voivat todella *tehdä asioita* — antamalla niille työkaluja ja tietoa, joiden avulla ne voivat toimia ympäristössä sen sijaan, että ne vain vastaisivat kehotteisiin.**
 
-Puretaanpa tätä hieman:
+Avataan tätä hieman:
 
-- **Järjestelmä** — Tekoälyagentti ei ole vain yksi asia. Se on useiden osien kokonaisuus, joka työskentelee yhdessä. Jokaisella agentilla on ytimessään kolme osaa:
-  - **Ympäristö** — Se tila, jossa agentti toimii. Matkavarauksen agentille tämä olisi itse varausalusta.
-  - **Sensorit** — Kuinka agentti lukee ympäristönsä nykytilanteen. Matka-agentti voisi tarkistaa hotellien saatavuuden tai lentojen hinnat.
-  - **Toimijat** — Kuinka agentti ottaa toimenpiteitä. Matka-agentti voisi varata huoneen, lähettää vahvistuksen tai peruuttaa varauksen.
+- **Järjestelmä** — Tekoälyagentti ei ole vain yksi asia. Se on kokoelma osia, jotka toimivat yhdessä. Jokaisen agentin ytimessä on kolme osaa:
+  - **Ympäristö** — Tila, jossa agentti toimii. Matkavarausagentin ympäristö olisi varausalusta.
+  - **Anturit** — Tapa, jolla agentti lukee ympäristönsä nykyistä tilaa. Matka-agenttimme voisi tarkistaa hotellien saatavuuden tai lentojen hinnat.
+  - **Toimilaitteet** — Tapa, jolla agentti toimii. Matka-agentti voisi varata huoneen, lähettää vahvistuksen tai peruuttaa varauksen.
 
-![What Are AI Agents?](../../../translated_images/fi/what-are-ai-agents.1ec8c4d548af601a.webp)
+![Mitä tekoälyagentit ovat?](../../../translated_images/fi/what-are-ai-agents.1ec8c4d548af601a.webp)
 
-- **Suuret kielimallit** — Agentit ovat olleet olemassa ennen LLM:iä, mutta LLM:t tekevät nykyaikaisista agenteista niin tehokkaita. Ne voivat ymmärtää luonnollista kieltä, tehdä johtopäätöksiä kontekstista ja muuttaa epämääräisen käyttäjäpyynnön konkreettiseksi toimintasuunnitelmaksi.
+- **Suuret kielimallit** — Agentteja oli olemassa jo ennen LLM:iä, mutta juuri LLM:t tekevät nykyaikaisista agenteista niin tehokkaita. Ne ymmärtävät luonnollista kieltä, päättelevät asiayhteyden perusteella ja muuntavat epämääräisen käyttäjäpyynnön konkreettiseksi toimintasuunnitelmaksi.
 
-- **Toimien suorittaminen** — Ilman agenttijärjestelmää LLM vain tuottaa tekstiä. Agenttijärjestelmässä LLM voi todella *suorittaa* toimenpiteitä — kuten hakea tietokannasta, kutsua API:a, lähettää viestin.
+- **Toimintojen suorittaminen** — Ilman agenttijärjestelmää LLM tuottaa vain tekstiä. Agenttijärjestelmässä LLM voi todella *suorittaa* vaiheita — tehdä hakuja tietokannasta, kutsua API:a ja lähettää viestin.
 
-- **Työkalujen käyttö** — Mitä työkaluja agentti voi käyttää riippuu (1) ympäristöstä, jossa se toimii ja (2) mitä kehittäjä päättää sille antaa. Matka-agentti saattaa pystyä hakemaan lentoja, mutta ei muokkaamaan asiakastietoja — kaikki riippuu siitä, miten sen yhdistät.
+- **Työkalujen käyttö** — Agentin käytettävissä olevat työkalut riippuvat (1) sen toimintaympäristöstä ja (2) siitä, mitä kehittäjä on päättänyt antaa sen käyttöön. Matka-agentti voi pystyä etsimään lentoja, mutta ei muokkaamaan asiakastietoja — ratkaisevaa on, mitä olet kytkenyt siihen.
 
-- **Muisti ja tieto** — Agentit voivat omata sekä lyhytaikaisen muistin (käynnissä oleva keskustelu) että pitkäaikaisen muistin (asiakastietokanta, aiemmat vuorovaikutukset). Matka-agentti voi "muistaa", että suosittelet ikkunapaikkoja lennolla.
+- **Muisti + tietämys** — Agenteilla voi olla lyhytkestoinen muisti (nykyinen keskustelu) ja pitkäkestoinen muisti (asiakastietokanta, aiemmat vuorovaikutukset). Matka-agentti saattaa "muistaa", että pidät ikkunapaikoista.
 
 ---
 
 ### Tekoälyagenttien eri tyypit
 
-Kaikki agentit eivät ole samanlaisia. Tässä on päätyyppien erittely käyttäen matkavarauksen agenttia esimerkkinä:
+Kaikkia agentteja ei rakenneta samalla tavalla. Tässä on yleiskatsaus päätyyppeihin, käyttäen esimerkkinä matkavarausagenttia:
 
-| **Agenttityyppi** | **Mitä se tekee** | **Matka-agentin esimerkki** |
+| **Agenttityyppi** | **Mitä se tekee** | **Esimerkki matka-agentista** |
 |---|---|---|
-| **Yksinkertaiset refleksiagentit** | Seuraa kovakoodattuja sääntöjä — ei muistia, ei suunnittelua. | Näkee valituskirjeen → välittää sen asiakaspalveluun. Siinä kaikki. |
-| **Mallipohjaiset refleksiagentit** | Pitää sisäistä mallia maailmasta ja päivittää sitä muutosten mukaan. | Seuraa historiallisia lentohintoja ja merkitsee reitit, jotka yhtäkkiä kallistuivat. |
-| **Tavoitepohjaiset agentit** | Omistaa tavoitteen ja päättää miten saavuttaa sen askel askeleelta. | Varataa koko matkan (lennot, auto, hotelli) nykyisestä sijainnistasi määränpäähäsi. |
-| **Hyötyarvopohjaiset agentit** | Ei löydä vain *yhtä* ratkaisua — etsii *parhaan* punnitsemalla vaihtoehtojen hyvät ja huonot puolet. | Tasapainottaa kustannukset ja mukavuuden löytääkseen matkan, joka parhaiten sopii preferensseihisi. |
-| **Oppivat agentit** | Paranee ajan myötä oppimalla palautteesta. | Säätää tulevia varausehdotuksia matkan jälkeisen kyselyn tulosten perusteella. |
-| **Hierarkkiset agentit** | Korkeamman tason agentti jakaa työn osa-tehtäviin ja delegoi alemmille agenteille. | "Peruuta matka" -pyyntö jaetaan: peruuta lento, peruuta hotelli, peruuta autonvuokraus — kukin hoidetaan alagentilla. |
-| **Moniagenttijärjestelmät (MAS)** | Useita itsenäisiä agentteja, jotka työskentelevät yhdessä (tai kilpaillen). | Yhteistyö: eri agentit vastaavat hotelleista, lennoista ja viihteestä. Kilpailu: useat agentit kilpailevat hotellihuoneiden täyttämisestä parhaaseen hintaan. |
+| **Yksinkertaiset refleksiagentit** | Noudattaa kovakoodattuja sääntöjä — ei muistia eikä suunnittelua. | Havaitsee valitussähköpostin → välittää sen asiakaspalveluun. Siinä kaikki. |
+| **Mallipohjaiset refleksiagentit** | Ylläpitää sisäistä mallia maailmasta ja päivittää sitä tilanteiden muuttuessa. | Seuraa lentohintojen kehitystä ja merkitsee reitit, joiden hinnat nousevat äkillisesti. |
+| **Tavoitepohjaiset agentit** | Tietää tavoitteensa ja selvittää vaihe vaiheelta, miten se saavutetaan. | Varaa koko matkan (lennot, auton ja hotellin) nykyisestä sijainnistasi kohteeseen. |
+| **Hyötyperustaiset agentit** | Ei etsi vain *yhtä* ratkaisua — vaan etsii *parhaan* punnitsemalla vaihtoehtoja. | Punnitsee kustannuksia ja mukavuutta löytääkseen matkan, joka vastaa parhaiten mieltymyksiäsi. |
+| **Oppivat agentit** | Kehittyy ajan mittaan palautteesta oppimalla. | Mukauttaa tulevia varaus­suosituksia matkan jälkeisten kyselyjen tulosten perusteella. |
+| **Hierarkkiset agentit** | Ylemmän tason agentti jakaa työn alitehtäviin ja delegoi ne alemman tason agenteille. | "Peruuta matka" -pyyntö jaetaan tehtäviin: peruuta lento, peruuta hotelli ja peruuta autonvuokraus — kunkin hoitaa aliagentti. |
+| **Moniagenttijärjestelmät (MAS)** | Useita itsenäisiä agentteja työskentelee yhdessä (tai kilpailee keskenään). | Yhteistyö: erilliset agentit huolehtivat hotelleista, lennoista ja viihteestä. Kilpailu: useat agentit kilpailevat hotellihuoneiden täyttämisestä parhaaseen hintaan. |
+
+Microsoftin alustat luokittelevat agentteja myös sen perusteella, kuka suorittaa orkestroinnin — logiikan, joka päättää, mikä vaihe tapahtuu seuraavaksi. Nämä alustavalinnat ovat erillisiä edellä kuvatuista käyttäytymiseen perustuvista tyypeistä: matka-avustajasi voi käyttää Microsoftin orkestrointia tai omaa koodiasi. Vertaa vaihtoehtoja kohdassa [Microsoftin agenttityypit lyhyesti, oppitunti 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance).
 
 ---
 
-## Milloin käyttää tekoälyagentteja
+## Milloin tekoälyagentteja kannattaa käyttää
 
-Pelkkä mahdollisuus käyttää tekoälyagenttia ei tarkoita, että tulisi aina käyttää. Tässä tilanteet, joissa agentit todella loistavat:
+Se, että *voit* käyttää tekoälyagenttia, ei tarkoita, että sitä aina *kannattaa* käyttää. Agentit loistavat erityisesti seuraavissa tilanteissa:
 
-![When to use AI Agents?](../../../translated_images/fi/when-to-use-ai-agents.54becb3bed74a479.webp)
+![Milloin tekoälyagentteja kannattaa käyttää?](../../../translated_images/fi/when-to-use-ai-agents.54becb3bed74a479.webp)
 
-- **Avoimet ongelmat** — Kun ongelman ratkaisemisen vaiheet eivät ole ennalta ohjelmoitavissa. Tarvitset LLM:n ratkaisemaan polun dynaamisesti.
-- **Monivaiheiset prosessit** — Tehtävät, jotka vaativat työkalujen käyttöä useissa vaiheissa, eivät pelkästään yhdessä haussa tai tuotannossa.
-- **Parantuminen ajan myötä** — Kun haluat järjestelmän oppivan käyttäjäpalautteen tai ympäristön signaalien perusteella.
+- **Avoimet ongelmat** — Kun ongelman ratkaisuvaiheita ei voi ohjelmoida ennalta. LLM:n on selvitettävä toimintatapa dynaamisesti.
+- **Monivaiheiset prosessit** — Tehtävät, joissa työkaluja on käytettävä usean vuoron aikana, eivätkä ne ratkea yhdellä haulla tai sisällön tuottamisella.
+- **Kehittyminen ajan myötä** — Kun haluat järjestelmän kehittyvän käyttäjäpalautteen tai ympäristön signaalien perusteella.
 
-Perehdymme tarkemmin siihen, milloin (ja milloin *ei*) käyttää tekoälyagentteja **Luotettavien tekoälyagenttien rakentaminen** -oppitunnissa myöhemmin kurssilla.
+Syvennymme siihen, milloin tekoälyagentteja kannattaa (ja *ei* kannata) käyttää, myöhemmin kurssilla **Luotettavien tekoälyagenttien rakentaminen** -oppitunnissa.
 
 ---
 
-## Agenttiratkaisujen perusteet
+## Agenttipohjaisten ratkaisujen perusteet
 
-### Agentin kehitys
+### Agenttien kehittäminen
 
-Ensimmäinen vaihe agenttia rakennettaessa on määritellä *mitä se osaa tehdä* — sen työkalut, toiminnot ja käyttäytymismallit.
+Ensimmäinen asia agenttia rakennettaessa on määritellä, *mitä se voi tehdä* — sen työkalut, toiminnot ja käyttäytyminen.
 
-Tässä kurssissa käytämme pääalustana **Microsoft Foundry Agent Serviceä**. Se tukee:
+Tällä kurssilla käytämme pääalustanamme **Microsoft Foundry Agent Service** -palvelua. Se tukee seuraavia:
 
-- Tarjoajien kuten OpenAI, Mistral ja Meta (Llama) malleja
-- Lisensoitua dataa tarjoajilta kuten Tripadvisor
-- Standardoituja OpenAPI 3.0 -työkalumääritelmiä
+- Mallit sellaisilta palveluntarjoajilta kuin OpenAI, Mistral ja Meta (Llama)
+- Lisensoidut tiedot sellaisilta palveluntarjoajilta kuin Tripadvisor
+- Standardoidut OpenAPI 3.0 -työkalumääritykset
 
-### Agenttityylit
+### Agenttipohjaiset mallit
 
-Kommunikoit LLM:ien kanssa kehotteiden avulla. Agenttien kanssa kaikkia kehotteita ei voi aina tehdä käsityönä — agentin täytyy toimia monissa vaiheissa. Tässä **Agenttityylit** ovat hyödyllisiä. Ne ovat uudelleenkäytettäviä strategioita kehotteiden ja LLM:ien orkestrointiin skaalautuvalla ja luotettavalla tavalla.
+Viestit LLM:ien kanssa kehotteiden avulla. Agenttien kohdalla et voi aina laatia jokaista kehotetta käsin — agentin on toimittava useassa vaiheessa. Tässä tulevat mukaan **agenttipohjaiset mallit**. Ne ovat uudelleenkäytettäviä strategioita LLM:ien kehottamiseen ja orkestrointiin skaalautuvammin ja luotettavammin.
 
-Tämä kurssi rakentuu yleisimpien ja hyödyllisimpien agenttityylien ympärille.
+Tämä kurssi rakentuu yleisimpien ja hyödyllisimpien agenttipohjaisten mallien ympärille.
 
-### Agenttikehikot
+### Agenttikehykset
 
-Agenttikehikot tarjoavat kehittäjille valmiita malleja, työkaluja ja infrastruktuuria agenttien rakentamiseen. Ne helpottavat:
+Agenttikehykset tarjoavat kehittäjille valmiita malleja, työkaluja ja infrastruktuurin agenttien rakentamiseen. Ne helpottavat seuraavia asioita:
 
-- Työkalujen ja kykyjen yhdistämistä
-- Havainnointia, mitä agentti tekee (ja virheenkorjausta, jos jokin menee pieleen)
-- Yhteistyötä monen agentin välillä
+- Työkalujen ja ominaisuuksien liittäminen käyttöön
+- Agentin toiminnan seuraaminen (ja virheiden jäljittäminen)
+- Yhteistyö useiden agenttien välillä
 
-Tässä kurssissa keskitymme **Microsoft Agent Frameworkiin (MAF)** tuotantovalmiiden agenttien rakentamisessa.
+Tällä kurssilla keskitymme **Microsoft Agent Framework (MAF)** -kehykseen tuotantovalmiiden agenttien rakentamisessa.
 
 ---
 
 ## Koodiesimerkit
 
-Valmiina näkemään toimintaa? Tässä ovat tämän oppitunnin koodiesimerkit:
+Suorita ennen Python-muistikirjan käynnistämistä [kurssin määritykset ja kirjautumistarkistukset](../00-course-setup/README.md#verify-your-setup). Henkilökohtainen Microsoft-tili, jolla on käyttöoikeus Foundry-projektiin, riittää.
 
 - 🐍 Python: [Agent Framework](./code_samples/01-python-agent-framework.ipynb)
 - 🔷 .NET: [Agent Framework](./code_samples/01-dotnet-agent-framework.md)
 
 ---
 
-## Onko sinulla kysyttävää?
+## Onko kysyttävää?
 
-Liity [Microsoft Foundry Discordiin](https://discord.com/invite/ATgtXmAS5D) yhdistääksesi muihin oppijoihin, osallistuaksesi toimistoaikoihin ja saadaksesi tekoälyagenttiisi liittyviä vastauksia yhteisöltä.
+Liity [Microsoft Foundry Discordiin](https://discord.com/invite/ATgtXmAS5D) tutustuaksesi muihin oppijoihin, osallistuaksesi ohjaustunneille ja saadaksesi yhteisöltä vastauksia tekoälyagentteja koskeviin kysymyksiisi.
 
 
 ---
 
-## Agentin savutestaus (valinnainen)
+## Tämän agentin savutestaus (valinnainen)
 
-Kun opit ottamaan agentteja käyttöön [Oppitunnissa 16](../16-deploying-scalable-agents/README.md), voit lisätä nopean jälkiasennustarkastuksen tälle oppitunnin `TravelAgent` -agentille valmiin katalogin [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json) avulla. Katso [`tests/README.md`](../tests/README.md) ohjeet sen suorittamiseen.
+Kun opit ottamaan agentteja käyttöön [oppitunnissa 16](../16-deploying-scalable-agents/README.md), voit lisätä tämän oppitunnin `TravelAgent` -kohteelle nopean käyttöönoton jälkeisen kuntotarkistuksen valmiilla luettelolla [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json). Katso kohdasta [`tests/README.md`](../tests/README.md), miten se suoritetaan.
 
 ---
 
 ## Edellinen oppitunti
 
-[Kurssin aloitus](../00-course-setup/README.md)
+[Kurssin määritys](../00-course-setup/README.md)
 
 ## Seuraava oppitunti
 
-[Agenttikehikkojen tutkiminen](../02-explore-agentic-frameworks/README.md)
+[Agenttikehyksiin tutustuminen](../02-explore-agentic-frameworks/README.md)
 
 ---
 

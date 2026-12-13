@@ -1,141 +1,143 @@
-[![Intro to AI Agents](../../../translated_images/zh-HK/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
+[![AI 代理入門](../../../translated_images/zh-HK/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
 
-> _(點擊上方圖片觀看本課程影片)_
+> _(按一下上方圖片，觀看本課程的影片)_
 
-# 什麼是 AI 代理人及其使用案例介紹
+# AI 代理簡介及其應用案例
 
-歡迎來到 **AI 代理人入門** 課程！本課程將提供你基礎知識及實作程式碼，讓你從零開始打造 AI 代理人。
+歡迎參加 **初學者 AI 代理課程** 課程! 本課程會提供基礎知識，以及可實際運作的程式碼，助你從零開始建構 AI 代理。
 
-歡迎到 <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord 社群</a> 打招呼 — 這裡聚集了許多學習者和 AI 建構者，願意協助回答問題。
+歡迎到 <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord 社群</a> 打聲招呼 — 這裏有許多學員和 AI 開發者，樂意解答你的問題。
 
-在開始建置之前，讓我們先確定什麼是 AI 代理人，以及什麼時候使用才合理。
+開始動手建構之前，先確保我們真正明白 AI 代理 <em>是甚麼</em> 以及何時適合使用。
 
 ---
 
-## 介紹
+## 簡介
 
-本課程內容包括：
+本課程涵蓋以下內容：
 
-- 什麼是 AI 代理人，以及不同類型
-- AI 代理人適合處理哪些任務
-- 設計代理人解決方案時會用到的核心構建模組
+- 甚麼是 AI 代理，以及有哪些不同類型
+- 哪些類型的工作最適合由 AI 代理處理
+- 設計代理式解決方案時會用到的核心構件
 
 ## 學習目標
 
-本課程結束後，你應該能夠：
+完成本課程後，你應該能夠：
 
-- 解釋什麼是 AI 代理人，以及與一般 AI 解決方案的不同
-- 知道什麼時候該使用 AI 代理人（和什麼時候不該用）
-- 草擬一個針對真實世界問題的基本代理人解決方案設計
-
----
-
-## AI 代理人定義與類型
-
-### 什麼是 AI 代理人？
-
-這是一個簡單的理解方式：
-
-> **AI 代理人是系統，讓大型語言模型（LLMs）能夠<em>實際執行動作</em> — 通過提供工具和知識去影響世界，而不只是回應輸入提示。**
-
-讓我們稍微拆解說明：
-
-- <strong>系統</strong> — AI 代理人不是單一元件，而是一組協同工作的部分組成。每個代理人的核心包含三個部分：
-  - <strong>環境</strong> — 代理人執行工作的空間。例如，旅行代理人就是在訂票平台上工作。
-  - <strong>感測器</strong> — 代理人如何讀取當前環境狀態。旅行代理人可能會查看飯店房態或航班價格。
-  - <strong>執行器</strong> — 代理人如何採取行動。旅行代理人可能會訂房、發送確認，或取消訂單。
-
-![What Are AI Agents?](../../../translated_images/zh-HK/what-are-ai-agents.1ec8c4d548af601a.webp)
-
-- <strong>大型語言模型</strong> — 代理人在 LLM 出現前就存在，但正是 LLM 讓現代代理人變得如此強大。它們能理解自然語言、推理上下文，並將模糊的用戶需求轉化為具體行動方案。
-
-- <strong>執行動作</strong> — 沒有代理系統，LLM 只是產生文字。代理系統中，LLM 能夠<em>執行</em>步驟 — 搜尋資料庫、呼叫 API、發送訊息。
-
-- <strong>存取工具</strong> — 代理人可用的工具取決於 (1) 執行環境，以及 (2) 開發者賦予它的權限。旅行代理人可能能查詢航班，卻無法修改客戶資料 — 取決於你的設計。
-
-- <strong>記憶與知識</strong> — 代理人可具備短期記憶（當前對話）與長期記憶（客戶資料庫、過往互動）。旅行代理人可能會「記住」你偏好靠窗座位。
+- 解釋甚麼是 AI 代理，以及它與一般 AI 解決方案有何不同
+- 知道何時應使用 AI 代理 (以及何時不應使用)
+- 為現實世界的問題構思基本的代理式解決方案設計
 
 ---
 
-### 不同類型的 AI 代理人
+## 定義 AI 代理及其類型
 
-代理人種類不盡相同。以下以旅行代理人為例，描述主要類型：
+### 甚麼是 AI 代理？
 
-| <strong>代理人類型</strong> | <strong>功能說明</strong> | <strong>旅行代理人範例</strong> |
+簡單來說，可以這樣理解：
+
+> **AI 代理是一種讓大型語言模型 (LLM) 真正 <em>採取行動</em> 的系統 — 透過提供工具和知識，讓模型能夠對世界採取行動，而不只是回應提示.**
+
+讓我們深入了解一下：
+
+- <strong>系統</strong> — AI 代理並非單一事物，而是由多個部分組合而成、共同運作的系統。每個代理的核心都包含三個部分：
+  - <strong>環境</strong> — 代理運作的空間。以旅遊預訂代理為例，這就是預訂平台本身。
+  - <strong>感應器</strong> — 代理讀取環境目前狀態的方式。我們的旅遊代理可能會查看酒店供應情況或機票價格。
+  - <strong>致動器</strong> — 代理採取行動的方式。旅遊代理可能會預訂房間、發送確認訊息，或取消預訂。
+
+![甚麼是 AI 代理？](../../../translated_images/zh-HK/what-are-ai-agents.1ec8c4d548af601a.webp)
+
+- <strong>大型語言模型</strong> — LLM 出現之前已有代理，但 LLM 令現代代理變得如此強大。它們能理解自然語言、推理上下文，並將含糊的使用者要求轉化為具體的行動計劃。
+
+- <strong>執行操作</strong> — 沒有代理系統時，LLM 只會生成文字。在代理系統中，LLM 實際上可以 <em>執行</em> 各個步驟 — 搜尋資料庫、呼叫 API、發送訊息。
+
+- <strong>存取工具</strong> — 代理可以使用哪些工具，取決於 (1) 它所運行的環境，以及 (2) 開發人員選擇提供哪些工具。旅遊代理可能可以搜尋航班，但不能編輯客戶記錄 — 一切都取決於你如何設定。
+
+- **記憶 + 知識** — 代理可以具備短期記憶 (目前的對話) 和長期記憶 (客戶資料庫、過往互動)。旅遊代理可能會「記住」你喜歡靠窗座位。
+
+---
+
+### 不同類型的 AI 代理
+
+並非所有代理的建構方式都一樣。以下以旅遊預訂代理為例，介紹主要類型：
+
+| <strong>代理類型</strong> | <strong>功能</strong> | <strong>旅遊代理示例</strong> |
 |---|---|---|
-| <strong>簡單反射代理人</strong> | 遵循硬編碼規則 — 無記憶，無規劃。 | 接收到投訴信 → 轉交客服。僅此而已。 |
-| <strong>基於模型的反射代理人</strong> | 維持內部世界模型並隨變化更新。 | 追蹤歷史航班價格，標示價格飆升路線。 |
-| <strong>目標導向代理人</strong> | 有明確目標，逐步規劃達成方案。 | 預訂全程行程（航班、租車、飯店），從你所在位置到目的地。 |
-| <strong>效用導向代理人</strong> | 不只是找到<em>一</em>個方案，而是尋找<em>最佳</em>方案，權衡取捨。 | 平衡花費與便利性，選出最符合偏好的旅程。 |
-| <strong>學習型代理人</strong> | 從回饋中持續學習，逐步進步。 | 根據旅後問卷調整未來推薦。 |
-| <strong>階層式代理人</strong> | 高階代理人拆分任務，由低階代理人執行子任務。 | 「取消行程」請求拆成：取消航班、取消飯店、取消租車，分別由子代理人處理。 |
-| **多代理系統 (MAS)** | 多個獨立代理人合作或競合。 | 合作：分別負責飯店、航班與娛樂。競爭：多個代理人搶訂同間飯店之最佳價格。 |
+| <strong>簡單反射式代理</strong> | 遵循硬編碼規則 — 沒有記憶，也不會規劃。 | 收到投訴電郵 → 轉發給客戶服務部。就這樣。 |
+| <strong>基於模型的反射式代理</strong> | 保留世界的內部模型，並隨情況變化更新。 | 追蹤歷史機票價格，並標示價格突然變高的航線。 |
+| <strong>目標導向代理</strong> | 心中有一個目標，並逐步找出達成目標的方法。 | 預訂完整旅程 (機票、租車、酒店) 從你目前的位置出發，帶你前往目的地。 |
+| <strong>效用導向代理</strong> | 不只尋找 <em>一個</em> 解決方案 — 還會權衡各種取捨，找出 <em>最佳</em> 方案。 | 權衡成本與便利程度，找出最符合你偏好的行程。 |
+| <strong>學習型代理</strong> | 透過從回饋中學習，逐漸改進。 | 根據旅程後問卷的結果，調整日後的預訂建議。 |
+| <strong>階層式代理</strong> | 高層代理會把工作拆分成子工作，再委派給低層代理。 | 「取消旅程」要求會拆分為取消航班、取消酒店和取消租車 — 分別由子代理處理。 |
+| **多代理系統 (MAS)** | 多個獨立代理共同合作 (或互相競爭). | 協作：不同代理分別處理酒店、航班和娛樂活動。競爭：多個代理競相以最優惠價格預訂酒店客房。 |
+
+Microsoft 平台亦會按負責執行協調工作的角色分類代理 — 這套邏輯會決定下一步要執行甚麼。這些平台選擇與上述按行為劃分的類型各不相同：你的旅遊助理可以使用 Microsoft 的協調功能，也可以使用你自己的程式碼。請參閱 [第 02 課的 Microsoft 代理類型一覽](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance).
 
 ---
 
-## 何時使用 AI 代理人
+## 何時使用 AI 代理
 
-你能使用 AI 代理人，不代表每次都應該用。以下是代理人表現出色的情境：
+你 <em>可以</em> 使用 AI 代理，並不代表你總是 <em>應該</em>. 使用。以下是代理特別有用的情況：
 
-![When to use AI Agents?](../../../translated_images/zh-HK/when-to-use-ai-agents.54becb3bed74a479.webp)
+![何時使用 AI 代理？](../../../translated_images/zh-HK/when-to-use-ai-agents.54becb3bed74a479.webp)
 
-- <strong>開放式問題</strong> — 解決步驟無法預先編程，需要 LLM 動態決策路徑。
-- <strong>多步驟流程</strong> — 任務需跨多次互動使用工具，而非單次查詢或產出。
-- <strong>持續優化</strong> — 希望系統能根據用戶回饋或環境訊號逐步聰明。
+- <strong>開放式問題</strong> — 解決問題的步驟無法預先編寫成程式時，就需要 LLM 動態找出解決方法。
+- <strong>多步驟流程</strong> — 需要在多個回合中使用工具，而非只進行單次查詢或生成內容的任務。
+- <strong>持續改進</strong> — 你希望系統根據使用者回饋或環境訊號變得更聰明時。
 
-我們稍後在課程的 **打造可信賴 AI 代理人** 章節中，會更深入討論何時（及何時不該）使用 AI 代理人。
+我們會在課程稍後深入探討何時 (以及何時 <em>不</em>) 應使用 AI 代理，詳情請參閱 **建構可信賴的 AI 代理** 一課。
 
 ---
 
-## 代理人解決方案基礎
+## 代理式解決方案基礎
 
-### 代理人開發
+### 代理開發
 
-建立代理人時，首要定義的是它「能做什麼」 — 它的工具、行動與行為。
+建構代理時，首先要界定 <em>它能做甚麼</em> — 包括它的工具、動作和行為。
 
-本課程以 **Microsoft Foundry Agent Service** 為主要平台。它支持：
+本課程使用 **Microsoft Foundry Agent Service** 作為主要平台。它支援：
 
-- 來自 OpenAI、Mistral、Meta (Llama) 等提供者的模型
-- 授權資料來源如 Tripadvisor
+- 來自 OpenAI、Mistral 和 Meta 等供應商的模型 (Llama)
+- 來自 Tripadvisor 等供應商的授權資料
 - 標準化的 OpenAPI 3.0 工具定義
 
-### 代理人模式
+### 代理式模式
 
-你透過提示詞與 LLM 溝通。有了代理人，不可能所有提示詞都有人手打造，代理人需要跨多步執行動作。這時候就用到 <strong>代理人模式</strong>，它們是用於提示與協調 LLM 的可重用策略，讓整體更具擴展性與穩定性。
+你透過提示與 LLM 溝通。使用代理時，你不能總是手動編寫每個提示 — 代理需要跨越多個步驟採取行動。這就是 <strong>代理式模式</strong> 發揮作用的地方。它們是可重複使用的策略，能以更具擴展性和可靠性的方式提示及協調 LLM。
 
-本課程架構即圍繞最常見且實用的代理人模式設計。
+本課程以最常見、最實用的代理式模式為架構。
 
-### 代理人框架
+### 代理式架構
 
-代理人框架為開發者提供現成的範本、工具與架構，方便建置代理人。它們能協助你：
+代理式架構為開發人員提供可直接使用的範本、工具和基礎設施，讓建構代理更容易：
 
 - 連接工具和功能
-- 監控代理人行為（及時偵錯）
-- 多代理人間的協作
+- 觀察代理正在執行的操作 (並在出錯時進行偵錯)
+- 讓多個代理協作
 
-本課程聚焦於用於生產環境的 **Microsoft Agent Framework (MAF)** 。
+本課程會使用 **Microsoft Agent Framework (MAF)** 來建構適用於正式環境的代理。
 
 ---
 
-## 範例程式碼
+## 程式碼範例
 
-想看實際運作嗎？本課程的程式碼範例如下：
+執行 Python 筆記本之前，請先完成 [課程設定和登入檢查](../00-course-setup/README.md#verify-your-setup)。只要擁有可存取 Foundry 專案的個人 Microsoft 帳戶即可。
 
-- 🐍 Python: [Agent Framework](./code_samples/01-python-agent-framework.ipynb)
-- 🔷 .NET: [Agent Framework](./code_samples/01-dotnet-agent-framework.md)
+- 🐍 Python： [Agent Framework](./code_samples/01-python-agent-framework.ipynb)
+- 🔷 .NET： [Agent Framework](./code_samples/01-dotnet-agent-framework.md)
 
 ---
 
 ## 有問題嗎？
 
-加入 [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) 與其他學習者互動，參加線上答疑，並從社群獲得 AI 代理人的解答。
+加入 [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) 與其他學員交流、參加辦公時間，並在社群中獲得 AI 代理問題的解答。
 
 
 ---
 
-## 代理人煙霧測試（選用）
+## 對此代理進行快速測試 (選修)
 
-在你學會於 [Lesson 16](../16-deploying-scalable-agents/README.md) 部署代理人後，可以使用現成目錄 [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json) 快速做這課程「TravelAgent」的部署後健康檢查。詳情請參考 [`tests/README.md`](../tests/README.md) 說明。
+學會在 [第 16 課](../16-deploying-scalable-agents/README.md)部署代理後，你可以使用現成的目錄，為本課的 `TravelAgent` 代理 [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json)新增快速的部署後健康檢查。請參閱 [`tests/README.md`](../tests/README.md) 了解如何執行。
 
 ---
 
@@ -145,7 +147,7 @@
 
 ## 下一課
 
-[探索代理人框架](../02-explore-agentic-frameworks/README.md)
+[探索代理式架構](../02-explore-agentic-frameworks/README.md)
 
 ---
 

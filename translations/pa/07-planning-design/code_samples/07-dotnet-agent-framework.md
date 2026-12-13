@@ -1,66 +1,67 @@
-# 🎯 ਅਜ਼ੂਰ ਓਪਨਏਆਈ (Responses API) ਨਾਲ ਯੋਜਨਾ ਅਤੇ ਡਿਜ਼ਾਈਨ ਪੈਟਰਨ (.NET)
+# 🎯 Microsoft Foundry (Responses API) (.NET) ਨਾਲ ਯੋਜਨਾਬੰਦੀ ਅਤੇ ਡਿਜ਼ਾਈਨ ਪੈਟਰਨ
 
 ## 📋 ਸਿੱਖਣ ਦੇ ਉਦੇਸ਼
 
-ਇਹ ਨੋਟਬੁੱਕ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਮਾਇਕਰੋਸੌਫਟ ਏਜੰਟ ਫਰੇਮਵਰਕ ਦਾ ਉਪਯੋਗ ਕਰਕੇ .NET ਨਾਲ ਅਜ਼ੂਰ ਓਪਨਏਆਈ (Responses API) ਦੁਆਰਾ ਬੁੱਧੀਮਾਨ ਏਜੰਟ ਕਿਵੇਂ ਤਿਆਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ। ਤੁਸੀਂ ਸਿਖੋਗੇ ਕਿ ਏਜੰਟ ਕਿਵੇਂ ਕਠਿਨ ਸਮੱਸਿਆਵਾਂ ਨੂੰ ਟੁੱਟ ਕੇ ਸਮਝ ਸਕਦੇ ਹਨ, ਬਹੁ-ਕਦਮੀ ਹੱਲਾਂ ਦੀ ਯੋਜਨਾ ਬਣਾਉਂਦੇ ਹਨ, ਅਤੇ .NET ਦੀਆਂ ਐਂਟਰਪ੍ਰਾਈਜ਼ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਨਾਲ ਸੁਖਦਾਇਕ ਵਰਕਫ਼ਲੋਜ਼ ਨਿਭਾਉਂਦੇ ਹਨ।
+ਇਹ ਨੋਟਬੁੱਕ Microsoft Foundry (Responses API) ਦੇ ਨਾਲ .NET ਵਿੱਚ Microsoft Agent Framework ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਬੁੱਧੀਮਾਨ ਏਜੰਟ ਬਣਾਉਣ ਲਈ ਐਂਟਰਪ੍ਰਾਈਜ਼-ਪੱਧਰੀ ਯੋਜਨਾਬੰਦੀ ਅਤੇ ਡਿਜ਼ਾਈਨ ਪੈਟਰਨਾਂ ਦਾ ਪ੍ਰਦਰਸ਼ਨ ਕਰਦੀ ਹੈ। ਤੁਸੀਂ ਸਿੱਖੋਗੇ ਕਿ ਅਜਿਹੇ ਏਜੰਟ ਕਿਵੇਂ ਬਣਾਉਣੇ ਹਨ ਜੋ ਗੁੰਝਲਦਾਰ ਸਮੱਸਿਆਵਾਂ ਨੂੰ ਹਿੱਸਿਆਂ ਵਿੱਚ ਵੰਡ ਸਕਣ, ਕਈ ਪੜਾਵਾਂ ਵਾਲੇ ਹੱਲਾਂ ਦੀ ਯੋਜਨਾ ਬਣਾ ਸਕਣ ਅਤੇ .NET ਦੀਆਂ ਐਂਟਰਪ੍ਰਾਈਜ਼ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਨਾਲ ਉੱਨਤ ਵਰਕਫਲੋ ਚਲਾ ਸਕਣ।
 
-## ⚙️ ਲੋੜੀਂਦੇ ਸਧਾਰਨ ਸਾਧਨ ਅਤੇ ਸੈਟਅਪ
+## ⚙️ ਪੂਰਵ-ਲੋੜਾਂ ਅਤੇ ਸੈੱਟਅੱਪ
 
-**ਡਿਵੈਲਪਮੈਂਟ ਮਾਹੌਲ:**
-- .NET 9.0 SDK ਜਾਂ ਇਸ ਤੋਂ ਉੱਪਰ
-- Visual Studio 2022 ਜਾਂ VS Code ਸਾਥ C# ਐਕਸਟੈਂਸ਼ਨ
-- ਇੱਕ ਅਜ਼ੂਰ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਜਿੱਥੇ ਅਜ਼ੂਰ ਓਪਨਏਆਈ ਸਾਧਨ ਅਤੇ ਮਾਡਲ ਡਿਪਲੋਇਮੈਂਟ ਮੌਜੂਦ ਹੋਵੇ
-- ਅਜ਼ੂਰ CLI — `az login` ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ
+ਇਸ ਨਮੂਨੇ ਦੇ ਏਜੰਟ ਪ੍ਰਕਿਰਿਆ ਦੇ ਅੰਦਰ ਚੱਲਦੇ ਹਨ। ਮਾਡਲ ਇਨਫ਼ਰੈਂਸ ਲਈ ਉਹ ਪ੍ਰੋਜੈਕਟ Responses API ਨੂੰ ਕਾਲ ਕਰਦੇ ਹਨ; ਇਹ Foundry ਵਿੱਚ ਰਜਿਸਟਰ ਕੀਤੇ ਏਜੰਟ ਸੰਸਕਰਣ ਨਹੀਂ ਹਨ। ਪਿੰਨ ਕੀਤੇ SDK ਪੈਕੇਜ ਕੁਝ Responses ਅਤੇ ਟੂਲ ਕਿਸਮਾਂ ਨੂੰ ਪ੍ਰਯੋਗਾਤਮਕ ਦਰਸਾਉਂਦੇ ਹਨ; ਉਦਾਹਰਨਾਂ ਉਨ੍ਹਾਂ ਡਾਇਗਨੌਸਟਿਕਸ ਲਈ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਚੋਣ ਕਰਦੀਆਂ ਹਨ।
 
-**ਲੋੜੀਂਦੀਆਂ ਨਿਰਭਰਤਾ:**
+**ਵਿਕਾਸ ਵਾਤਾਵਰਨ:**
+- .NET 10 SDK ਜਾਂ ਇਸ ਤੋਂ ਉੱਚਾ
+- .NET 10 ਸਮਰਥਨ ਵਾਲਾ Visual Studio ਜਾਂ C# ਐਕਸਟੈਂਸ਼ਨ ਵਾਲਾ VS Code
+- Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਅਤੇ Responses-ਸਮਰੱਥ ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ ਵਾਲੀ Azure ਸਬਸਕ੍ਰਿਪਸ਼ਨ
+- Azure CLI — `az login` ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ
+
+**ਲੋੜੀਂਦੀਆਂ ਨਿਰਭਰਤਾਵਾਂ:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**ਮਾਹੌਲ ਸੰਰਚਨਾ (.env ਫਾਇਲ):**
+**ਵਾਤਾਵਰਨ ਸੰਰਚਨਾ (.env ਫ਼ਾਈਲ):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## ਕੋਡ ਚਲਾਉਣਾ
 
-ਇਸ ਪਾਠ ਵਿੱਚ ਇੱਕ .NET ਸਿੰਗਲ ਫਾਇਲ ਐਪਲੀਕੇਸ਼ਨ ਲਾਗੂ ਕੀਤੀ ਗਈ ਹੈ। ਇਸਨੂੰ ਚਲਾਉਣ ਲਈ:
+ਇਸ ਪਾਠ ਵਿੱਚ .NET Single File App ਲਾਗੂਕਰਨ ਸ਼ਾਮਲ ਹੈ। ਇਸਨੂੰ ਚਲਾਉਣ ਲਈ:
 
 ```bash
-# ਫਾਇਲ ਨੂੰ ਚਲਾਉਣ ਯੋਗ ਬਣਾਓ (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# ਐਪਲੀਕੇਸ਼ਨ ਚਲਾਓ
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-ਜਾਂ dotnet run ਕਮਾਂਡ ਵਰਤੋਂ:
+ਜਾਂ dotnet run ਕਮਾਂਡ ਵਰਤੋ:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
 ```
 
-## ਕੋਡ ਲਾਗੂ ਕਰਨ ਦੀ ਵਿਧੀ
+## ਕੋਡ ਲਾਗੂਕਰਨ
 
-ਪੂਰਾ ਲਾਗੂ ਕੀਤਾ ਕੋਡ `07-dotnet-agent-framework.cs` ਵਿੱਚ ਹੈ, ਜਿੱਥੇ ਇਹਨਾਂ ਗੱਲਾਂ ਦਾ ਪ੍ਰਦਰਸ਼ਨ ਕੀਤਾ ਗਿਆ ਹੈ:
+ਪੂਰਾ ਲਾਗੂਕਰਨ `07-dotnet-agent-framework.cs` ਵਿੱਚ ਉਪਲਬਧ ਹੈ, ਜੋ ਇਹ ਦਿਖਾਉਂਦਾ ਹੈ:
 
-- DotNetEnv ਨਾਲ ਮਾਹੌਲ ਸੰਰਚਨਾ ਨੂੰ ਲੋਡ ਕਰਨਾ
-- ਅਜ਼ੂਰ ਓਪਨਏਆਈ ਕਲਾਇੰਟ ਦੀ ਸੰਰਚਨਾ ਅਤੇ `GetChatClient().AsAIAgent()` ਨਾਲ ਏਆਈ ਏਜੰਟ ਬਣਾਉਣਾ
-- ਰਚਨਾਤਮਕ ਡਾਟਾ ਮਾਡਲ (Plan ਅਤੇ TravelPlan) ਨੂੰ JSON ਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਨਾਲ ਪਰਿਭਾਸ਼ਿਤ ਕਰਨਾ
-- JSON schema ਦੀ ਵਰਤੋਂ ਨਾਲ ਰਚਨਾਤਮਕ ਨਤੀਜੇ ਦੇਣ ਵਾਲਾ ਏਜੰਟ ਬਣਾਉਣਾ
-- ਟਾਈਪ-ਸੇਫ਼ ਜਵਾਬਾਂ ਨਾਲ ਯੋਜਨਾ ਬਣਾ ਕੇ ਕਮਾਂਡਾਂ ਨੂੰ ਨਿਭਾਉਣਾ
+- DotNetEnv ਨਾਲ ਵਾਤਾਵਰਨ ਸੰਰਚਨਾ ਲੋਡ ਕਰਨਾ
+- Microsoft Foundry ਕਲਾਇੰਟ ਨੂੰ ਸੰਰਚਿਤ ਕਰਨਾ ਅਤੇ `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()` ਦੀ ਵਰਤੋਂ ਕਰਕੇ AI ਏਜੰਟ ਬਣਾਉਣਾ
+- JSON ਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਨਾਲ ਸੰਰਚਿਤ ਡਾਟਾ ਮਾਡਲ (Plan ਅਤੇ TravelPlan) ਪਰਿਭਾਸ਼ਿਤ ਕਰਨਾ
+- JSON ਸਕੀਮਾ ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਸੰਰਚਿਤ ਆਉਟਪੁੱਟ ਵਾਲਾ AI ਏਜੰਟ ਬਣਾਉਣਾ
+- ਕਿਸਮ-ਸੁਰੱਖਿਅਤ ਜਵਾਬਾਂ ਨਾਲ ਯੋਜਨਾਬੰਦੀ ਬੇਨਤੀਆਂ ਚਲਾਉਣਾ
 
 ## ਮੁੱਖ ਧਾਰਨਾਵਾਂ
 
-### ਟਾਈਪ-ਸੇਫ਼ ਮਾਡਲਾਂ ਨਾਲ ਰਚਨਾਤਮਕ ਯੋਜਨਾ
+### ਕਿਸਮ-ਸੁਰੱਖਿਅਤ ਮਾਡਲਾਂ ਨਾਲ ਸੰਰਚਿਤ ਯੋਜਨਾਬੰਦੀ
 
-ਏਜੰਟ ਯੋਜਨਾ ਨਤੀਜਿਆਂ ਦੀ ਸੰਰਚਨਾ ਪਰਿਭਾਸ਼ਿਤ ਕਰਨ ਲਈ C# ਕਲਾਸਾਂ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ:
+ਏਜੰਟ ਯੋਜਨਾਬੰਦੀ ਆਉਟਪੁੱਟਾਂ ਦੀ ਬਣਤਰ ਪਰਿਭਾਸ਼ਿਤ ਕਰਨ ਲਈ C# ਕਲਾਸਾਂ ਵਰਤਦਾ ਹੈ:
 
 ```csharp
 public class Plan
@@ -82,39 +83,42 @@ public class TravelPlan
 }
 ```
 
-### ਰਚਨਾਤਮਕ ਨਤੀਜਿਆਂ ਲਈ JSON Schema
+### ਸੰਰਚਿਤ ਆਉਟਪੁੱਟਾਂ ਲਈ JSON ਸਕੀਮਾ
 
-ਏਜੰਟ ਨੂੰ ਯੋਗ ਬਣਾਇਆ ਗਿਆ ਹੈ ਕਿ ਉਹ TravelPlan schema ਦੇ ਅਨੁਕੂਲ ਜਵਾਬ ਵਾਪਸ ਕਰੇ:
+ਏਜੰਟ ਨੂੰ TravelPlan ਸਕੀਮਾ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਜਵਾਬ ਦੇਣ ਲਈ ਸੰਰਚਿਤ ਕੀਤਾ ਗਿਆ ਹੈ:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### ਯੋਜਨਾ ਬਣਾਉਣ ਵਾਲੇ ਏਜੰਟ ਨਿਰਦੇਸ਼
+### ਯੋਜਨਾਬੰਦੀ ਏਜੰਟ ਲਈ ਹਦਾਇਤਾਂ
 
-ਏਜੰਟ ਇੱਕ ਕੋਆਰਡੀਨੇਟਰ ਵਜੋਂ ਕੰਮ ਕਰਦਾ ਹੈ, ਜੋ ਵਿਸ਼ੇਸ਼ ਤੌਰ 'ਤੇ ਵੰਡੇ ਗਏ ਸਬ-ਏਜੰਟਾਂ ਨੂੰ ਕੰਮ ਸੌਂਪਦਾ ਹੈ:
+ਯੋਜਨਾਕਾਰ ਨੂੰ ਆਪਣੀਆਂ ਰੂਟਿੰਗ ਹਦਾਇਤਾਂ `ChatOptions.Instructions` ਰਾਹੀਂ ਮਿਲਦੀਆਂ ਹਨ ਅਤੇ ਉਹ ਇਨ੍ਹਾਂ ਦੀ ਵਰਤੋਂ ਹੇਠਾਂ ਦਿੱਤੇ ਏਜੰਟਾਂ ਨੂੰ ਉਪ-ਕਾਰਜ ਸੌਂਪਣ ਲਈ ਕਰਦਾ ਹੈ।
 
-- FlightBooking: ਉਡਾਣਾਂ ਦੀ ਬੁਕਿੰਗ ਅਤੇ ਉਡਾਣ ਦੀ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
-- HotelBooking: ਹੋਟਲ ਰਿਜ਼ਰਵੇਸ਼ਨ ਅਤੇ ਹੋਟਲ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
-- CarRental: ਗੱਡੀ ਬੁਕਿੰਗ ਅਤੇ ਕਿਰਾਏ 'ਤੇ ਲੈਣ ਦੀ ਜਾਣਕਾਰੀ ਲਈ
-- ActivitiesBooking: ਗਤੀਵਿਧੀਆਂ ਦੀ ਬੁਕਿੰਗ ਅਤੇ ਸਰਗਰਮੀ ਜਾਣਕਾਰੀ ਲਈ
+- FlightBooking: ਉਡਾਣਾਂ ਬੁੱਕ ਕਰਨ ਅਤੇ ਉਡਾਣਾਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
+- HotelBooking: ਹੋਟਲ ਬੁੱਕ ਕਰਨ ਅਤੇ ਹੋਟਲਾਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
+- CarRental: ਕਾਰਾਂ ਬੁੱਕ ਕਰਨ ਅਤੇ ਕਾਰ ਕਿਰਾਏ ਬਾਰੇ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
+- ActivitiesBooking: ਗਤੀਵਿਧੀਆਂ ਬੁੱਕ ਕਰਨ ਅਤੇ ਗਤੀਵਿਧੀਆਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
 - DestinationInfo: ਮੰਜ਼ਿਲਾਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਦੇਣ ਲਈ
-- DefaultAgent: ਆਮ ਬੇਨਤੀਆਂ ਨੂੰ ਸੰਭਾਲਣ ਲਈ
+- DefaultAgent: ਆਮ ਬੇਨਤੀਆਂ ਸੰਭਾਲਣ ਲਈ
 
-## ਉਮੀਦ ਕੀਤੀ ਨਤੀਜਾ
+## ਉਮੀਦ ਕੀਤੀ ਆਉਟਪੁੱਟ
 
-ਜਦੋਂ ਤੁਸੀਂ ਯਾਤਰਾ ਯੋਜਨਾ ਬਣਾਉਣ ਦੀ ਬੇਨਤੀ ਨਾਲ ਏਜੰਟ ਚਲਾਂਗੇਗਾ, ਇਹ ਬੇਨਤੀ ਦਾ ਵਿਸਤਾਰ ਨਾਲ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੇਗਾ ਅਤੇ ਵਿਸ਼ੇਸ਼ ਤਜਰਬੇ ਵਾਲੇ ਏਜੰਟਾਂ ਨੂੰ ਕੰਮ ਸੌਂਪ ਕੇ ਸੰਜੋਆ ਹੋਈ ਯੋਜਨਾ ਤਿਆਰ ਕਰੇਗਾ, ਜੋ ਕਿ TravelPlan schema ਦੇ ਅਨੁਕੂਲ JSON ਰੂਪ ਵਿੱਚ ਹੋਵੇਗੀ।
+ਜਦੋਂ ਤੁਸੀਂ ਯਾਤਰਾ ਦੀ ਯੋਜਨਾਬੰਦੀ ਵਾਲੀ ਬੇਨਤੀ ਨਾਲ ਏਜੰਟ ਚਲਾਉਂਦੇ ਹੋ, ਤਾਂ ਇਹ ਬੇਨਤੀ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੇਗਾ ਅਤੇ ਵਿਸ਼ੇਸ਼ ਏਜੰਟਾਂ ਨੂੰ ਢੁਕਵੇਂ ਕਾਰਜ ਸੌਂਪਣ ਵਾਲੀ ਸੰਰਚਿਤ ਯੋਜਨਾ ਤਿਆਰ ਕਰੇਗਾ, ਜਿਸਨੂੰ TravelPlan ਸਕੀਮਾ ਦੇ ਅਨੁਕੂਲ JSON ਵਜੋਂ ਫਾਰਮੈਟ ਕੀਤਾ ਗਿਆ ਹੋਵੇਗਾ।
 
 ---
 

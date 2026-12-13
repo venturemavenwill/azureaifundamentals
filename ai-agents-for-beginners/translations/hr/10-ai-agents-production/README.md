@@ -1,72 +1,72 @@
-# AI agenti u produkciji: promatranje i evaluacija
+# AI agenti u produkciji: observabilnost i evaluacija
 
-[![AI Agents in Production](../../../translated_images/hr/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
+[![AI agenti u produkciji](../../../translated_images/hr/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
 
-Kako AI agenti prelaze iz eksperimentalnih prototipova u stvarne primjene, postaje važno razumjeti njihovo ponašanje, pratiti njihovu izvedbu te sistematski ocijeniti njihove rezultate.
+Kako AI agenti prelaze iz eksperimentalnih prototipova u primjene u stvarnom svijetu, sposobnost razumijevanja njihova ponašanja, praćenja njihove uspješnosti i sustavne evaluacije njihovih rezultata postaje važna.
 
 ## Ciljevi učenja
 
-Nakon završetka ove lekcije, znat ćete kako/razumjeti:
-- Temeljne pojmove promatranja i evaluacije agenata
-- Tehnike za poboljšanje izvedbe, troškova i učinkovitosti agenata
-- Što i kako sistematski evaluirati vaše AI agente
-- Kako kontrolirati troškove prilikom uvođenja AI agenata u produkciju
-- Kako instrumentirati agente izgrađene Microsoft Agent Frameworkom
+Nakon završetka ove lekcije znat ćete kako/razumjeti:
+- Osnovne koncepte observabilnosti i evaluacije agenata
+- Tehnike za poboljšanje uspješnosti, troškova i učinkovitosti agenata
+- Što i kako sustavno evaluirati kod svojih AI agenata
+- Kako kontrolirati troškove pri uvođenju AI agenata u produkciju
+- Kako instrumentirati agente izrađene pomoću Microsoft Agent Frameworka
 
-Cilj je opremiti vas znanjem za transformaciju vaših "crnih kutija" agenata u prozirne, upravljive i pouzdane sustave.
+Cilj je pružiti vam znanje potrebno da svoje agente „crne kutije” pretvorite u transparentne sustave kojima se može upravljati i na koje se možete osloniti.
 
-_**Napomena:** Važno je implementirati AI agente koji su sigurni i pouzdani. Pogledajte i lekciju [Izgradnja pouzdanih AI agenata](../06-building-trustworthy-agents/README.md)._
+_**Napomena:** Važno je u produkciju uvesti sigurne i pouzdane AI agente. Pogledajte i lekciju [Izrada pouzdanih AI agenata](../06-building-trustworthy-agents/README.md) .._
 
-## Tragovi i intervali
+## Tragovi i odsječci
 
-Alati za promatranje poput [Langfuse](https://langfuse.com/) ili [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) obično prikazuju izvedbe agenata kao tragove i intervale.
+Alati za observabilnost kao što su [Langfuse](https://langfuse.com/) ili [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) obično prikazuju izvođenja agenata kao tragove i odsječke.
 
-- **Trag** predstavlja cjelokupan zadatak agenta od početka do kraja (kao što je rukovanje korisničkim upitom).
-- **Intervali** su pojedinačni koraci unutar traga (kao što je pozivanje jezičnog modela ili dohvaćanje podataka).
+- **Trag** predstavlja cijeli zadatak agenta, od početka do kraja (primjerice obradu korisničkog upita).
+- **Odsječci** pojedinačni su koraci unutar traga (primjerice poziv jezičnog modela ili dohvaćanje podataka).
 
-![Trace tree in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
+![Stablo tragova u Langfuseu](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
 <!-- Image URL retained for illustration purposes -->
 
-Bez promatranja AI agent može djelovati kao "crna kutija" – njegovo unutarnje stanje i razmišljanje su neprozirni, što otežava dijagnosticiranje problema ili optimizaciju izvedbe. Uz promatranje, agenti postaju "staklene kutije" koje nude transparentnost ključnu za izgradnju povjerenja i osiguranje ispravnog rada.
+Bez observabilnosti, AI agent može djelovati kao „crna kutija” – njegovo unutarnje stanje i zaključivanje nisu vidljivi, pa je teško dijagnosticirati probleme ili optimizirati uspješnost. Uz observabilnost, agenti postaju „staklene kutije” koje pružaju transparentnost ključnu za izgradnju povjerenja i osiguravanje njihova rada prema očekivanjima. 
 
-## Zašto je promatranje važno u produkcijskim okruženjima
+## Zašto je observabilnost važna u produkcijskim okruženjima
 
-Prijenos AI agenata u produkcijska okruženja donosi novi skup izazova i zahtjeva. Promatranje više nije „luksuz“, već ključna sposobnost:
+Uvođenje AI agenata u produkcijska okruženja donosi nove izazove i zahtjeve. Observabilnost više nije nešto što je „lijepo imati”, već ključna mogućnost:
 
-*   **Otklanjanje grešaka i analiza osnovnog uzroka:** Kada agent zakaže ili proizvede neočekivani rezultat, alati za promatranje pružaju tragove potrebne za točno određivanje izvora pogreške. Ovo je osobito važno kod složenih agenata koji mogu uključivati višestruke pozive LLM-a, interakcije s alatima i uvjetnu logiku.
-*   **Upravljanje latencijom i troškovima:** AI agenti često koriste LLM-ove i druge vanjske API-je koji se naplaćuju po tokenu ili pozivu. Promatranje omogućuje precizno praćenje tih poziva, pomažući u otkrivanju operacija koje su prespore ili pretjerano skupe. To omogućava optimizaciju promptova, odabir učinkovitijih modela ili redizajn tijeka rada za upravljanje operativnim troškovima i osiguranje kvalitetnog korisničkog doživljaja.
-*   **Povjerenje, sigurnost i usklađenost:** U mnogim primjenama važno je osigurati sigurno i etično ponašanje agenata. Promatranje pruža revizijski trag akcija i odluka agenta. To se može koristiti za otkrivanje i ublažavanje problema poput injektiranja promptova, generiranja štetnog sadržaja ili nepravilnog rukovanja osobnim podacima (PII). Na primjer, možete pregledati tragove da razumijete zašto je agent dao određeni odgovor ili koristio specifični alat.
-*   **Kontinuirani krugovi poboljšanja:** Podaci iz promatranja temelj su iterativnog procesa razvoja. Praćenjem kako agenti rade u stvarnom svijetu, timovi mogu identificirati područja za poboljšanje, prikupiti podatke za fino podešavanje modela i provjeriti učinke promjena. To stvara povratnu petlju gdje uvidi iz produkcijskog online praćenja informiraju offline eksperimentiranje i usavršavanje, vodeći postupno boljoj izvedbi agenta.
+*   **Otklanjanje pogrešaka i analiza uzroka**: Kada agent zakaže ili proizvede neočekivan rezultat, alati za observabilnost pružaju tragove potrebne za utvrđivanje izvora pogreške. To je osobito važno kod složenih agenata koji mogu uključivati više poziva LLM-u, interakcije s alatima i uvjetnu logiku.
+*   **Upravljanje latencijom i troškovima**: AI agenti često se oslanjaju na LLM-ove i druge vanjske API-je čija se upotreba naplaćuje po tokenu ili pozivu. Observabilnost omogućuje precizno praćenje tih poziva i pomaže u prepoznavanju operacija koje su prespore ili preskupe. Timovi tako mogu optimizirati upite, odabrati učinkovitije modele ili redizajnirati tijekove rada kako bi upravljali operativnim troškovima i osigurali dobro korisničko iskustvo.
+*   **Povjerenje, sigurnost i usklađenost**: U mnogim je primjenama važno osigurati da se agenti ponašaju sigurno i etično. Observabilnost pruža revizijski trag radnji i odluka agenta. Njime se mogu otkriti i ublažiti problemi poput ubrizgavanja upita, generiranja štetnog sadržaja ili neprimjerenog rukovanja osobnim podacima (PII). Primjerice, možete pregledati tragove kako biste razumjeli zašto je agent dao određeni odgovor ili upotrijebio određeni alat.
+*   **Kontinuirani ciklusi poboljšanja**: Podaci o observabilnosti temelj su iterativnog procesa razvoja. Praćenjem rada agenata u stvarnom svijetu timovi mogu utvrditi što treba poboljšati, prikupiti podatke za fino ugađanje modela i provjeriti učinak promjena. Tako nastaje povratna sprega u kojoj uvidi iz produkcije, dobiveni mrežnom evaluacijom, usmjeravaju izvanmrežno eksperimentiranje i doradu, što postupno poboljšava uspješnost agenata.
 
 ## Ključne metrike za praćenje
 
-Za praćenje i razumijevanje ponašanja agenata treba pratiti niz metrika i signala. Iako specifične metrike mogu varirati ovisno o svrsi agenta, neke su univerzalno važne.
+Za praćenje i razumijevanje ponašanja agenata potrebno je pratiti niz metrika i signala. Konkretne metrike mogu se razlikovati ovisno o namjeni agenta, no neke su važne u svim slučajevima.
 
-Evo nekih od najčešćih metrika koje alati za promatranje prate:
+U nastavku su neke od najčešćih metrika koje prate alati za observabilnost:
 
-**Latencija:** Kako brzo agent odgovara? Duga čekanja negativno utječu na korisničko iskustvo. Latenciju treba mjeriti za zadatke i pojedinačne korake praćenjem izvedbi agenta. Na primjer, agent koji koristi 20 sekundi za sve pozive modelu može biti ubrzan korištenjem bržeg modela ili paralelnim izvođenjem poziva.
+**Latencija:** Koliko brzo agent odgovara? Dugo čekanje negativno utječe na korisničko iskustvo. Latenciju zadataka i pojedinačnih koraka trebali biste mjeriti praćenjem izvođenja agenata. Primjerice, ako agentu treba 20 sekundi za sve pozive modelu, možete ga ubrzati upotrebom bržeg modela ili paralelnim pokretanjem poziva modelu.
 
-**Troškovi:** Koliki je trošak po izvedbi agenta? AI agenti ovise o LLM pozivima koji se naplaćuju po tokenu ili vanjskim API-jima. Česta upotreba alata ili višestruki promptovi mogu brzo povećati troškove. Na primjer, ako agent pet puta pozove LLM radi marginalnog poboljšanja kvalitete, morate procijeniti je li trošak opravdan ili možete smanjiti broj poziva ili koristiti jeftiniji model. Praćenje u stvarnom vremenu može pomoći u otkrivanju neočekivanih skokova (npr. bugova koji uzrokuju prekomjerne API pozive).
+**Troškovi:** Koliki je trošak po izvođenju agenta? Pozivi LLM-ovima koje agenti upotrebljavaju naplaćuju se po tokenu, a naplaćuje se i upotreba vanjskih API-ja. Česta upotreba alata ili višestruki upiti mogu brzo povećati troškove. Primjerice, ako agent pet puta pozove LLM radi neznatnog poboljšanja kvalitete, trebali biste procijeniti je li taj trošak opravdan ili možete smanjiti broj poziva odnosno upotrijebiti jeftiniji model. Praćenje u stvarnom vremenu može pomoći i u otkrivanju neočekivanih skokova (npr. pogrešaka koje uzrokuju prekomjerno ponavljanje API poziva).
 
-**Pogreške zahtjeva:** Koliko zahtjeva je agent neuspješno izvršio? Ovo može uključivati API greške ili neuspjele pozive alata. Za povećanje robusnosti agenta u produkciji možete implementirati rezervne opcije ili ponovne pokušaje. Na primjer, ako je LLM pružatelj A nedostupan, prebacite se na LLM pružatelja B kao rezervu.
+**Pogreške zahtjeva:** Koliko zahtjeva agent nije uspio obraditi? To može obuhvaćati pogreške API-ja ili neuspjele pozive alata. Kako biste agenta učinili otpornijim na takve pogreške u produkciji, možete postaviti zamjenske mogućnosti ili ponovne pokušaje. Primjerice, ako pružatelj LLM-a A nije dostupan, kao zamjenu upotrijebite pružatelja LLM-a B.
 
-**Povratne informacije korisnika:** Implementacija izravnih korisničkih evaluacija daje vrijedne uvide. To može uključivati eksplicitne ocjene (👍palac gore/👎dolje, ⭐1-5 zvjezdica) ili tekstualne komentare. Konzistentne negativne povratne informacije trebale bi vas upozoriti jer su znak da agent ne radi prema očekivanjima.
+**Povratne informacije korisnika:** Izravne korisničke evaluacije pružaju vrijedne uvide. One mogu obuhvaćati izričite ocjene (👍palac gore/👎palac dolje, ⭐ocjene od 1 do 5 zvjezdica) ili tekstualne komentare. Dosljedno negativne povratne informacije trebale bi vas upozoriti jer su znak da agent ne radi prema očekivanjima. 
 
-**Implicitne povratne informacije korisnika:** Korisničko ponašanje pruža neizravne povratne informacije čak i bez eksplicitnih ocjena. To može uključivati trenutne preformulacije pitanja, ponovljene upite ili pritiskanje gumba za ponovno pokušavanje. Na primjer, ako vidite da korisnici neprestano postavljaju isto pitanje, to je znak da agent ne radi prema očekivanjima.
+**Neizravne povratne informacije korisnika:** Ponašanje korisnika pruža neizravne povratne informacije čak i bez izričitih ocjena. To može uključivati trenutačno preoblikovanje pitanja, ponovljene upite ili klik na gumb za ponovni pokušaj. Primjerice, ako primijetite da korisnici opetovano postavljaju isto pitanje, to je znak da agent ne radi prema očekivanjima.
 
-**Točnost:** Koliko često agent proizvodi točne ili poželjne rezultate? Definicije točnosti variraju (npr. ispravnost rješavanja problema, točnost dohvaćanja informacija, zadovoljstvo korisnika). Prvi korak je definirati što za vašeg agenta znači uspjeh. Točnost možete pratiti automatiziranim provjerama, evaluacijskim ocjenama ili oznakama dovršenosti zadatka. Na primjer, označavanje tragova kao "uspješan" ili "neuspješan".
+**Točnost:** Koliko često agent daje točne ili poželjne rezultate? Definicije točnosti razlikuju se (npr. točnost rješavanja problema, točnost dohvaćanja informacija, zadovoljstvo korisnika). Prvi je korak definirati kako izgleda uspjeh vašeg agenta. Točnost možete pratiti automatiziranim provjerama, evaluacijskim ocjenama ili oznakama dovršenosti zadatka. Primjerice, tragove možete označiti kao „uspješne” ili „neuspješne”. 
 
-**Automatizirane evaluacijske metrike:** Također možete postaviti automatizirane evaluacije. Na primjer, možete koristiti LLM za ocjenu izlaza agenta, npr. je li koristan, točan ili nije. Postoji više open source biblioteka koje pomažu ocjenjivati različite aspekte agenta, npr. [RAGAS](https://docs.ragas.io/) za RAG agente ili [LLM Guard](https://github.com/protectai/llm-guard) za otkrivanje štetnog jezika ili injektiranja prompta.
+**Automatizirane evaluacijske metrike:** Možete postaviti i automatizirane evaluacije. Primjerice, LLM-om možete ocijeniti rezultat agenta, npr. je li koristan i točan. Postoji i nekoliko biblioteka otvorenog koda koje pomažu u ocjenjivanju različitih aspekata agenta. Npr. [RAGAS](https://docs.ragas.io/) za RAG agente ili [LLM Guard](https://github.com/protectai/llm-guard) za otkrivanje štetnog jezika ili ubrizgavanja upita. 
 
-U praksi kombinacija ovih metrika pruža najbolji pregled zdravlja AI agenta. U ovom poglavlju [primjer bilježnice](./code_samples/10-expense_claim-demo.ipynb) pokazat ćemo kako ove metrike izgledaju na stvarnim primjerima, ali prvo ćemo naučiti kako izgleda tipični tijek rada evaluacije.
+U praksi se kombinacijom ovih metrika najbolje procjenjuje stanje AI agenta. U ovom poglavlju [primjeru bilježnice](./code_samples/10-expense_claim-demo.ipynb), pokazat ćemo kako te metrike izgledaju na konkretnim primjerima, no najprije ćemo naučiti kako izgleda tipičan evaluacijski tijek rada.
 
-## Instrumentirajte svog agenta
+## Instrumentiranje agenta
 
-Za prikupljanje podataka o tragovima potrebno je instrumentirati vaš kod. Cilj je instrumentirati kod agenta da emitira tragove i metrike koje platforma za promatranje može uhvatiti, obraditi i vizualizirati.
+Za prikupljanje podataka o praćenju morat ćete instrumentirati svoj kod. Cilj je instrumentirati kod agenta tako da generira tragove i metrike koje platforma za observabilnost može prikupiti, obraditi i vizualizirati.
 
-**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) postao je industrijski standard za promatranje LLM-a. Nudi skup API-ja, SDK-ova i alata za generiranje, prikupljanje i izvoz telemetrijskih podataka.
+**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) postao je industrijski standard za observabilnost LLM-ova. Pruža skup API-ja, SDK-ova i alata za generiranje, prikupljanje i izvoz telemetrijskih podataka. 
 
-Postoji mnogo biblioteka za instrumentaciju koje omotavaju postojeće agent okvire i olakšavaju izvoz OpenTelemetry intervala u alat za promatranje. Microsoft Agent Framework integrira OpenTelemetry izvorno. Ispod je primjer instrumentacije MAF agenta:
+Postoje brojne biblioteke za instrumentiranje koje obuhvaćaju postojeće okvire za agente i olakšavaju izvoz odsječaka OpenTelemetryja u alat za observabilnost. Microsoft Agent Framework izvorno je integriran s OpenTelemetryjem. U nastavku je primjer instrumentiranja agenta MAF-a:
 
 ```python
 from agent_framework.observability import get_tracer, get_meter
@@ -79,11 +79,11 @@ with tracer.start_as_current_span("agent_run"):
     pass
 ```
 
-Primjer bilježnice [example notebook](./code_samples/10-expense_claim-demo.ipynb) u ovom poglavlju pokazat će kako instrumentirati vaš MAF agent.
+U [primjeru bilježnice](./code_samples/10-expense_claim-demo.ipynb) u ovom poglavlju pokazat ćemo kako instrumentirati agenta MAF-a.
 
-**Ručno kreiranje intervala:** Iako biblioteke za instrumentaciju pružaju dobru osnovu, često postoje slučajevi kad su potrebne detaljnije ili prilagođene informacije. Možete ručno kreirati intervale da dodate prilagođenu aplikacijsku logiku. Još važnije, mogu obogatiti automatski ili ručno stvorene intervale prilagođenim atributima (poznatim i kao oznake ili metapodaci). Ti atributi mogu uključivati poslovne podatke, međurezultate ili bilo koji kontekst koristan za otklanjanje grešaka ili analizu, kao što su `user_id`, `session_id` ili `model_version`.
+**Ručno stvaranje odsječaka:** Biblioteke za instrumentiranje pružaju dobru osnovu, no često su potrebne detaljnije ili prilagođene informacije. Odsječke možete stvarati ručno kako biste dodali prilagođenu logiku aplikacije. Što je još važnije, automatski ili ručno stvorenim odsječcima možete dodati prilagođene atribute (poznate i kao oznake ili metapodaci). Ti atributi mogu obuhvaćati podatke specifične za poslovanje, međurezultate izračuna ili kontekst koji bi mogao biti koristan za otklanjanje pogrešaka ili analizu, kao što su `user_id`, `session_id`, ili `model_version`.
 
-Primjer ručnog kreiranja tragova i intervala s [Langfuse Python SDK](https://langfuse.com/docs/sdk/python/sdk-v3):
+Primjer ručnog stvaranja tragova i odsječaka pomoću [Langfuse Python SDK-a](https://langfuse.com/docs/sdk/python/sdk-v3): 
 
 ```python
 from langfuse import get_client
@@ -95,81 +95,95 @@ span = langfuse.start_span(name="my-span")
 span.end()
 ```
 
-## Evaluacija agenta
+## Evaluacija agenata
 
-Promatranje nam daje metrike, ali evaluacija je proces analize tih podataka (i provođenja testova) kako bismo utvrdili koliko dobro AI agent radi i kako se može poboljšati. Drugim riječima, jednom kada imate te tragove i metrike, kako ih upotrebljavate za prosudbu agenta i donošenje odluka?
+Observabilnost nam daje metrike, a evaluacija je postupak analize tih podataka (i provođenja testova) kako bi se utvrdilo koliko dobro AI agent radi i kako ga se može poboljšati. Drugim riječima, nakon što prikupite tragove i metrike, kako ih upotrebljavate za procjenu agenta i donošenje odluka? 
 
-Redovita evaluacija je važna jer su AI agenti često nedeterministični i mogu se razvijati (putem nadogradnji ili promjena ponašanja modela) – bez evaluacije ne biste znali radi li vaš „pametni agent“ dobro ili je nazadovao.
+Redovita je evaluacija važna jer AI agenti često nisu deterministički i mogu se mijenjati (zbog ažuriranja ili promjena u ponašanju modela) – bez evaluacije ne biste znali obavlja li vaš „pametni agent” doista dobro svoj posao ili mu se uspješnost pogoršala.
 
-Postoje dvije kategorije evaluacija za AI agente: **online evaluacija** i **offline evaluacija**. Obje su vrijedne i nadopunjuju se. Obično započinjemo s offline evaluacijom, jer je to minimalni nužni korak prije uvođenja bilo kojeg agenta.
+Postoje dvije kategorije evaluacije AI agenata: **mrežna evaluacija** i **izvanmrežna evaluacija**. Obje su korisne i međusobno se nadopunjuju. Obično počinjemo izvanmrežnom evaluacijom jer je to nužan minimum prije uvođenja bilo kojeg agenta.
 
-### Offline evaluacija
+### Izvanmrežna evaluacija
 
-![Dataset items in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
+![Stavke skupa podataka u Langfuseu](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
 
-Ovo uključuje evaluaciju agenta u kontroliranim uvjetima, obično koristeći testne skupove podataka, a ne žive korisničke upite. Koristite kurirane skupove podataka gdje znate očekivani izlaz ili ispravno ponašanje, a zatim pokrećete agenta na njima.
+Ona obuhvaća evaluaciju agenta u kontroliranom okruženju, obično pomoću testnih skupova podataka, a ne stvarnih korisničkih upita. Upotrebljavate pomno odabrane skupove podataka za koje znate očekivani rezultat ili ispravno ponašanje, a zatim na njima pokrećete agenta. 
 
-Na primjer, ako ste izgradili agenta za matematičke zadatke iz teksta, mogli biste imati [testni skup podataka](https://huggingface.co/datasets/openai/gsm8k) od 100 problema s poznatim odgovorima. Offline evaluacija se često radi tijekom razvoja (i može biti dio CI/CD procesa) kako bi se provjerila poboljšanja ili spriječili nazadovanja. Prednost je što je **ponovljivo i možete dobiti jasne metrike točnosti jer imate stvarne činjenice**. Također možete simulirati korisničke upite i mjeriti odgovore agenta u odnosu na idealne odgovore ili koristiti automatizirane metrike kao gore opisano.
+Primjerice, ako ste izradili agenta za matematičke tekstualne zadatke, mogli biste imati [testni skup podataka](https://huggingface.co/datasets/openai/gsm8k) sa 100 zadataka s poznatim odgovorima. Izvanmrežna evaluacija često se provodi tijekom razvoja (i može biti dio/CI/CD cjevovoda) za provjeru poboljšanja ili sprječavanje regresija. Prednost je u tome što je **ponovljiva te omogućuje dobivanje jasnih metrika točnosti jer su poznate točne vrijednosti**. Možete i simulirati korisničke upite te usporediti odgovore agenta s idealnim odgovorima ili upotrijebiti gore opisane automatizirane metrike. 
 
-Ključni izazov s offline evaluacijom je osigurati da je vaš testni skup podataka sveobuhvatan i da ostaje relevantan – agent može dobro raditi na fiksnom testnom skupu, ali naići na vrlo različite upite u produkciji. Stoga trebate redovito ažurirati testne skupove novim rubnim slučajevima i primjerima koji odražavaju stvarne scenarije. Korisna je mješavina malih "smoke test" slučajeva i većih evaluacijskih setova: mali za brze provjere, veći za šire metrike izvedbe.
+Glavni je izazov izvanmrežne evaluacije osigurati da je testni skup podataka sveobuhvatan i da ostane relevantan – agent može dobro raditi na fiksnom testnom skupu, ali u produkciji naići na sasvim drukčije upite. Zato biste testne skupove trebali redovito ažurirati novim rubnim slučajevima i primjerima koji odražavaju situacije iz stvarnog svijeta. Korisna je kombinacija malih skupova za „brze provjere” i većih evaluacijskih skupova: manji skupovi za brze provjere, a veći za širu procjenu uspješnosti.
 
-### Online evaluacija
+### Mrežna evaluacija 
 
-![Observability metrics overview](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
+![Pregled metrika observabilnosti](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
 
-Ovo se odnosi na evaluaciju agenta u živom, stvarnom okruženju, tj. tijekom stvarne upotrebe u produkciji. Online evaluacija uključuje praćenje izvedbe agenta na stvarnim korisničkim interakcijama i kontinuiranu analizu rezultata.
+Odnosi se na evaluaciju agenta u aktivnom okruženju iz stvarnog svijeta, odnosno tijekom njegove stvarne upotrebe u produkciji. Mrežna evaluacija uključuje praćenje uspješnosti agenta u stvarnim interakcijama s korisnicima i neprekidnu analizu rezultata. 
 
-Na primjer, možete pratiti stope uspješnosti, ocjene zadovoljstva korisnika ili druge metrike na stvarnom prometu. Prednost online evaluacije je što **hvata stvari koje možda ne biste očekivali u laboratorijskim uvjetima** – možete uočiti promjene modela tijekom vremena (ako agentova učinkovitost opada kako se mijenjaju ulazni obrasci) i uočiti neočekivane upite ili situacije koji nisu bili u vašim testnim podacima. Daje istinsku sliku ponašanja agenta u stvarnom svijetu.
+Primjerice, možete pratiti stope uspješnosti, ocjene zadovoljstva korisnika ili druge metrike na stvarnom prometu. Prednost je mrežne evaluacije u tome što **obuhvaća i ono što možda ne biste predvidjeli u laboratorijskom okruženju** – možete uočiti kako se model s vremenom mijenja (ako se učinkovitost agenta pogorša zbog promjena u obrascima ulaznih podataka) i otkriti neočekivane upite ili situacije koje nisu bile obuhvaćene testnim podacima. Tako dobivate stvarnu sliku ponašanja agenta u praksi. 
 
-Online evaluacija često uključuje prikupljanje implicitnih i eksplicitnih povratnih informacija korisnika, kako je opisano, i moguće pokretanje shadow testova ili A/B testova (gdje nova verzija agenta radi paralelno radi usporedbe s prethodnom). Izazov je što može biti teško dobiti pouzdane oznake ili ocjene za žive interakcije – možda ćete se oslanjati na povratne informacije korisnika ili sekundarne metrike (npr. je li korisnik kliknuo rezultat).
+Mrežna evaluacija često uključuje prikupljanje neizravnih i izričitih povratnih informacija korisnika, kao što je prethodno opisano, a možda i provođenje testiranja u sjeni ili A/B testiranja (u kojima se nova verzija agenta pokreće usporedno sa starom). Izazov je u tome što može biti teško dobiti pouzdane oznake ili ocjene za interakcije uživo – možda ćete se morati osloniti na povratne informacije korisnika ili metrike daljnjih koraka (primjerice, je li korisnik kliknuo rezultat). 
 
-### Kombiniranje ova dva pristupa
+### Kombiniranje obaju pristupa
 
-Online i offline evaluacije nisu međusobno isključive; vrlo su komplementarne. Uvidi iz online praćenja (npr. novi tipovi korisničkih upita kod kojih agent loše radi) mogu se koristiti za proširenje i poboljšanje offline testnih skupova podataka. Suprotno, agenti koji dobro rade u offline testovima mogu se s većim povjerenjem uvesti i pratiti online.
+Mrežne i izvanmrežne evaluacije nisu međusobno isključive; one se uvelike nadopunjuju. Uvidi dobiveni mrežnim praćenjem (npr. nove vrste korisničkih upita na koje agent loše odgovara) mogu se upotrijebiti za proširenje i poboljšanje izvanmrežnih testnih skupova podataka. S druge strane, agente koji dobro prolaze izvanmrežne testove možemo s više pouzdanja uvesti u produkciju i pratiti na mreži. 
 
-Zapravo, mnogi timovi usvajaju petlju:
+Zapravo, mnogi timovi primjenjuju ciklus: 
 
-_offline evaluacija -> uvođenje -> online praćenje -> prikupljanje novih neuspjeha -> dodavanje u offline skup -> usavršavanje agenta -> ponavljanje_.
+_izvanmrežna evaluacija –> uvođenje –> mrežno praćenje –> prikupljanje novih slučajeva neuspjeha –> dodavanje u izvanmrežni skup podataka –> dorada agenta –> ponavljanje_.
 
-## Uobičajeni problemi
+## Česti problemi
 
-Prilikom uvođenja AI agenata u produkciju možda ćete naići na razne izazove. Evo nekih uobičajenih problema i njihovih mogućih riješenja:
+Pri uvođenju AI agenata u produkciju možete naići na razne izazove. U nastavku su navedeni neki česti problemi i moguća rješenja:
 
 | **Problem**    | **Moguće rješenje**   |
 | ------------- | ------------------ |
-| AI agent ne obavlja zadatke dosljedno | - Doradite prompt koji dajete AI agentu; budite jasni u ciljevima.<br>- Identificirajte gdje razdvajanje zadataka na podzadatke i njihovo upravljanje kroz više agenata može pomoći. |
-| AI agent ulazi u beskonačne petlje  | - Osigurajte jasne uvjete za zaustavljanje kako bi agent znao kada prekinuti proces.<br>- Za složene zadatke koji zahtijevaju rezoniranje i planiranje, koristite veći model specijaliziran za rezoniranje. |
-| Pozivi alata AI agenta ne rade dobro   | - Testirajte i validirajte izlaz alata izvan sustava agenta.<br>- Doradite definirane parametre, promptove i nazive alata.  |
-| Sustav više agenata ne radi dosljedno | - Doradite promptove svakom agentu kako bi bili specifični i međusobno različiti.<br>- Izgradite hijerarhijski sustav koristeći "routing" ili kontrolni agent za određivanje pravog agenta. |
+| AI agent ne obavlja zadatke dosljedno | - Doradite upit zadan AI agentu; jasno navedite ciljeve.<br>- Utvrdite može li podjela zadataka na podzadatke i njihova raspodjela među više agenata biti od pomoći. |
+| AI agent ulazi u neprekidne petlje  | - Jasno odredite uvjete završetka kako bi agent znao kada treba zaustaviti proces.<br>- Za složene zadatke koji zahtijevaju zaključivanje i planiranje upotrijebite veći model specijaliziran za zadatke zaključivanja. |
+| Pozivi alata AI agenta ne rade dobro   | - Testirajte i provjerite izlaz alata izvan sustava agenta.<br>- Doradite definirane parametre, upite i nazive alata.  |
+| Sustav s više agenata ne radi dosljedno | - Doradite upite zadane svakom agentu kako bi bili specifični i međusobno različiti.<br>- Izgradite hijerarhijski sustav s agentom za usmjeravanje ili upravljanje koji određuje koji je agent pravi izbor. |
 
-Mnogi od tih problema mogu se učinkovitije identificirati implementacijom promatranja. Tragovi i metrike o kojima smo ranije govorili pomažu točno locirati gdje u tijeku rada agenta dolazi do problema, čineći otklanjanje grešaka i optimizaciju znatno učinkovitijima.
+Mnoge od ovih problema lakše je prepoznati kada je uspostavljena observabilnost. Tragovi i metrike o kojima smo ranije govorili pomažu precizno utvrditi gdje u tijeku rada agenta nastaju problemi, čime se otklanjanje pogrešaka i optimizacija znatno pojednostavljuju.
 
 ## Upravljanje troškovima
 
 Evo nekoliko strategija za upravljanje troškovima uvođenja AI agenata u produkciju:
 
-**Korištenje manjih modela:** Mali jezični modeli (SLM) mogu dobro funkcionirati za određene agencijske slučajeve i znatno će smanjiti troškove. Kao što je ranije spomenuto, izgradnja sustava za evaluaciju za određivanje i usporedbu performansi u odnosu na veće modele najbolji je način da se shvati koliko će dobro SLM raditi za vaš slučaj upotrebe. Razmotrite korištenje SLM-ova za jednostavnije zadatke poput klasifikacije namjere ili izvlačenja parametara, dok veće modele rezervirate za složeno rezoniranje.
+**Korištenje manjih modela:** Mali jezični modeli (SLM-ovi) mogu dobro funkcionirati u određenim agentnim slučajevima upotrebe i znatno smanjiti troškove. Kao što je ranije spomenuto, izrada sustava za evaluaciju kojim se utvrđuju i uspoređuju rezultati s većim modelima najbolji je način da shvatite koliko će se dobro SLM pokazati u vašem slučaju upotrebe. Razmislite o korištenju SLM-ova za jednostavnije zadatke poput klasifikacije namjera ili izdvajanja parametara, a veće modele sačuvajte za složeno zaključivanje.
 
-**Korištenje modela usmjerivača:** Slično je koristiti raznolikost modela i veličina. Možete koristiti LLM/SLM ili serverless funkciju za usmjeravanje zahtjeva na temelju složenosti prema modelima koji najbolje odgovaraju. To će također pomoći u smanjenju troškova, a istovremeno osigurati performanse na pravim zadacima. Na primjer, upućujte jednostavne upite manjim, bržim modelima, a skupe velike modele koristite samo za složene zadatke rezoniranja.
+**Korištenje modela usmjerivača:** Slična je strategija koristiti razne modele i veličine. Možete upotrijebiti LLM/SLM ili funkciju bez poslužitelja za usmjeravanje zahtjeva prema složenosti do najprikladnijih modela. To će također pomoći u smanjenju troškova, a pritom osigurati dobre rezultate za odgovarajuće zadatke. Primjerice, jednostavne upite usmjerite manjim i bržim modelima, a skupe velike modele koristite samo za složene zadatke zaključivanja.
 
-**Keširanje odgovora:** Prepoznavanje čestih zahtjeva i zadataka te pružanje odgovora prije nego što prođu kroz vaš agencijski sustav dobar je način za smanjenje količine sličnih zahtjeva. Možete čak implementirati tok za prepoznavanje sličnosti zahtjeva s keširanim zahtjevima korištenjem jednostavnijih AI modela. Ova strategija može značajno smanjiti troškove za često postavljana pitanja ili uobičajene radne tokove.
+**Predmemoriranje odgovora:** Prepoznavanje čestih zahtjeva i zadataka te pružanje odgovora prije nego što prođu kroz vaš agentni sustav dobar je način za smanjenje broja sličnih zahtjeva. Možete čak implementirati tijek rada za utvrđivanje sličnosti zahtjeva s onima u predmemoriji, koristeći jednostavnije modele umjetne inteligencije. Ova strategija može znatno smanjiti troškove za često postavljana pitanja ili uobičajene tijekove rada.
 
 ## Pogledajmo kako to funkcionira u praksi
 
-U [primjernom bilježniku ovog odjeljka](./code_samples/10-expense_claim-demo.ipynb) vidjet ćemo primjere kako možemo koristiti alate za promatranje i evaluaciju našeg agenta.
+Da biste pokrenuli [bilježnicu za evaluaciju Foundry](./code_samples/10-python-agent-framework.ipynb), dovršite [postavljanje tečaja](../00-course-setup/README.md#verify-your-setup). Evaluator koristi istu implementaciju modela i ne zahtijeva vanjsku uslugu telemetrije.
+
+U [primjeru bilježnice u ovom odjeljku](./code_samples/10-expense_claim-demo.ipynb), vidjet ćemo primjere korištenja alata za opažljivost za praćenje i evaluaciju našeg agenta.
 
 
-### Imate li još pitanja o AI agentima u produkciji?
+### Imate još pitanja o agentima umjetne inteligencije u produkciji?
 
-Pridružite se [Microsoft Foundry Discordu](https://discord.com/invite/ATgtXmAS5D) kako biste upoznali druge učenike, prisustvovali radnom vremenu i dobili odgovore na svoja pitanja o AI agentima.
+Pridružite se poslužitelju [Microsoft Foundry na Discordu](https://discord.com/invite/ATgtXmAS5D) kako biste upoznali druge polaznike, sudjelovali u terminima za konzultacije i dobili odgovore na pitanja o agentima umjetne inteligencije.
+
+## Spremni za isporuku?
+
+Sada znate kako opažati agenta pomoću tragova, raspona i metrika te kako ga evaluirati izvanmrežno i na mreži. Te se ideje nadovezuju jedna na drugu u kasnijim lekcijama, uključujući 16. lekciju o implementaciji u velikom opsegu. Za zaseban cjelovit tečaj koji objedinjuje produkcijske prakse na jednom agentu istražite:
+
+**[Izrada agenata umjetne inteligencije od nule do produkcije](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** osmišljen je tako da se prati redom, koristeći jedan primjer: agenta za **uvođenje razvojnih programera**. Taj agent prolazi kroz cijeli životni ciklus:
+
+- **Dizajn**, zatim **izrada** pomoću Microsoft Agent Frameworka.
+- **Evaluacija** u Microsoft Foundryju, uz primjenu ideja o izvanmrežnoj i mrežnoj evaluaciji iz ove lekcije.
+- **Implementacija** kao hostiranog agenta i priprema za produkciju: upravljanje, memorija, skup alata putem MCP-a i A2A.
+
+Ovaj tečaj predstavlja produkcijske koncepte kroz više lekcija, a tečaj Od nule do produkcije objedinjuje ih u cjelovito putovanje s jednim agentom.
 
 ## Prethodna lekcija
 
-[Metakognitivni dizajnerski uzorak](../09-metacognition/README.md)
+[Obrazac dizajna metakognicije](../09-metacognition/README.md)
 
 ## Sljedeća lekcija
 
-[Agencijski protokoli](../11-agentic-protocols/README.md)
+[Agentni protokoli](../11-agentic-protocols/README.md)
 
 ---
 

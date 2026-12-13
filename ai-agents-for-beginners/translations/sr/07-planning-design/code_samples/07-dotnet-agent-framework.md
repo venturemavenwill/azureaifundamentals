@@ -1,42 +1,43 @@
-# 🎯 Планирање и образци дизајна са Azure OpenAI (Responses API) (.NET)
+# 🎯 Обрасци планирања и дизајна са Microsoft Foundry (Responses API) (.NET)
 
 ## 📋 Циљеви учења
 
-Овај нотебук демонстрира образце планирања и дизајна на нивоу предузећа за израду интелигентних агената користећи Microsoft Agent Framework у .NET-у са Azure OpenAI (Responses API). Научићете како да креирате агенте који могу да разложе сложене проблеме, испланирају вишестепена решења и изврше сложене токове рада користећи предузетничке могућности .NET-а.
+Ова бележница демонстрира обрасце планирања и дизајна на нивоу предузећа за изградњу интелигентних агената помоћу Microsoft Agent Framework-а у .NET-у са Microsoft Foundry (Responses API). Научићете да креирате агенте који могу да разложе сложене проблеме, планирају решења у више корака и извршавају сложене радне токове користећи функције .NET-а за предузећа.
 
-## ⚙️ Захтеви и подешавање
+## ⚙️ Предуслови и подешавање
+
+Агенти у овом узорку се покрећу у процесу. Они позивају пројектни Responses API ради закључивања модела; нису регистроване верзије агената у Foundry-ју. Закачени SDK пакети означавају неке типове Responses и алата као експерименталне; примери изричито дозвољавају те дијагностичке поруке.
 
 **Развојно окружење:**
-- .NET 9.0 SDK или новији
-- Visual Studio 2022 или VS Code са C# екстензијом
-- Azure претплата са Azure OpenAI ресурсом и имплементацијом модела
-- Azure CLI — пријавите се са `az login`
+- .NET 10 SDK или новији
+- Visual Studio са подршком за .NET 10 или VS Code са проширењем за C#
+- Azure претплата са пројектом Microsoft Foundry и применом модела који подржава Responses
+- Azure CLI — пријавите се помоћу `az login`
 
-**Потребне зависности:**
+**Неопходне зависности:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**Конфигурација окружења (.env фајл):**
+**Конфигурација окружења (датотека .env):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## Покретање кода
 
-Ова лекција укључује имплементацију .NET Single File апликације. Да бисте је покренули:
+Ова лекција обухвата имплементацију .NET апликације у једној датотеци. Да бисте је покренули:
 
 ```bash
-# Учини датотеку извршном (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# Покрени апликацију
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
@@ -48,19 +49,19 @@ dotnet run 07-dotnet-agent-framework.cs
 
 ## Имплементација кода
 
-Комплетна имплементација доступна је у `07-dotnet-agent-framework.cs`, која демонстрира:
+Комплетна имплементација је доступна у `07-dotnet-agent-framework.cs` и демонстрира:
 
-- Учитавање конфигурације окружења помоћу DotNetEnv
-- Конфигурисање Azure OpenAI клијента и креирање AI агента користећи `GetChatClient().AsAIAgent()`
+- Учитавање конфигурације окружења помоћу DotNetEnv-а
+- Конфигурисање Microsoft Foundry клијента и креирање AI агента помоћу `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
 - Дефинисање структурираних модела података (Plan и TravelPlan) са JSON серијализацијом
-- Креирање AI агента са структурираним излазом користећи JSON шему
-- Извршавање захтева за планирање са типски безбедним одговорима
+- Креирање AI агента са структурираним излазом помоћу JSON шеме
+- Извршавање захтева за планирање уз типски безбедне одговоре
 
-## Кључни појмови
+## Кључни концепти
 
-### Структурирано планирање са типски безбедним моделима
+### Структурирано планирање уз типски безбедне моделе
 
-Агент користи C# класе за дефинисање структуре излаза планирања:
+Агент користи C# класе да дефинише структуру излаза планирања:
 
 ```csharp
 public class Plan
@@ -82,39 +83,42 @@ public class TravelPlan
 }
 ```
 
-### JSON шема за структуриране излазне податке
+### JSON шема за структуриране излазе
 
-Агент је конфигурисан да враћа одговоре који одговарају TravelPlan шеми:
+Агент је конфигурисан тако да враћа одговоре који одговарају шеми TravelPlan:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### Упутства за агента планирања
+### Упутства за агента за планирање
 
-Агент делује као координатор, додељујући задатке специјализованим подагентима:
+Планер добија упутства за усмеравање преко `ChatOptions.Instructions` и користи их за доделу подзадатака агентима наведеним у наставку.
 
-- FlightBooking: За резервацију летова и пружање информација о летовима
-- HotelBooking: За резервацију хотела и пружање информација о хотелима
-- CarRental: За резервацију аутомобила и пружање информација о изнајмљивању
-- ActivitiesBooking: За резервацију активности и пружање информација о активностима
-- DestinationInfo: За пружање информација о дестинацијама
+- FlightBooking: За резервисање летова и пружање информација о летовима
+- HotelBooking: За резервисање хотела и пружање информација о хотелима
+- CarRental: За изнајмљивање аутомобила и пружање информација о изнајмљивању аутомобила
+- ActivitiesBooking: За резервисање активности и пружање информација о активностима
+- DestinationInfo: За пружање информација о одредиштима
 - DefaultAgent: За обраду општих захтева
 
-## Очекујани резултат
+## Очекивани излаз
 
-Када покренете агента са захтевом за планирање путовања, он ће анализирати захтев и генерисати структурирани план са одговарајућим доделама задатака специјализованим агентима, форматиран као JSON који одговара TravelPlan шеми.
+Када покренете агента са захтевом за планирање путовања, он ће анализирати захтев и генерисати структуриран план са одговарајућим доделама задатака специјализованим агентима, форматиран као JSON у складу са шемом TravelPlan.
 
 ---
 

@@ -1,66 +1,67 @@
-# 🎯 Azure OpenAI (Responses API) सँग योजना र डिजाइन ढाँचा (.NET)
+# 🎯 Microsoft Foundry (Responses API) (.NET) सँग योजना तथा डिजाइन प्रतिमानहरू
 
 ## 📋 सिकाइका उद्देश्यहरू
 
-यो नोटबुकले Microsoft Agent Framework को .NET मा Azure OpenAI (Responses API) प्रयोग गरी बौद्धिक एजेन्टहरू निर्माण गर्नका लागि उद्यम-स्तरको योजना र डिजाइन ढाँचाहरू देखाउँछ। तपाईंले जटिल समस्याहरूलाई टुक्र्याउन सक्ने, बहु-चरण समाधान योजना बनाउन सक्ने, र .NET का उद्यम सुविधाहरूको साथ जटिल कार्यप्रवाहहरू कार्यान्वयन गर्ने एजेन्टहरू कसरी सिर्जना गर्ने सिक्नुहुन्छ।
+यो नोटबुकले Microsoft Foundry (Responses API) सँग .NET मा Microsoft Agent Framework प्रयोग गरेर बुद्धिमान एजेन्टहरू निर्माण गर्नका लागि इन्टरप्राइज-स्तरका योजना तथा डिजाइन प्रतिमानहरू प्रदर्शन गर्छ। जटिल समस्याहरूलाई विघटन गर्न, बहु-चरणीय समाधानहरूको योजना बनाउन र .NET का इन्टरप्राइज सुविधाहरू प्रयोग गरेर परिष्कृत कार्यप्रवाहहरू कार्यान्वयन गर्न सक्ने एजेन्टहरू सिर्जना गर्न तपाईंले सिक्नुहुनेछ।
 
-## ⚙️ पूर्वआवश्यकता र सेटअप
+## ⚙️ पूर्वापेक्षाहरू र सेटअप
 
-** विकास वातावरण:**
-- .NET 9.0 SDK वा माथि
-- Visual Studio 2022 वा VS Code सँग C# एक्सटेन्सन
-- Azure सदस्यता जसमा Azure OpenAI स्रोत र मोडेल डिप्लोइमेन्ट छ
-- Azure CLI — `az login` सँग साइन इन गर्नुहोस्
+यस नमुनाका एजेन्टहरू प्रक्रियाभित्र चल्छन्। तिनीहरूले मोडेल इन्फरेन्सका लागि परियोजनाको Responses API कल गर्छन्; तिनीहरू Foundry मा दर्ता गरिएका एजेन्ट संस्करणहरू होइनन्। पिन गरिएका SDK प्याकेजहरूले Responses र tool का केही प्रकारहरूलाई प्रयोगात्मक भनेर चिनाउँछन्; उदाहरणहरूले ती डायग्नोस्टिक्समा स्पष्ट रूपमा सहमति जनाउँछन्।
 
-**आवश्यक निर्भरता:**
+**विकास वातावरण:**
+- .NET 10 SDK वा सोभन्दा माथि
+- .NET 10 समर्थन भएको Visual Studio वा C# एक्सटेन्सनसहितको VS Code
+- Microsoft Foundry परियोजना र Responses-सक्षम मोडेल डिप्लोयमेन्ट भएको Azure सदस्यता
+- Azure CLI — `az login` प्रयोग गरेर साइन इन गर्नुहोस्
+
+**आवश्यक निर्भरताहरू:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**परिवेश कन्फिगरेसन (.env फाइल):**
+**वातावरण कन्फिगरेसन (.env फाइल):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
-## कोड चलाउने तरिका
+## कोड चलाउने
 
-यस पाठले .NET सिङ्गल फाइल एप इम्प्लिमेन्टेसन समावेश गर्दछ। यसलाई चलाउनका लागि:
+यस पाठमा .NET Single File App कार्यान्वयन समावेश छ। यसलाई चलाउन:
 
 ```bash
-# फाइललाई executable बनाउनुहोस् (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# अनुप्रयोग चलाउनुहोस्
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-वा dotnet run कमाण्ड प्रयोग गर्नुहोस्:
+वा dotnet run आदेश प्रयोग गर्नुहोस्:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
 ```
 
-## कोड इम्प्लिमेन्टेसन
+## कोड कार्यान्वयन
 
-सम्पूर्ण इम्प्लिमेन्टेसन `07-dotnet-agent-framework.cs` मा उपलब्ध छ, जसले देखाउँछ:
+पूर्ण कार्यान्वयन `07-dotnet-agent-framework.cs` मा उपलब्ध छ, जसले यी कुराहरू प्रदर्शन गर्छ:
 
-- DotNetEnv प्रयोग गरी वातावरण कन्फिगरेसन लोड गर्दै
-- Azure OpenAI क्लाइंट कन्फिगर गर्दै र `GetChatClient().AsAIAgent()` प्रयोग गरी AI एजेन्ट सिर्जना गर्दै
-- JSON सिरियलाइजेशनसहित संरचित डेटा मोडेलहरू (Plan र TravelPlan) परिभाषित गर्दै
-- JSON स्कीमाबाट संरचित आउटपुटसहित AI एजेन्ट सिर्जना गर्दै
-- प्रकार-सुरक्षित प्रतिक्रियाहरू सहित योजना अनुरोधहरू कार्यान्वयन गर्दै
+- DotNetEnv प्रयोग गरेर वातावरण कन्फिगरेसन लोड गर्ने
+- Microsoft Foundry क्लाइन्ट कन्फिगर गर्ने र `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()` प्रयोग गरेर AI एजेन्ट सिर्जना गर्ने
+- JSON क्रमबद्धतासहित संरचित डेटा मोडेलहरू (Plan र TravelPlan) परिभाषित गर्ने
+- JSON स्किमासहित संरचित आउटपुट प्रयोग गरेर AI एजेन्ट सिर्जना गर्ने
+- प्रकार-सुरक्षित प्रतिक्रियाहरूसहित योजना अनुरोधहरू कार्यान्वयन गर्ने
 
 ## मुख्य अवधारणाहरू
 
-### प्रकार-सुरक्षित मोडेलहरू सहित संरचित योजना
+### प्रकार-सुरक्षित मोडेलहरूसहित संरचित योजना
 
-एजेन्टले योजना आउटपुटको संरचना परिभाषित गर्न C# कक्षाहरू प्रयोग गर्छ:
+एजेन्टले योजना आउटपुटहरूको संरचना परिभाषित गर्न C# क्लासहरू प्रयोग गर्छ:
 
 ```csharp
 public class Plan
@@ -82,39 +83,42 @@ public class TravelPlan
 }
 ```
 
-### संरचित आउटपुटका लागि JSON स्कीमा
+### संरचित आउटपुटका लागि JSON स्किमा
 
-एजेन्टलाई TravelPlan स्कीमासँग मेल खाने प्रतिक्रियाहरू फर्काउने रूपमा कन्फिगर गरिएको छ:
+TravelPlan स्किमासँग मेल खाने प्रतिक्रियाहरू फर्काउने गरी एजेन्ट कन्फिगर गरिएको छ:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### योजना एजेन्ट निर्देशनहरू
+### योजना एजेन्टका निर्देशनहरू
 
-एजेन्ट एक समन्वयकर्ता झैं काम गर्छ, जसले विशेषज्ञतापूर्वक उप-एजेन्टहरूलाई कार्यहरू सुम्पन्छ:
+योजनाकारले आफ्ना राउटिङ निर्देशनहरू `ChatOptions.Instructions` मार्फत प्राप्त गर्छ र तल सूचीबद्ध एजेन्टहरूलाई उपकार्यहरू तोक्न तिनको प्रयोग गर्छ।
 
-- FlightBooking: उडान बुकिंग र उडान जानकारीका लागि
-- HotelBooking: होटेल बुकिंग र होटेल जानकारीका लागि
-- CarRental: कार बुकिंग र कार भाडा जानकारीका लागि
-- ActivitiesBooking: गतिविधि बुकिंग र गतिविधि जानकारीका लागि
-- DestinationInfo: गन्तव्यहरू बारे जानकारी प्रदान गर्न
-- DefaultAgent: सामान्य अनुरोधहरू ह्यान्डल गर्न
+- FlightBooking: उडान बुक गर्न र उडानसम्बन्धी जानकारी प्रदान गर्न
+- HotelBooking: होटल बुक गर्न र होटलसम्बन्धी जानकारी प्रदान गर्न
+- CarRental: कार बुक गर्न र कार भाडासम्बन्धी जानकारी प्रदान गर्न
+- ActivitiesBooking: गतिविधिहरू बुक गर्न र गतिविधिसम्बन्धी जानकारी प्रदान गर्न
+- DestinationInfo: गन्तव्यहरूबारे जानकारी प्रदान गर्न
+- DefaultAgent: सामान्य अनुरोधहरू सम्हाल्न
 
-## अपेक्षित परिणाम
+## अपेक्षित आउटपुट
 
-जब तपाईंले यात्रा योजना अनुरोधसहित एजेन्ट चलाउनुहुन्छ, यसले अनुरोध विश्लेषण गरेर विशेषज्ञ एजेन्टहरूलाई उपयुक्त कार्य असाइनमेन्टसहित संरचित योजना तयार पार्नेछ, जुन TravelPlan स्कीमासँग मेल खाने JSON स्वरूपमा हुनेछ।
+यात्रा योजना अनुरोधसहित एजेन्ट चलाउँदा, यसले अनुरोधको विश्लेषण गर्नेछ र TravelPlan स्किमासँग मिल्ने JSON को रूपमा स्वरूपित, विशेषीकृत एजेन्टहरूलाई उपयुक्त कार्यहरू तोकिएको संरचित योजना तयार गर्नेछ।
 
 ---
 

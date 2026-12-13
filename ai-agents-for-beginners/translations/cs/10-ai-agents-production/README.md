@@ -1,72 +1,72 @@
-# AI Agent v Produkci: Sledovatelnost a Hodnocení
+# AI agenti v produkci: observabilita a evaluace
 
-[![AI Agents in Production](../../../translated_images/cs/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
+[![AI agenti v produkci](../../../translated_images/cs/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
 
-Jak se AI agenti posouvají od experimentálních prototypů k reálným aplikacím, stává se důležitou schopnost pochopit jejich chování, sledovat jejich výkon a systematicky hodnotit jejich výstupy.
+S tím, jak se AI agenti přesouvají od experimentálních prototypů ke skutečným aplikacím, je stále důležitější umět porozumět jejich chování, sledovat jejich výkon a systematicky vyhodnocovat jejich výstupy.
 
-## Cíle učení
+## Cíle výuky
 
-Po dokončení této lekce budete vědět, jak/rozumět:
-- Základní pojmy sledovatelnosti a hodnocení agentů
-- Techniky pro zlepšení výkonu, nákladů a efektivity agentů
-- Co a jak systematicky hodnotit své AI agenty
-- Jak kontrolovat náklady při nasazení AI agentů do produkce
-- Jak instrumentovat agenty vytvořené pomocí Microsoft Agent Frameworku
+Po absolvování této lekce budete vědět, jak/porozumět:
+- základním konceptům observability a evaluace agentů
+- technikám pro zlepšení výkonu, nákladů a efektivity agentů
+- tomu, co a jak u svých AI agentů systematicky vyhodnocovat
+- tomu, jak při nasazování AI agentů do produkce řídit náklady
+- tomu, jak instrumentovat agenty vytvořené pomocí Microsoft Agent Framework
 
-Cílem je vybavit vás znalostmi, které přemění vaše "černé skříňky" agentů na průhledné, spravovatelné a spolehlivé systémy.
+Cílem je vybavit vás znalostmi, díky nimž proměníte své agenty „černé skříňky“ v transparentní, spravovatelné a spolehlivé systémy.
 
-_**Poznámka:** Je důležité nasadit AI agenty, kteří jsou bezpeční a důvěryhodní. Podívejte se také na lekci [Building Trustworthy AI Agents](../06-building-trustworthy-agents/README.md)._
+_**Poznámka:** Je důležité nasazovat bezpečné a důvěryhodné AI agenty. Podívejte se také na lekci [Budování důvěryhodných AI agentů](../06-building-trustworthy-agents/README.md) .._
 
-## Sledy a rozmezí
+## Traces a spans
 
-Nástroje pro sledovatelnost, jako jsou [Langfuse](https://langfuse.com/) nebo [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry), obvykle zobrazují běhy agentů jako stopy a rozmezí.
+Nástroje observability, jako jsou [Langfuse](https://langfuse.com/) nebo [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) obvykle znázorňují běhy agentů jako traces a spans.
 
-- **Stopa (Trace)** představuje kompletní úkol agenta od začátku do konce (například zpracování uživatelského dotazu).
-- **Rozmezí (Spans)** jsou jednotlivé kroky uvnitř stopy (například volání jazykového modelu nebo získávání dat).
+- **Trace** představuje kompletní úlohu agenta od začátku do konce (například zpracování uživatelského dotazu).
+- **Spans** jsou jednotlivé kroky v rámci trace (například volání jazykového modelu nebo načtení dat).
 
-![Trace tree in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
+![Strom trace v Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
 <!-- Image URL retained for illustration purposes -->
 
-Bez sledovatelnosti může AI agent působit jako "černá skříňka" – jeho vnitřní stav a uvažování jsou neprůhledné, což ztěžuje diagnostiku problémů nebo optimalizaci výkonu. Se sledovatelností se agenti stávají "skleněnými skříňkami", nabízející průhlednost, která je zásadní pro budování důvěry a zajištění, že fungují podle očekávání.
+Bez observability může AI agent působit jako „černá skříňka“ – jeho vnitřní stav a uvažování jsou neprůhledné, takže je obtížné diagnostikovat problémy nebo optimalizovat výkon. Díky observability se z agentů stávají „skleněné skříňky“, které zajišťují transparentnost nezbytnou pro budování důvěry a ověření, že fungují podle očekávání. 
 
-## Proč je sledovatelnost důležitá v produkčním prostředí
+## Proč je observabilita v produkčním prostředí důležitá
 
-Přechod AI agentů do produkčního prostředí přináší novou sadu výzev a požadavků. Sledovatelnost už není pouhým „hezkým doplňkem“, ale kritickou schopností:
+Přechod AI agentů do produkčního prostředí přináší novou sadu výzev a požadavků. Observabilita už není jen „příjemným bonusem“, ale zásadní schopností:
 
-*   **Ladění a analýza příčin chyb:** Když agent selže nebo vygeneruje neočekávaný výstup, nástroje pro sledovatelnost poskytují stopy potřebné k lokalizaci zdroje chyby. To je zvláště důležité u komplexních agentů, kteří mohou zahrnovat více volání LLM, interakce s nástroji a podmíněnou logiku.
-*   **Řízení latence a nákladů:** AI agenti často využívají LLM a další externí API, která jsou účtována za token nebo volání. Sledovatelnost umožňuje přesné sledování těchto volání, pomáhá identifikovat operace, které jsou příliš pomalé nebo drahé. To umožňuje týmům optimalizovat promptování, vybrat efektivnější modely nebo přepracovat pracovní postupy pro řízení provozních nákladů a zajištění dobré uživatelské zkušenosti.
-*   **Důvěra, bezpečnost a shoda:** V mnoha aplikacích je důležité zajistit, aby agenti jednali bezpečně a eticky. Sledovatelnost poskytuje auditní záznam akcí a rozhodnutí agentů. To lze použít k detekci a zmírnění problémů, jako jsou prompt injection, generování škodlivého obsahu nebo nesprávné zacházení s osobními údaji (PII). Například můžete prohlédnout stopy, abyste pochopili, proč agent poskytl určitou odpověď nebo použil konkrétní nástroj.
-*   **Smyčky nepřetržitého zlepšování:** Data o sledovatelnosti jsou základem iterativního vývojového procesu. Sledováním výkonu agentů v reálném světě mohou týmy identifikovat oblasti ke zlepšení, sbírat data pro doladění modelů a ověřovat dopad změn. To vytváří zpětnovazební smyčku, kde poznatky z produkce získané online hodnocením informují offline experimenty a dolaďování, což vede k postupnému zlepšování výkonu agentů.
+*   **Ladění a analýza prvotních příčin**: Když agent selže nebo vytvoří neočekávaný výstup, nástroje observability poskytují traces potřebné k určení zdroje chyby. To je zvlášť důležité u složitých agentů, kteří mohou zahrnovat více volání LLM, interakce s nástroji a podmíněnou logiku.
+*   **Správa latence a nákladů**: AI agenti často závisejí na LLM a dalších externích API, jejichž používání se účtuje za token nebo volání. Observabilita umožňuje tato volání přesně sledovat a pomáhá určit operace, které jsou příliš pomalé nebo nákladné. Týmy tak mohou optimalizovat prompty, vybírat efektivnější modely nebo přepracovat pracovní postupy, řídit provozní náklady a zajistit dobrou uživatelskou zkušenost.
+*   **Důvěra, bezpečnost a soulad s předpisy**: V mnoha aplikacích je důležité zajistit, aby se agenti chovali bezpečně a eticky. Observabilita poskytuje auditní stopu akcí a rozhodnutí agenta. Lze ji využít k odhalení a zmírnění problémů, jako je prompt injection, generování škodlivého obsahu nebo nesprávné nakládání s osobními údaji (PII). Můžete například procházet traces a zjistit, proč agent poskytl určitou odpověď nebo použil konkrétní nástroj.
+*   **Smyčky průběžného zlepšování**: Data z observability jsou základem iterativního vývojového procesu. Sledováním výkonu agentů v reálném světě mohou týmy určit oblasti ke zlepšení, shromažďovat data pro dolaďování modelů a ověřovat dopad změn. Vzniká tak zpětnovazební smyčka, v níž poznatky z produkce získané online evaluací slouží k offline experimentování a zdokonalování, což vede k postupnému zlepšování výkonu agenta.
 
 ## Klíčové metriky ke sledování
 
-Pro sledování a pochopení chování agentů by měla být sledována řada metrik a signálů. Specifické metriky se mohou lišit podle účelu agenta, ale některé jsou univerzálně důležité.
+Ke sledování a porozumění chování agenta je třeba sledovat řadu metrik a signálů. Konkrétní metriky se mohou lišit podle účelu agenta, ale některé jsou důležité vždy.
 
-Zde jsou některé z nejběžnějších metrik, které nástroje pro sledovatelnost monitorují:
+Zde jsou některé z nejběžnějších metrik, které nástroje observability sledují:
 
-**Latence:** Jak rychle agent odpovídá? Dlouhé čekací doby negativně ovlivňují uživatelskou zkušenost. Měli byste měřit latenci pro úkoly a jednotlivé kroky sledováním běhů agentů. Například agent, který potřebuje 20 sekund na všechna volání modelu, může být zrychlen použitím rychlejšího modelu nebo paralelním voláním modelů.
+**Latence:** Jak rychle agent odpovídá? Dlouhé čekání negativně ovlivňuje uživatelskou zkušenost. Pomocí trasování běhů agenta byste měli měřit latenci úloh i jednotlivých kroků. Agenta, kterému všechny volání modelu trvají 20 sekund, lze například zrychlit použitím rychlejšího modelu nebo souběžným spouštěním volání modelu.
 
-**Náklady:** Jaké jsou náklady na jeden běh agenta? AI agenti spoléhají na volání LLM účtovaná za token nebo externí API. Časté používání nástrojů nebo více promptů může náklady rychle zvýšit. Například pokud agent volá LLM pětkrát kvůli marginálnímu zlepšení kvality, musíte posoudit, zda jsou náklady opodstatněné, nebo zda lze snížit počet volání nebo použít levnější model. Sledování v reálném čase může také pomoci identifikovat neočekávané špičky (např. chyby způsobující nadměrné smyčky API).
+**Náklady:** Kolik stojí jeden běh agenta? AI agenti využívají volání LLM účtovaná za token nebo externí API. Časté používání nástrojů či více promptů může náklady rychle zvýšit. Pokud například agent pětkrát volá LLM kvůli jen nepatrnému zlepšení kvality, musíte posoudit, zda jsou tyto náklady oprávněné, nebo zda můžete počet volání snížit či použít levnější model. Monitorování v reálném čase může také pomoci odhalit neočekávané nárůsty (například chyby způsobující nadměrné smyčky volání API).
 
-**Chyby požadavků:** Kolik požadavků agent nezvládl? To může zahrnovat chyby API nebo selhání volání nástrojů. Aby byl váš agent robustnější v produkci, můžete nastavit záložní plány nebo opakování. Například, pokud je poskytovatel LLM A nedostupný, přepnete na poskytovatele LLM B jako zálohu.
+**Chyby požadavků:** Kolik požadavků agent nezpracoval úspěšně? Může jít o chyby API nebo neúspěšná volání nástrojů. Aby byl agent v produkci vůči těmto problémům odolnější, můžete nastavit náhradní řešení nebo opakování pokusů. Například když poskytovatel LLM A nefunguje, přepnete jako zálohu na poskytovatele LLM B.
 
-**Uživatelská zpětná vazba:** Zavedení přímého hodnocení uživateli poskytuje cenné informace. Může jít o explicitní hodnocení (👍palec nahoru/👎dolů, ⭐1-5 hvězd) nebo textové komentáře. Konzistentní negativní zpětná vazba by vás měla varovat, protože je to znak, že agent nefunguje podle očekávání.
+**Zpětná vazba uživatelů:** Přímé hodnocení uživateli přináší cenné poznatky. Může zahrnovat výslovná hodnocení (👍 palec nahoru/👎 palec dolů, ⭐ 1–5 hvězdiček) nebo textové komentáře. Opakovaně negativní zpětná vazba by vás měla upozornit, protože jde o známku toho, že agent nefunguje podle očekávání. 
 
-**Implicitní uživatelská zpětná vazba:** Chování uživatelů poskytuje nepřímou zpětnou vazbu i bez explicitního hodnocení. Může zahrnovat okamžité přeformulování otázky, opakované dotazy nebo klikání na tlačítko opakovat. Například pokud vidíte, že uživatelé opakovaně pokládají stejnou otázku, je to znak, že agent nefunguje podle očekávání.
+**Implicitní zpětná vazba uživatelů:** Chování uživatelů poskytuje nepřímou zpětnou vazbu i bez výslovného hodnocení. Může jít o okamžité přeformulování otázky, opakované dotazy nebo kliknutí na tlačítko pro opakování. Pokud si například všimnete, že uživatelé opakovaně pokládají stejnou otázku, je to známka toho, že agent nefunguje podle očekávání.
 
-**Přesnost:** Jak často agent produkuje správné nebo žádoucí výstupy? Definice přesnosti se liší (např. správnost řešení problémů, přesnost vyhledávání informací, spokojenost uživatelů). Prvním krokem je definovat, jaký úspěch pro vašeho agenta znamená. Přesnost můžete sledovat automatickými kontrolami, hodnoticími skóre nebo štítky dokončení úkolů. Například označovat stopy jako „úspěšné“ nebo „neúspěšné“.
+**Přesnost:** Jak často agent vytváří správné nebo žádoucí výstupy? Definice přesnosti se liší (například správnost řešení problémů, přesnost vyhledávání informací, spokojenost uživatelů). Prvním krokem je definovat, jak vypadá úspěch vašeho agenta. Přesnost můžete sledovat pomocí automatizovaných kontrol, skóre evaluace nebo štítků dokončení úloh. Traces můžete například označit jako „úspěšné“ nebo „neúspěšné“. 
 
-**Automatizované hodnoticí metriky:** Můžete také nastavit automatické hodnocení. Například můžete použít LLM k hodnocení výstupu agenta, jestli je užitečný, přesný nebo ne. Existuje také několik open source knihoven, které pomáhají hodnotit různé aspekty agenta. Např. [RAGAS](https://docs.ragas.io/) pro RAG agenty nebo [LLM Guard](https://github.com/protectai/llm-guard) k detekci škodlivého jazyka nebo prompt injection.
+**Automatizované metriky evaluace:** Můžete také nastavit automatizované evaluace. Například můžete pomocí LLM ohodnotit výstup agenta, třeba z hlediska užitečnosti či přesnosti. Existuje také několik knihoven s otevřeným zdrojovým kódem, které pomáhají hodnotit různé aspekty agenta. Například [RAGAS](https://docs.ragas.io/) pro agenty RAG nebo [LLM Guard](https://github.com/protectai/llm-guard) k odhalování škodlivého jazyka nebo prompt injection. 
 
-V praxi je kombinace těchto metrik nejlepší pokrytí zdraví AI agenta. V [příkladovém sešitu](./code_samples/10-expense_claim-demo.ipynb) v této kapitole vám ukážeme, jak tyto metriky vypadají v reálných příkladech, ale nejprve se naučíme, jak vypadá typický proces hodnocení.
+V praxi poskytuje nejlepší přehled o stavu AI agenta kombinace těchto metrik. V tomto [ukázkovém notebooku](./code_samples/10-expense_claim-demo.ipynb)si ukážeme, jak tyto metriky vypadají na skutečných příkladech. Nejprve se ale podíváme, jak vypadá typický pracovní postup evaluace.
 
-## Instrumentujte svého Agenta
+## Instrumentace agenta
 
-Pro sběr dat o sledování budete muset instrumentovat svůj kód. Cílem je instrumentovat kód agenta tak, aby emitoval stopy a metriky, které mohou být zachyceny, zpracovány a vizualizovány platformou pro sledovatelnost.
+Chcete-li shromažďovat data trasování, musíte instrumentovat svůj kód. Cílem je instrumentovat kód agenta tak, aby vytvářel traces a metriky, které může platforma observability zaznamenávat, zpracovávat a vizualizovat.
 
-**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) se etabloval jako průmyslový standard pro sledovatelnost LLM. Poskytuje sadu API, SDK a nástrojů pro generování, sběr a export telemetrických dat.
+**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) se stalo oborovým standardem pro observabilitu LLM. Poskytuje sadu API, SDK a nástrojů pro generování, shromažďování a export telemetrických dat. 
 
-Existuje mnoho knihoven pro instrumentaci, které obalují existující frameworky agentů a usnadňují export OpenTelemetry spanů do nástroje pro sledovatelnost. Microsoft Agent Framework se nativně integruje s OpenTelemetry. Níže je příklad instrumentace MAF agenta:
+Existuje mnoho knihoven pro instrumentaci, které obalují stávající frameworky agentů a usnadňují export spans OpenTelemetry do nástroje observability. Microsoft Agent Framework nativně integruje OpenTelemetry. Níže je příklad instrumentace agenta MAF:
 
 ```python
 from agent_framework.observability import get_tracer, get_meter
@@ -79,11 +79,11 @@ with tracer.start_as_current_span("agent_run"):
     pass
 ```
 
-[příkladový sešit](./code_samples/10-expense_claim-demo.ipynb) v této kapitole demonstruje, jak instrumentovat svého MAF agenta.
+Tento [ukázkový notebook](./code_samples/10-expense_claim-demo.ipynb) v této kapitole ukáže, jak instrumentovat agenta MAF.
 
-**Manuální vytváření spanů:** Zatímco knihovny pro instrumentaci poskytují dobrý základ, často jsou potřeba podrobnější nebo vlastní informace. Můžete manuálně vytvářet spany pro přidání vlastní aplikační logiky. Důležitější je, že mohou obohatit automaticky nebo manuálně vytvořené spany o vlastní atributy (také známé jako tagy nebo metadata). Tyto atributy mohou zahrnovat obchodně specifická data, mezilehlé výpočty nebo jakýkoliv kontext, který může být užitečný pro ladění nebo analýzu, jako například `user_id`, `session_id`, nebo `model_version`.
+**Ruční vytváření spans:** Knihovny pro instrumentaci poskytují dobrý základ, často jsou však zapotřebí podrobnější nebo vlastní informace. Spans můžete vytvářet ručně a přidat do nich vlastní aplikační logiku. Ještě důležitější je, že tak můžete obohatit automaticky nebo ručně vytvořené spans o vlastní atributy (známé také jako tagy nebo metadata). Tyto atributy mohou zahrnovat data specifická pro daný obor, průběžné výpočty nebo jakýkoli kontext užitečný pro ladění či analýzu, například `user_id`, `session_id`, nebo `model_version`.
 
-Příklad manuálního vytváření stop a spanů s [Langfuse Python SDK](https://langfuse.com/docs/sdk/python/sdk-v3):
+Příklad ručního vytváření traces a spans pomocí [Langfuse Python SDK](https://langfuse.com/docs/sdk/python/sdk-v3): 
 
 ```python
 from langfuse import get_client
@@ -95,81 +95,95 @@ span = langfuse.start_span(name="my-span")
 span.end()
 ```
 
-## Hodnocení Agenta
+## Evaluace agentů
 
-Sledovatelnost nám dává metriky, ale hodnocení je proces analýzy těchto dat (a provádění testů) k určení, jak dobře AI agent funguje a jak může být zlepšen. Jinými slovy, jakmile máte ty stopy a metriky, jak je použít k posouzení agenta a rozhodování?
+Observabilita nám poskytuje metriky, ale evaluace je proces analýzy těchto dat (a provádění testů) za účelem zjištění, jak dobře AI agent funguje a jak jej lze zlepšit. Jinými slovy, když už máte traces a metriky, jak je využijete k posouzení agenta a rozhodování? 
 
-Pravidelné hodnocení je důležité, protože AI agenti jsou často nedeterminističtí a mohou se vyvíjet (prostřednictvím aktualizací nebo driftu modelového chování) – bez hodnocení byste nevěděli, jestli váš „chytrý agent“ skutečně plní svou práci dobře nebo zda došlo ke zhoršení.
+Pravidelná evaluace je důležitá, protože AI agenti často nejsou determinističtí a mohou se měnit (v důsledku aktualizací nebo driftu chování modelu) – bez evaluace byste nevěděli, zda váš „chytrý agent“ skutečně dobře plní svou úlohu, nebo zda se jeho výkon zhoršil.
 
-Existují dvě kategorie hodnocení AI agentů: **online hodnocení** a **offline hodnocení**. Obě jsou cenné a doplňují se navzájem. Obvykle začínáme offline hodnocením, protože to je minimální nezbytný krok před nasazením jakéhokoli agenta.
+Evaluace AI agentů se dělí do dvou kategorií: **online evaluace** a **offline evaluace**. Obě jsou užitečné a vzájemně se doplňují. Obvykle začínáme offline evaluací, protože jde o nezbytné minimum před nasazením jakéhokoli agenta.
 
-### Offline hodnocení
+### Offline evaluace
 
-![Dataset items in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
+![Položky datové sady v Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
 
-To zahrnuje hodnocení agenta v kontrolovaném prostředí, typicky použitím testovacích datasetů, nikoli živými uživatelskými dotazy. Používáte kurátorské datasetové sady, kde znáte očekávaný výstup nebo správné chování, a pak agentovi tyto datasety spustíte.
+Při této evaluaci se agent posuzuje v kontrolovaném prostředí, obvykle pomocí testovacích datových sad, nikoli živých uživatelských dotazů. Používají se připravené datové sady, u kterých znáte očekávaný výstup nebo správné chování, a na nich se agent spouští. 
 
-Například pokud jste vytvořili agenta na řešení slovních matematických úloh, možná máte [testovací dataset](https://huggingface.co/datasets/openai/gsm8k) se 100 problémy s známými odpověďmi. Offline hodnocení se často provádí během vývoje (a může být součástí CI/CD pipeline) pro kontrolu zlepšení nebo zabránění regresím. Výhoda je, že je **opakovatelný a můžete získat jasné metriky přesnosti, protože máte „ground truth“**. Můžete také simulovat uživatelské dotazy a měřit odpovědi agenta vůči ideálním odpovědím či využít automatizované metriky, jak bylo popsáno výše.
+Pokud jste například vytvořili agenta pro slovní úlohy z matematiky, můžete mít [testovací datovou sadu](https://huggingface.co/datasets/openai/gsm8k) se 100 úlohami se známými odpověďmi. Offline evaluace se často provádí během vývoje (a může být součástí CI/a CD pipeline) k ověření zlepšení nebo prevenci regresí. Její výhodou je, že je **opakovatelná a umožňuje získat jasné metriky přesnosti, protože máte k dispozici správné výsledky**. Můžete také simulovat uživatelské dotazy a porovnávat odpovědi agenta s ideálními odpověďmi nebo použít výše popsané automatizované metriky. 
 
-Klíčovou výzvou offline hodnocení je zajistit, že váš testovací dataset je komplexní a zůstává relevantní – agent může na fixované testovací sadě fungovat dobře, ale v produkci může narazit na velmi odlišné dotazy. Proto byste měli testovací sady aktualizovat s novými okrajovými případy a příklady odrážejícími reálné scénáře. Kombinace malých „smoke testů“ a větších evaluačních sad je užitečná: malé sady pro rychlé kontroly a větší pro širší metriky výkonu.
+Hlavní výzvou offline evaluace je zajistit, aby byla testovací datová sada dostatečně komplexní a zůstala relevantní – agent může v pevně dané testovací sadě dosahovat dobrých výsledků, ale v produkci se setkat se zcela odlišnými dotazy. Testovací sady byste proto měli průběžně aktualizovat o nové okrajové případy a příklady odrážející situace z reálného světa. Užitečná je kombinace malých sad „kouřových testů“ a rozsáhlejších evaluačních sad: malé sady pro rychlé kontroly a větší sady pro komplexnější metriky výkonu.
 
-### Online hodnocení
+### Online evaluace 
 
-![Observability metrics overview](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
+![Přehled metrik observability](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
 
-To znamená hodnocení agenta v živém, reálném prostředí, tj. během skutečného používání v produkci. Online hodnocení zahrnuje sledování výkonu agenta na reálných uživatelských interakcích a kontinuální analýzu výsledků.
+Jde o evaluaci agenta v živém prostředí skutečného světa, tedy při reálném používání v produkci. Online evaluace zahrnuje průběžné sledování výkonu agenta při skutečných interakcích s uživateli a analýzu výsledků. 
 
-Například můžete sledovat úspěšnost, skóre spokojenosti uživatelů nebo jiné metriky na živém provozu. Výhodou online hodnocení je, že **zachytí věci, které byste v laboratorním prostředí nečekali** – můžete pozorovat modelový drift v čase (pokud se efektivita agenta zhoršuje, jak se mění vzory vstupů) a odhalit neočekávané dotazy nebo situace, které nebyly ve vašich testovacích datech. Poskytuje skutečný obraz toho, jak agent funguje v reálném provozu.
+Můžete například sledovat úspěšnost, skóre spokojenosti uživatelů nebo jiné metriky na živém provozu. Výhodou online evaluace je, že **zachycuje situace, které byste v laboratorním prostředí nemuseli předvídat** – můžete sledovat drift modelu v čase (pokud se účinnost agenta s proměnou vzorců vstupů zhoršuje) a zachytit neočekávané dotazy nebo situace, které nebyly v testovacích datech. Poskytuje skutečný obraz toho, jak se agent chová v reálném provozu. 
 
-Online hodnocení často zahrnuje sběr implicitní a explicitní uživatelské zpětné vazby, jak bylo uvedeno, a případně provozování shadow testů nebo A/B testů (kde nová verze agenta běží paralelně, aby se mohla porovnat se starou). Výzvou může být získání spolehlivých štítků nebo skóre pro živé interakce – můžete se spoléhat na uživatelskou zpětnou vazbu nebo downstream metriky (např. jestli uživatel kliknul na výsledek).
+Online evaluace často zahrnuje shromažďování implicitní a výslovné zpětné vazby od uživatelů, jak už bylo zmíněno, a případně také provádění testů ve stínovém režimu nebo A/B testů (kdy nová verze agenta běží souběžně se starou, aby bylo možné výsledky porovnat). Výzvou je, že získat spolehlivé štítky nebo skóre pro živé interakce může být obtížné – můžete se spoléhat na zpětnou vazbu uživatelů nebo metriky následných kroků (například na to, zda uživatel klikl na výsledek). 
 
-### Kombinace obou
+### Kombinace obou přístupů
 
-Online a offline hodnocení nejsou vzájemně si vylučující; naopak se velmi doplňují. Poznatky z online sledování (např. nové typy uživatelských dotazů, kde agent selhává) lze využít k obohacení a zlepšení offline testovacích datasetů. Naopak agenti, kteří si vedou dobře v offline testech, mohou být pak s větší jistotou nasazeni a sledováni online.
+Online a offline evaluace se navzájem nevylučují; naopak se skvěle doplňují. Poznatky z online monitorování (například nové typy uživatelských dotazů, se kterými si agent neporadí) lze využít k rozšíření a vylepšení offline testovacích datových sad. Agenty, které si dobře vedou v offline testech, lze naopak s větší jistotou nasadit a sledovat online. 
 
-Ve skutečnosti mnoho týmů přijímá smyčku:
+Mnoho týmů ve skutečnosti používá tento cyklus: 
 
-_offline hodnocení -> nasazení -> online monitoring -> sběr nových selhání -> doplnění offline datasetu -> vylepšení agenta -> opakování_.
+_offline evaluace –> nasazení –> online monitorování –> shromažďování nových případů selhání –> přidání do offline datové sady –> zdokonalování agenta –> opakování_.
 
 ## Běžné problémy
 
-Při nasazování AI agentů do produkce se můžete setkat s různými výzvami. Zde jsou některé běžné problémy a potenciální řešení:
+Při nasazování AI agentů do produkce můžete narazit na různé problémy. Zde jsou některé běžné potíže a možná řešení:
 
 | **Problém**    | **Možné řešení**   |
 | ------------- | ------------------ |
-| AI agent neplní úkoly konzistentně | - Upřesněte prompt daný AI agentovi; buďte jasní v cílech.<br>- Identifikujte situace, kde rozdělení úkolů na dílčí úkoly a jejich řešení více agenty může pomoci. |
-| AI agent se dostává do nekonečných smyček | - Zajistěte jasné ukončovací podmínky, aby agent věděl, kdy proces ukončit.<br>- Pro složité úkoly vyžadující uvažování a plánování použijte větší model specializovaný na tyto úlohy. |
-| Volání nástrojů AI agentem nefungují dobře | - Testujte a ověřujte výstupy nástrojů mimo systém agenta.<br>- Upřesněte parametry, prompty a pojmenování nástrojů. |
-| Multi-agentní systém nefunguje konzistentně | - Upřesněte prompty každému agentovi, aby byly specifické a odlišné.<br>- Postavte hierarchický systém s „routing“ nebo řídícím agentem, který rozhoduje, který agent je správný. |
+| AI agent neplní úlohy konzistentně | - Upřesněte prompt zadaný AI agentovi; jasně stanovte cíle.<br>- Zjistěte, zda by pomohlo rozdělení úloh na dílčí úlohy, které zpracují různí agenti. |
+| AI agent se dostává do nekonečných smyček  | - Zajistěte jasné podmínky ukončení, aby agent věděl, kdy má proces zastavit.<br>- U složitých úloh vyžadujících uvažování a plánování použijte větší model specializovaný na úlohy tohoto typu. |
+| Volání nástrojů AI agentem nefungují správně   | - Otestujte a ověřte výstup nástroje mimo systém agenta.<br>- Upřesněte definované parametry, prompty a názvy nástrojů.  |
+| Systém více agentů nefunguje konzistentně | - Upřesněte prompty zadané jednotlivým agentům a zajistěte, aby byly konkrétní a navzájem odlišné.<br>- Vytvořte hierarchický systém s „směrovacím“ nebo řídicím agentem, který určí, který agent je pro danou úlohu nejvhodnější. |
 
-Mnoho těchto problémů lze efektivněji identifikovat se sledovatelností. Stopy a metriky, které jsme diskutovali dříve, pomáhají přesně určit, kde ve workflow agenta se problémy vyskytují, což výrazně ulehčuje ladění a optimalizaci.
+Mnoho z těchto problémů lze účinněji odhalit, pokud je zavedena observabilita. Dříve probírané traces a metriky pomáhají přesně určit, kde v pracovním postupu agenta problémy vznikají, a výrazně tak zefektivňují ladění a optimalizaci.
 
 ## Řízení nákladů
 
-Zde jsou některé strategie pro řízení nákladů při nasazování AI agentů do produkce:
+Zde je několik strategií, jak řídit náklady na nasazení AI agentů do produkce:
 
-**Používání menších modelů:** Malé jazykové modely (SLM) mohou dobře fungovat u určitých agentních případů použití a výrazně sníží náklady. Jak již bylo zmíněno dříve, nejlepší způsob, jak pochopit, jak dobře SLM na vašem použití bude fungovat, je postavit hodnoticí systém, který určí a porovná výkon s většími modely. Zvažte použití SLM pro jednodušší úkoly, jako je klasifikace záměrů nebo extrakce parametrů, přičemž větší modely vyhraďte pro složité uvažování.
+**Používání menších modelů:** Malé jazykové modely (SLM) mohou dobře fungovat v některých agentních případech použití a výrazně snížit náklady. Jak už bylo zmíněno, nejlepším způsobem, jak zjistit, jak si SLM povede ve vašem případě použití, je vytvořit systém vyhodnocování, který určí a porovná jeho výkon s většími modely. Zvažte použití SLM pro jednodušší úlohy, jako je klasifikace záměrů nebo extrakce parametrů, a větší modely si ponechte pro komplexní uvažování.
 
-**Použití routerového modelu:** Podobnou strategií je využití rozmanitosti modelů a velikostí. Můžete použít LLM/SLM nebo bezserverovou funkci pro směrování požadavků na základě složitosti k nejvhodnějším modelům. To také pomůže snížit náklady a zároveň zajistit výkon pro správné úkoly. Například směrujte jednoduché dotazy na menší, rychlejší modely a drahé velké modely používejte pouze pro složité úlohy uvažování.
+**Používání směrovacího modelu:** Podobnou strategií je používat různé modely různých velikostí. K přesměrování požadavků na nejvhodnější modely podle složitosti můžete použít LLM/SLM nebo bezserverovou funkci. Pomůže to snížit náklady a zároveň zajistit dostatečný výkon pro příslušné úlohy. Jednoduché dotazy můžete například směrovat na menší a rychlejší modely a nákladné velké modely používat jen pro úlohy vyžadující komplexní uvažování.
 
-**Ukládání odpovědí do vyrovnávací paměti:** Identifikace běžných požadavků a úkolů a poskytování odpovědí ještě předtím, než projdou vaším agentním systémem, je dobrý způsob, jak snížit objem podobných požadavků. Můžete dokonce implementovat tok, který pomocí jednodušších AI modelů zjistí, jak moc je požadavek podobný již uloženým požadavkům. Tato strategie může výrazně snížit náklady u často kladených dotazů nebo běžných pracovních postupů.
+**Ukládání odpovědí do mezipaměti:** Dobrým způsobem, jak snížit objem podobných požadavků, je identifikovat běžné požadavky a úlohy a připravit odpovědi ještě předtím, než projdou vaším agentním systémem. Můžete dokonce zavést postup, který pomocí jednodušších modelů AI určí, nakolik se požadavek podobá požadavkům uloženým v mezipaměti. Tato strategie může výrazně snížit náklady na často kladené otázky nebo běžné pracovní postupy.
 
 ## Podívejme se, jak to funguje v praxi
 
-V [ukázkovém notebooku této sekce](./code_samples/10-expense_claim-demo.ipynb) uvidíme příklady, jak můžeme použít nástroje pro observabilitu k monitorování a hodnocení našeho agenta.
+Chcete-li spustit [poznámkový blok pro vyhodnocování ve Foundry](./code_samples/10-python-agent-framework.ipynb), dokončete [nastavení kurzu](../00-course-setup/README.md#verify-your-setup). Jeho vyhodnocovací nástroj používá stejné nasazení modelu a nevyžaduje externí službu telemetrie.
+
+V [ukázkovém poznámkovém bloku této části](./code_samples/10-expense_claim-demo.ipynb)uvidíme příklady, jak můžeme pomocí nástrojů observability monitorovat a vyhodnocovat našeho agenta.
 
 
-### Máte další otázky ohledně AI agentů v produkci?
+### Máte další otázky ohledně agentů AI v produkčním prostředí?
 
-Připojte se k [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D), setkejte se s dalšími studenty, navštěvujte konzultace a získejte odpovědi na své otázky týkající se AI agentů.
+Připojte se na [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) a setkejte se s dalšími studenty, navštivte konzultační hodiny a získejte odpovědi na své otázky ohledně agentů AI.
+
+## Připraveni nasadit?
+
+Nyní víte, jak sledovat agenta pomocí tras, úseků a metrik a jak ho vyhodnocovat offline i online. Na těchto poznatcích staví pozdější lekce, včetně lekce 16 o nasazování ve velkém měřítku. Pokud hledáte samostatný kurz od začátku do konce, který spojuje postupy pro produkční prostředí při práci s jediným agentem, podívejte se na:
+
+**[Tvorba agentů AI od nuly až do produkce](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** je určen k absolvování v daném pořadí a využívá jeden příklad: **agenta pro zaškolování vývojářů**. Provede tohoto agenta celým životním cyklem:
+
+- **Návrh**, a poté **sestavení** pomocí Microsoft Agent Framework.
+- **Vyhodnocení** v Microsoft Foundry s využitím principů offline a online vyhodnocování z této lekce.
+- **Nasazení** jako hostovaného agenta a jeho příprava pro produkční prostředí: správa a řízení, paměť, sada nástrojů přes MCP a A2A.
+
+Tento kurz představuje koncepty produkčního prostředí v několika lekcích, zatímco kurz Zero To Production je spojuje do uceleného průvodce od začátku do konce, který pracuje s jediným agentem.
 
 ## Předchozí lekce
 
-[Metacognition Design Pattern](../09-metacognition/README.md)
+[Návrhový vzor metakognice](../09-metacognition/README.md)
 
 ## Další lekce
 
-[Agentic Protocols](../11-agentic-protocols/README.md)
+[Agentní protokoly](../11-agentic-protocols/README.md)
 
 ---
 

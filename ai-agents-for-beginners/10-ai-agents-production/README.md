@@ -19,7 +19,7 @@ _**Note:** It is important to deploy AI Agents that are safe and trustworthy. Ch
 
 ## Traces and Spans
 
-Observability tools such as [Langfuse](https://langfuse.com/) or [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) usually represent agent runs as traces and spans.
+Observability tools such as [Langfuse](https://langfuse.com/) or [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) usually represent agent runs as traces and spans.
 
 - **Trace** represents a complete agent task from start to finish (like handling a user query).
 - **Spans** are individual steps within the trace (like calling a language model or retrieving data).
@@ -156,12 +156,26 @@ Here are some strategies to manage the costs of deploying AI agents to productio
 
 ## Lets see how this works in practice
 
+To run the [Foundry evaluation notebook](./code_samples/10-python-agent-framework.ipynb), complete the [course setup](../00-course-setup/README.md#verify-your-setup). Its evaluator uses the same model deployment and does not require an external telemetry service.
+
 In the [example notebook of this section](./code_samples/10-expense_claim-demo.ipynb), we’ll see examples of how we can use observability tools to monitor and evaluate our agent.
 
 
 ### Got More Questions about AI Agents in Production?
 
 Join the [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) to meet with other learners, attend office hours and get your AI Agents questions answered.
+
+## Ready to ship?
+
+You now know how to observe an agent with traces, spans and metrics, and how to evaluate it offline and online. These ideas build on each other in later lessons, including Lesson 16 on deployment at scale. For a separate, end-to-end course that puts production practices together on one agent, explore:
+
+**[Building AI Agents From Zero To Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** is designed to be followed in order, using one example: a **Developer Onboarding agent**. It takes that agent through the full lifecycle:
+
+- **Design**, then **build** with Microsoft Agent Framework.
+- **Evaluate** in Microsoft Foundry, applying the offline and online evaluation ideas from this lesson.
+- **Deploy** as a hosted agent and get it ready for production: governance, memory, a toolbox over MCP, and A2A.
+
+While this course introduces production concepts across multiple lessons, Zero To Production brings them together in an end-to-end journey with one agent.
 
 ## Previous Lesson
 

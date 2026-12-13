@@ -1,46 +1,47 @@
-# 🎯 Planowanie i Wzorce Projektowe z Azure OpenAI (Responses API) (.NET)
+# 🎯 Wzorce planowania i projektowania z Microsoft Foundry (Responses API) (.NET)
 
-## 📋 Cele Nauki
+## 📋 Cele nauki
 
-Ten notebook demonstruje wzorce planowania i projektowania klasy korporacyjnej do budowania inteligentnych agentów przy użyciu Microsoft Agent Framework w .NET z Azure OpenAI (Responses API). Nauczysz się tworzyć agentów, którzy potrafią dekomponować złożone problemy, planować rozwiązania wieloetapowe i wykonywać zaawansowane przepływy pracy z użyciem funkcji korporacyjnych .NET.
+Ten notatnik przedstawia wzorce planowania i projektowania klasy korporacyjnej, służące do tworzenia inteligentnych agentów przy użyciu Microsoft Agent Framework w .NET z Microsoft Foundry (Responses API). Nauczysz się tworzyć agentów, którzy potrafią rozkładać złożone problemy na części, planować rozwiązania wieloetapowe i realizować zaawansowane przepływy pracy z wykorzystaniem funkcji korporacyjnych .NET.
 
 ## ⚙️ Wymagania wstępne i konfiguracja
 
+Agenci w tym przykładzie działają w ramach procesu. Wywołują projektowe Responses API w celu uzyskania wyników modelu; nie są zarejestrowanymi wersjami agentów w Foundry. Przypięte pakiety SDK oznaczają niektóre typy Responses i narzędzi jako eksperymentalne; przykłady jawnie włączają obsługę tych diagnostyk.
+
 **Środowisko programistyczne:**
-- .NET 9.0 SDK lub nowszy
-- Visual Studio 2022 lub VS Code z rozszerzeniem C#
-- Subskrypcja Azure z zasobem Azure OpenAI i wdrożeniem modelu
-- Azure CLI — zaloguj się używając `az login`
+- .NET 10 SDK lub nowszy
+- Visual Studio z obsługą .NET 10 lub VS Code z rozszerzeniem C#
+- Subskrypcja platformy Azure z projektem Microsoft Foundry i wdrożeniem modelu obsługującym Responses
+- Interfejs wiersza polecenia platformy Azure — zaloguj się za pomocą `az login`
 
 **Wymagane zależności:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
 **Konfiguracja środowiska (plik .env):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## Uruchamianie kodu
 
-Ta lekcja zawiera implementację aplikacji .NET w pojedynczym pliku. Aby ją uruchomić:
+Ta lekcja zawiera implementację .NET Single File App. Aby ją uruchomić:
 
 ```bash
-# Uczyń plik wykonalnym (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# Uruchom aplikację
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-Lub użyj polecenia dotnet run:
+Możesz też użyć polecenia dotnet run:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
@@ -48,19 +49,19 @@ dotnet run 07-dotnet-agent-framework.cs
 
 ## Implementacja kodu
 
-Pełna implementacja jest dostępna w `07-dotnet-agent-framework.cs`, która demonstruje:
+Pełna implementacja jest dostępna w `07-dotnet-agent-framework.cs` i przedstawia:
 
-- Ładowanie konfiguracji środowiska za pomocą DotNetEnv
-- Konfigurowanie klienta Azure OpenAI oraz tworzenie agenta AI przy użyciu `GetChatClient().AsAIAgent()`
-- Definiowanie strukturalnych modeli danych (Plan i TravelPlan) z serializacją JSON
-- Tworzenie agenta AI z ustrukturyzowanym wyjściem wykorzystując schemat JSON
-- Wykonywanie zapytań planistycznych z typowo bezpiecznymi odpowiedziami
+- Wczytywanie konfiguracji środowiska za pomocą DotNetEnv
+- Konfigurowanie klienta Microsoft Foundry i tworzenie agenta AI za pomocą `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
+- Definiowanie modeli danych o określonej strukturze (Plan i TravelPlan) z serializacją JSON
+- Tworzenie agenta AI z ustrukturyzowanym wynikiem przy użyciu schematu JSON
+- Wykonywanie żądań planowania z odpowiedziami bezpiecznymi pod względem typów
 
 ## Kluczowe pojęcia
 
-### Ustrukturyzowane planowanie z modelami typowo bezpiecznymi
+### Planowanie ze strukturalnie określonymi modelami typów
 
-Agent wykorzystuje klasy C#, aby zdefiniować strukturę wyjścia planowania:
+Agent używa klas C# do definiowania struktury wyników planowania:
 
 ```csharp
 public class Plan
@@ -82,39 +83,42 @@ public class TravelPlan
 }
 ```
 
-### Schemat JSON dla ustrukturyzowanych wyjść
+### Schemat JSON dla ustrukturyzowanych wyników
 
-Agent jest skonfigurowany do zwracania odpowiedzi zgodnych ze schematem TravelPlan:
+Agent jest skonfigurowany tak, aby zwracać odpowiedzi zgodne ze schematem TravelPlan:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### Instrukcje dla agenta planistycznego
+### Instrukcje dla agenta planującego
 
-Agent działa jako koordynator, delegując zadania wyspecjalizowanym podagentom:
+Planista otrzymuje instrukcje dotyczące kierowania zadań za pośrednictwem `ChatOptions.Instructions` i używa ich do przydzielania podzadań agentom wymienionym poniżej.
 
-- FlightBooking: Do rezerwacji lotów i dostarczania informacji o lotach
-- HotelBooking: Do rezerwacji hoteli i dostarczania informacji o hotelach
-- CarRental: Do rezerwacji samochodów i dostarczania informacji o wynajmie samochodów
-- ActivitiesBooking: Do rezerwacji aktywności i dostarczania informacji o nich
-- DestinationInfo: Do udzielania informacji o miejscach docelowych
-- DefaultAgent: Do obsługi ogólnych zapytań
+- FlightBooking: rezerwowanie lotów i przekazywanie informacji o lotach
+- HotelBooking: rezerwowanie hoteli i przekazywanie informacji o hotelach
+- CarRental: rezerwowanie samochodów i przekazywanie informacji o wynajmie samochodów
+- ActivitiesBooking: rezerwowanie atrakcji i przekazywanie informacji o atrakcjach
+- DestinationInfo: przekazywanie informacji o miejscach docelowych
+- DefaultAgent: obsługa ogólnych żądań
 
 ## Oczekiwany wynik
 
-Po uruchomieniu agenta z zapytaniem planistycznym dotyczącym podróży, agent przeanalizuje zapytanie i wygeneruje ustrukturyzowany plan z odpowiednim przydziałem zadań wyspecjalizowanym agentom, sformatowany jako JSON zgodny ze schematem TravelPlan.
+Po uruchomieniu agenta z żądaniem zaplanowania podróży przeanalizuje on żądanie i wygeneruje ustrukturyzowany plan z odpowiednimi przydziałami zadań wyspecjalizowanym agentom, sformatowany jako JSON zgodny ze schematem TravelPlan.
 
 ---
 

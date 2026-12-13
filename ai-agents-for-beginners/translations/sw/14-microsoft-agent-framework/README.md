@@ -1,101 +1,123 @@
-# Kuchunguza Mfumo wa Wakala wa Microsoft
+# Kuchunguza Microsoft Agent Framework
 
 ![Agent Framework](../../../translated_images/sw/lesson-14-thumbnail.90df0065b9d234ee.webp)
 
 ### Utangulizi
 
-Somo hili litaangazia:
+Somo hili litahusu:
 
-- Kuelewa Mfumo wa Wakala wa Microsoft: Sifa Muhimu na Thamani  
-- Kuchunguza Misingi Muhimu ya Mfumo wa Wakala wa Microsoft
-- Mifumo ya MAF ya Juu: Michakato ya Kazi, Middleware, na Kumbukumbu
+- Kuelewa Microsoft Agent Framework: Vipengele na Manufaa Muhimu  
+- Kuchunguza Dhana Muhimu za Microsoft Agent Framework
+- Mifumo ya Kina ya MAF: Mitiririko ya Kazi, Middleware na Kumbukumbu
 
 ## Malengo ya Kujifunza
 
-Baada ya kumaliza somo hili, utajua jinsi ya:
+Baada ya kukamilisha somo hili, utajua jinsi ya:
 
-- Kujenga Wakala wa AI Tayari kwa Uzalishaji kwa kutumia Mfumo wa Wakala wa Microsoft
-- Kutumia sifa kuu za Mfumo wa Wakala wa Microsoft kwa Matumizi yako ya Wakili
-- Kutumia mifumo ya juu ikiwa ni pamoja na michakato ya kazi, middleware, na ufuatiliaji
+- Kuunda Ajenti za AI Zilizo Tayari kwa Matumizi ya Uzalishaji kwa kutumia Microsoft Agent Framework
+- Kutumia vipengele vya msingi vya Microsoft Agent Framework katika hali zako za matumizi ya ajenti
+- Kutumia mifumo ya kina ikijumuisha mitiririko ya kazi, middleware na uonekanaji
 
 ## Sampuli za Msimbo 
 
-Sampuli za msimbo za [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python) zinaweza kupatikana katika hifadhidata hii chini ya faili za `xx-python-agent-framework` na `xx-dotnet-agent-framework`.
+Sampuli za msimbo za [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python) zinapatikana katika hifadhi hii chini ya `xx-python-agent-framework` na `xx-dotnet-agent-framework` faili.
 
-## Kuelewa Mfumo wa Wakala wa Microsoft
+## Kuelewa Microsoft Agent Framework
 
-![Framework Intro](../../../translated_images/sw/framework-intro.077af16617cf130c.webp)
+![Utangulizi wa Framework](../../../translated_images/sw/framework-intro.077af16617cf130c.webp)
 
-[Microsoft Agent Framework (MAF)](https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python) ni mfumo uliounganishwa wa Microsoft kwa ajili ya kujenga wakala wa AI. Inatoa unyumbufu wa kushughulikia aina mbalimbali za matumizi ya wakala unaoonekana katika mazingira ya uzalishaji na utafiti ikiwa ni pamoja na:
+[Microsoft Agent Framework (MAF)](https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python) ni framework ya Microsoft iliyounganishwa kwa ajili ya kuunda ajenti za AI. Inatoa unyumbufu wa kushughulikia hali mbalimbali za matumizi ya ajenti katika mazingira ya uzalishaji na utafiti, ikijumuisha:
 
-- **Utaratibu wa Wakala wa mfuatano** katika hali ambapo michakato ya hatua kwa hatua inahitajika.
-- **Utaratibu wa Wakala kwa wakati mmoja** katika hali ambapo mawakala wanahitaji kukamilisha kazi kwa wakati mmoja.
-- **Utaratibu wa Mazungumzo ya Kundi** katika hali ambapo mawakala wanaweza kushirikiana pamoja katika kazi moja.
-- **Utaratibu wa Uhamisho** katika hali ambapo mawakala wanahamishia kazi kwa kila mmoja kadri kazi ndogo zinavyokamilika.
-- **Utaratibu wa Miondoko** katika hali ambapo wakala wa meneja huunda na kubadilisha orodha ya kazi na kushughulikia uratibu wa mawakala mdogo kumaliza kazi.
+- **Uratibu wa Ajenti kwa Mfuatano** katika hali zinazohitaji mitiririko ya kazi ya hatua kwa hatua.
+- **Uratibu wa Sambamba** katika hali ambapo ajenti zinahitaji kukamilisha kazi kwa wakati mmoja.
+- **Uratibu wa Mazungumzo ya Kikundi** katika hali ambapo ajenti zinaweza kushirikiana kwenye kazi moja.
+- **Uratibu wa Kukabidhiana** katika hali ambapo ajenti hukabidhiana kazi kadiri kazi ndogo zinavyokamilika.
+- **Uratibu wa Magnetic** katika hali ambapo ajenti msimamizi huunda na kurekebisha orodha ya kazi na kuratibu ajenti wasaidizi ili kukamilisha kazi.
 
-Ili kutoa Wakala wa AI katika Uzalishaji, MAF pia ina sifa za:
+Ili kuwasilisha ajenti za AI katika mazingira ya uzalishaji, MAF pia ina vipengele vya:
 
-- **Ufuatiliaji** kupitia matumizi ya OpenTelemetry ambapo kila kitendo cha Wakala wa AI ikiwa ni pamoja na kuitwa zana, hatua za utaratibu, mtiririko wa hoja na ufuatiliaji wa utendaji kupitia dashibodi za Microsoft Foundry.
-- **Usalama** kwa kuwa mwenyeji wa mawakala asili kwenye Microsoft Foundry ambayo inajumuisha udhibiti wa usalama kama upatikanaji wa msingi wa nyaraka, usimamizi wa data binafsi na usalama wa maudhui uliopo ndani.
-- **Uhimili** kwani mistari ya wakala na michakato ya kazi inaweza kusimama, kuendelea na kurekebisha makosa ambayo hutoa mchakato wa muda mrefu.
-- **Udhibiti** kama michakato ya kazi yenye mtu binadamu katikati inasaidiwa ambapo kazi zinatumwa kama zinahitaji idhini ya binadamu.
+- **Uonekanaji** kwa kutumia OpenTelemetry kufuatilia kila kitendo cha ajenti ya AI, ikijumuisha kuita zana, hatua za uratibu, mitiririko ya hoja na utendaji kupitia dashibodi za Microsoft Foundry.
+- **Usalama** kwa kuendesha ajenti moja kwa moja kwenye Microsoft Foundry, ambayo ina vidhibiti vya usalama kama ufikiaji unaotegemea majukumu, ushughulikiaji wa data ya faragha na usalama wa maudhui uliojengewa ndani.
+- **Ustahimilivu** kwa kuwa nyuzi za ajenti na mitiririko ya kazi zinaweza kusitishwa, kuendelezwa na kurejea baada ya hitilafu, hivyo kuwezesha michakato ya muda mrefu.
+- **Udhibiti** kwa kuwa inasaidia mitiririko ya kazi inayomshirikisha binadamu, ambapo kazi huwekwa alama kuwa zinahitaji idhini ya binadamu.
 
-Mfumo wa Wakala wa Microsoft pia unalenga kuwa na uingilivu kwa:
+Microsoft Agent Framework pia inalenga kushirikiana na mifumo mingine kwa:
 
-- **Kuwa huru kwa Wingu** - Wakala wanaweza kuendeshwa kwenye kontena, ndani ya ofisi na katika mawingu mengi tofauti.
-- **Kuwa huru kwa Mtoa Huduma** - Wakala wanaweza kuundwa kupitia SDK unayopendelea ikiwa ni pamoja na Azure OpenAI na OpenAI
-- **Kuingiza Viwango Huru** - Wakala wanaweza kutumia itifaki kama Agent-to-Agent(A2A) na Model Context Protocol (MCP) kugundua na kutumia mawakala na zana wengine.
-- **Viambatanisho na Viano** - Muunganisho unaweza kufanywa kwa huduma za data na kumbukumbu kama Microsoft Fabric, SharePoint, Pinecone na Qdrant.
+- **Kutotegemea wingu maalum** - Ajenti zinaweza kuendeshwa kwenye kontena, kwenye miundombinu ya ndani na katika mawingu mbalimbali.
+- **Kutotegemea mtoa huduma maalum** - Ajenti zinaweza kuundwa kwa kutumia SDK unayopendelea, ikijumuisha Azure OpenAI na OpenAI
+- **Kuunganisha Viwango Huria** - Ajenti zinaweza kutumia itifaki kama Agent-to-Agent(A2A) na Model Context Protocol (MCP) ili kugundua na kutumia ajenti na zana nyingine.
+- **Programu-jalizi na Viunganishi** - Miunganisho inaweza kufanywa kwa huduma za data na kumbukumbu kama Microsoft Fabric, SharePoint, Pinecone na Qdrant.
 
-Tuchunguze jinsi sifa hizi zinavyotumika kwa baadhi ya dhana kuu za Mfumo wa Wakala wa Microsoft.
+Hebu tuone jinsi vipengele hivi vinavyotumika katika baadhi ya dhana za msingi za Microsoft Agent Framework.
 
-## Dhana Muhimu za Mfumo wa Wakala wa Microsoft
+Endesha msimbo wako wa Microsoft Agent Framework kwenye kifaa chako, upeleke kwenye Microsoft Foundry kama ajenti inayohifadhiwa, au uuunganishe na ajenti ya prompt ya Foundry. Kutumia ajenti ya prompt kunamaanisha Foundry inaendesha uratibu wa ajenti hiyo; kupeleka ajenti inayohifadhiwa kunamaanisha msimbo wako unasimamia uratibu huku Foundry ikisimamia uhifadhi wake. Soma [muhtasari wa aina za ajenti za Microsoft katika Somo la 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance) ili kutenganisha chaguo lako la framework na chaguo zako za mazingira ya uendeshaji na uhifadhi.
 
-### Wakala
+## Dhana Muhimu za Microsoft Agent Framework
+
+### Ajenti
 
 ![Agent Framework](../../../translated_images/sw/agent-components.410a06daf87b4fef.webp)
 
-**Kutengeneza Wakala**
+**Kuunda Ajenti**
 
-Uundaji wa wakala hufanyika kwa kufafanua huduma ya utambuzi (Mtoa huduma wa LLM), seti ya maagizo kwa Wakala wa AI kufuata, na `jina` lililoteuliwa:
-
-
-```python
-agent = AzureOpenAIChatClient(credential=AzureCliCredential()).create_agent( instructions="You are good at recommending trips to customers based on their preferences.", name="TripRecommender" )
-```
-
-Hapo juu inatumia `Azure OpenAI` lakini mawakala wanaweza kuundwa kwa kutumia huduma mbalimbali ikiwa ni pamoja na `Microsoft Foundry Agent Service`:
+Kuunda ajenti hufanywa kwa kufafanua huduma ya uelekezaji (Mtoa Huduma wa LLM),
+seti ya maagizo ambayo ajenti ya AI itafuata, na kitu kilichokabidhiwa `name`.
+Sakinisha vitegemezi vya kozi na usanidi mradi wako wa Microsoft Foundry
+kwa kutumia [mwongozo wa usanidi wa kozi](../00-course-setup/README.md) kabla ya kuendesha
+mifano hii.
 
 ```python
-AzureAIAgentClient(async_credential=credential).create_agent( name="HelperAgent", instructions="You are a helpful assistant." ) as agent
+import os
+
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
+
+load_dotenv()
+
+client = FoundryChatClient(
+    project_endpoint=os.environ["AZURE_AI_PROJECT_ENDPOINT"],
+    model=os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"],
+    credential=AzureCliCredential(),
+)
+agent = client.as_agent(
+    name="TripRecommender",
+    instructions="Recommend destinations based on the traveler's preferences.",
+)
 ```
 
-OpenAI `Responses`, `ChatCompletion` API
+Kwa endpoint ya Azure OpenAI inayojitegemea, tazama [sampuli ya Azure OpenAI ya Somo la 2](../02-explore-agentic-frameworks/code_samples/02-python-agent-framework-azure-openai.ipynb).
+Ikiwa pia unatumia OpenAI, weka `OPENAI_API_KEY` katika mazingira yako. `OpenAIChatClient`
+hutumia Responses API na `OpenAIChatCompletionClient` hutumia Chat Completions API.
 
 ```python
-agent = OpenAIResponsesClient().create_agent( name="WeatherBot", instructions="You are a helpful weather assistant.", )
+from agent_framework.openai import OpenAIChatClient, OpenAIChatCompletionClient
+
+responses_agent = OpenAIChatClient(model="gpt-5-mini").as_agent(
+    name="WeatherBot", instructions="You are a helpful weather assistant."
+)
+chat_agent = OpenAIChatCompletionClient(model="gpt-5-mini").as_agent(
+    name="HelpfulAssistant", instructions="You are a helpful assistant."
+)
 ```
+
+Kwa endpoint ya Chat Completions inayooana na OpenAI, bainisha URL yake ya msingi na modeli.
+Mfano huu wa [MiniMax](https://platform.minimaxi.com/) pia unahitaji `MINIMAX_API_KEY`.
 
 ```python
-agent = OpenAIChatClient().create_agent( name="HelpfulAssistant", instructions="You are a helpful assistant.", )
+minimax_agent = OpenAIChatCompletionClient(
+    base_url="https://api.minimax.io/v1",
+    api_key=os.environ["MINIMAX_API_KEY"],
+    model="MiniMax-M3",
+).as_agent(name="HelpfulAssistant", instructions="You are a helpful assistant.")
 ```
 
-au [MiniMax](https://platform.minimaxi.com/), ambayo hutoa API inayolingana na OpenAI na madirisha makubwa ya muktadha (hadi tokeni 204K):
+Kwa ajenti za mbali zinazotumia itifaki ya A2A, tazama [sampuli ya A2A ya Somo la 11](../11-agentic-protocols/code_samples/11-a2a-agent-framework.ipynb).
 
-```python
-agent = OpenAIChatClient(base_url="https://api.minimax.io/v1", api_key=os.environ["MINIMAX_API_KEY"], model_id="MiniMax-M3").create_agent( name="HelpfulAssistant", instructions="You are a helpful assistant.", )
-```
+**Kuendesha Ajenti**
 
-au mawakala wa mbali wakitumia itifaki ya A2A:
-
-```python
-agent = A2AAgent( name=agent_card.name, description=agent_card.description, agent_card=agent_card, url="https://your-a2a-agent-host" )
-```
-
-**Kuendesha Wakala**
-
-Mawakala huendeshwa kwa kutumia njia `.run` au `.run_stream` kwa majibu yasiyo ya mtiririko au ya mtiririko.
+Tumia `agent.run()` kupata jibu kamili. Ili kupokea masasisho yanapofika,
+pitia `agent.run(..., stream=True)`.
 
 ```python
 result = await agent.run("What are good places to visit in Amsterdam?")
@@ -103,81 +125,79 @@ print(result.text)
 ```
 
 ```python
-async for update in agent.run_stream("What are the good places to visit in Amsterdam?"):
+async for update in agent.run("What are good places to visit in Amsterdam?", stream=True):
     if update.text:
         print(update.text, end="", flush=True)
-
 ```
 
-Kila kuendesha wakala pia kunaweza kuwa na chaguzi za kubinafsisha vigezo kama `max_tokens` vinavyotumika na wakala, `tools` ambazo wakala anaweza kuitia simu, na hata `model` yenyewe inayotumika kwa wakala.
+Kila uendeshaji wa ajenti pia unaweza kuwa na chaguo za kubinafsisha vigezo kama `max_tokens` inayotumiwa na ajenti, `tools` ambazo ajenti inaweza kuita, na hata `model` yenyewe inayotumiwa kwa ajenti.
 
-Hii ni muhimu katika kesi ambapo mifano maalum au zana zinahitajika kukamilisha kazi ya mtumiaji.
+Hii ni muhimu katika hali ambapo modeli au zana maalum zinahitajika kukamilisha kazi ya mtumiaji.
 
 **Zana**
 
-Zana zinaweza kufafanuliwa wakati wa kufafanua wakala:
+Zana zinaweza kufafanuliwa wakati wa kufafanua ajenti:
 
 ```python
-def get_attractions( location: Annotated[str, Field(description="The location to get the top tourist attractions for")], ) -> str: """Get the top tourist attractions for a given location.""" return f"The top attractions for {location} are." 
+from typing import Annotated
+
+from agent_framework import tool
+from pydantic import Field
 
 
-# Wakati wa kuunda ChatAgent moja kwa moja
+@tool
+def get_attractions(
+    location: Annotated[str, Field(description="The city to look up")],
+) -> str:
+    """Look up attractions in a small example directory."""
+    attractions = {"seattle": "Pike Place Market and the Space Needle"}
+    return attractions.get(location.strip().lower(), f"No attractions listed for {location}.")
 
-agent = ChatAgent( chat_client=OpenAIChatClient(), instructions="You are a helpful assistant", tools=[get_attractions]
 
+agent_with_tools = client.as_agent(
+    instructions="Use the directory to recommend attractions.",
+    tools=[get_attractions],
+)
 ```
 
-na pia wakati wakala anapoendesha:
+na pia wakati wa kuendesha ajenti:
 
 ```python
-
-result1 = await agent.run( "What's the best place to visit in Seattle?", tools=[get_attractions] # Chombo kilichotolewa kwa ajili ya kukimbia hii pekee )
+result = await agent.run("What's the best place to visit in Seattle?", tools=[get_attractions])
+print(result.text)
 ```
 
-**Mistari ya Wakala**
+**Vipindi vya Ajenti**
 
-Mistari ya wakala hutumika kushughulikia mazungumzo ya mizunguko mingi. Mistari inaweza kuundwa kwa:
-
-- Kutumia `get_new_thread()` ambayo huruhusu mstari kuhifadhiwa kwa muda mrefu
-- Kuunda mstari moja moja wakati wa kuendesha wakala na mstari kupatikana tu wakati wa uendeshaji wa sasa.
-
-Kuunda mstari, msimbo inaonekana hivi:
+Tumia `agent.create_session()` na upitishe kipindi hicho hicho kwa kila uendeshaji ili kuhifadhi
+hali ya mazungumzo katika mabadilishano yote. Uendeshaji usio na kipindi haushiriki muktadha
+na uendeshaji unaofuata.
 
 ```python
-# Unda thread mpya.
-thread = agent.get_new_thread() # Endesha wakala kwa thread hiyo.
-response = await agent.run("Hello, I am here to help you book travel. Where would you like to go?", thread=thread)
-
+session = agent.create_session()
+await agent.run("I am planning a trip to Amsterdam.", session=session)
+response = await agent.run("What should I see on the first day?", session=session)
+print(response.text)
 ```
 
-Kisha unaweza kuandaa mstari kuhifadhi kwa matumizi ya baadaye:
+Kisha unaweza kusanifisha kipindi ili kukihifadhi kwa matumizi ya baadaye:
 
 ```python
-# Unda kipaza sauti kipya.
-thread = agent.get_new_thread() 
+from agent_framework import AgentSession
 
-# Endesha wakala na kipaza sauti.
-
-response = await agent.run("Hello, how are you?", thread=thread) 
-
-# Fanya serialization ya kipaza sauti kwa kuhifadhi.
-
-serialized_thread = await thread.serialize() 
-
-# Fanya deserialization ya hali ya kipaza sauti baada ya kupakia kutoka kwenye hifadhi.
-
-resumed_thread = await agent.deserialize_thread(serialized_thread)
+saved_session = session.to_dict()
+resumed_session = AgentSession.from_dict(saved_session)
 ```
 
-**Middleware ya Wakala**
+**Middleware ya Ajenti**
 
-Mawakala hushirikiana na zana na LLM ili kukamilisha kazi za mtumiaji. Katika hali fulani, tunataka kutekeleza au kufuatilia kati ya mwingiliano huu. Middleware ya wakala inatuwezesha kufanya hili kupitia:
+Ajenti huingiliana na zana na LLM ili kukamilisha kazi za mtumiaji. Katika hali fulani, tunataka kutekeleza au kufuatilia vitendo kati ya mwingiliano huu. Middleware ya ajenti hutuwezesha kufanya hivyo kupitia:
 
-*Middleware ya Kazi*
+*Middleware ya Function*
 
-Middleware hii inaruhusu kutekeleza kitendo kati ya wakala na kazi/zaana inayoitwa. Mfano wa matumizi yake ni kutaka kufanya kurekodiwa kwa simu ya kazi.
+Middleware hii hutuwezesha kutekeleza kitendo kati ya ajenti na function/zana itakayoitwa na ajenti. Mfano wa matumizi yake ni pale unapotaka kurekodi taarifa kuhusu mwito wa function.
 
-Katika msimbo huu `next` huamua kama middleware inayofuata au kazi halisi itaitwa.
+Katika msimbo ulio hapa chini `next` hufafanua ikiwa middleware inayofuata au function yenyewe inapaswa kuitwa.
 
 ```python
 async def logging_function_middleware(
@@ -185,19 +205,19 @@ async def logging_function_middleware(
     next: Callable[[FunctionInvocationContext], Awaitable[None]],
 ) -> None:
     """Function middleware that logs function execution."""
-    # Utangulizi: Andika log kabla ya utekelezaji wa kazi
+    # Pre-processing: Log before function execution
     print(f"[Function] Calling {context.function.name}")
 
-    # Endelea kwa middleware inayofuata au utekelezaji wa kazi
+    # Continue to next middleware or function execution
     await next(context)
 
-    # Ufuatiliaji wa baada: Andika log baada ya utekelezaji wa kazi
+    # Post-processing: Log after function execution
     print(f"[Function] {context.function.name} completed")
 ```
 
-*Middleware ya Mazungumzo*
+*Middleware ya Chat*
 
-Middleware hii inaruhusu kutekeleza au kurekodi kitendo kati ya wakala na maombi kati ya LLM.
+Middleware hii hutuwezesha kutekeleza au kurekodi kitendo kati ya ajenti na maombi yanayotumwa kwa LLM.
 
 Hii ina taarifa muhimu kama `messages` zinazotumwa kwa huduma ya AI.
 
@@ -207,39 +227,38 @@ async def logging_chat_middleware(
     next: Callable[[ChatContext], Awaitable[None]],
 ) -> None:
     """Chat middleware that logs AI interactions."""
-    # Usindikaji wa awali: Andika kumbukumbu kabla ya wito wa AI
+    # Pre-processing: Log before AI call
     print(f"[Chat] Sending {len(context.messages)} messages to AI")
 
-    # Endelea kwa middleware inayofuata au huduma ya AI
+    # Continue to next middleware or AI service
     await next(context)
 
-    # Usindikaji wa baadaye: Andika kumbukumbu baada ya jibu la AI
+    # Post-processing: Log after AI response
     print("[Chat] AI response received")
 
 ```
 
-**Kumbukumbu ya Wakala**
+**Kumbukumbu ya Ajenti**
 
-Kama ilivyoelezwa katika somo la `Agentic Memory`, kumbukumbu ni kipengele muhimu kwa kuwahimiza wakala kufanya kazi kwa muktadha tofauti. MAF inatoa aina kadhaa za kumbukumbu:
+Kama ilivyoelezwa katika somo la `Agentic Memory` , kumbukumbu ni kipengele muhimu kinachowezesha ajenti kufanya kazi katika miktadha mbalimbali. MAF inatoa aina kadhaa tofauti za kumbukumbu:
 
-*Uhifadhi wa Kumbukumbu ya Ndani*
+*Hifadhi ya Ndani ya Kumbukumbu*
 
-Hii ni kumbukumbu iliyohifadhiwa ndani ya mistari wakati wa kuendesha programu.
+Hii ni kumbukumbu inayohifadhiwa katika vipindi wakati programu inaendeshwa.
 
 ```python
-# Unda uzi mpya.
-thread = agent.get_new_thread() # Endesha wakala na uzi huo.
-response = await agent.run("Hello, I am here to help you book travel. Where would you like to go?", thread=thread)
+session = agent.create_session()
+response = await agent.run("Hello, I am here to help you book travel. Where would you like to go?", session=session)
 ```
 
-*Ujumbe Endelevu*
+*Ujumbe Unaohifadhiwa kwa Kudumu*
 
-Kumbukumbu hii hutumika kuhifadhi historia ya mazungumzo kati ya vikao tofauti. Imepangwa kwa kutumia `chat_message_store_factory`:
+Kumbukumbu hii hutumiwa kuhifadhi historia ya mazungumzo katika vipindi tofauti. Hufafanuliwa kwa kutumia `chat_message_store_factory` :
 
 ```python
 from agent_framework import ChatMessageStore
 
-# Unda duka la ujumbe la kawaida
+# Create a custom message store
 def create_message_store():
     return ChatMessageStore()
 
@@ -251,14 +270,14 @@ agent = ChatAgent(
 
 ```
 
-*Kumbukumbu ya Mabadiliko*
+*Kumbukumbu Inayobadilika*
 
-Kumbukumbu hii huongezwa kwenye muktadha kabla mawakala kuendeshwa. Kumbukumbu hizi zinaweza kuhifadhiwa kwa huduma za nje kama mem0:
+Kumbukumbu hii huongezwa kwenye muktadha kabla ya ajenti kuendeshwa. Kumbukumbu hizi zinaweza kuhifadhiwa katika huduma za nje kama mem0:
 
 ```python
 from agent_framework.mem0 import Mem0Provider
 
-# Kutumia Mem0 kwa uwezo wa kumbukumbu wa hali ya juu
+# Using Mem0 for advanced memory capabilities
 memory_provider = Mem0Provider(
     api_key="your-mem0-api-key",
     user_id="user_123",
@@ -273,9 +292,9 @@ agent = ChatAgent(
 
 ```
 
-**Ufuatiliaji wa Wakala**
+**Uonekanaji wa Ajenti**
 
-Ufuatiliaji ni muhimu katika kujenga mifumo ya wakala inayoweza kuaminika na kudumishwa. MAF inaunganishwa na OpenTelemetry kutoa kufuatilia na mita kwa ufuatiliaji bora.
+Uonekanaji ni muhimu katika kuunda mifumo ya ajenti inayotegemeka na inayoweza kudumishwa. MAF inaunganishwa na OpenTelemetry ili kutoa ufuatiliaji na vipimo kwa uonekanaji bora.
 
 ```python
 from agent_framework.observability import get_tracer, get_meter
@@ -283,29 +302,29 @@ from agent_framework.observability import get_tracer, get_meter
 tracer = get_tracer()
 meter = get_meter()
 with tracer.start_as_current_span("my_custom_span"):
-    # fanya jambo
+    # do something
     pass
 counter = meter.create_counter("my_custom_counter")
 counter.add(1, {"key": "value"})
 ```
 
-### Michakato ya Kazi
+### Mitririko ya Kazi
 
-MAF hutoa michakato ya kazi ambayo ni hatua zilizoainishwa mapema za kumaliza kazi na kujumuisha mawakala wa AI kama vipengele katika hatua hizo.
+MAF inatoa mitiririko ya kazi yenye hatua zilizofafanuliwa mapema za kukamilisha kazi, na inayojumuisha ajenti za AI kama vipengele katika hatua hizo.
 
-Michakato ya kazi imeundwa na vipengele tofauti vinavyoruhusu mtiririko bora wa udhibiti. Michakato ya kazi pia inaruhusu **uratibu wa mawakala wengi** na **uhifadhi wa alama** kuhifadhi hali za michakato ya kazi.
+Mitririko ya kazi inaundwa na vipengele mbalimbali vinavyowezesha udhibiti bora wa mtiririko. Pia inawezesha **uratibu wa ajenti wengi** na **kuweka vituo vya kurejea** ili kuhifadhi hali za mtiririko wa kazi.
 
-Vipengele vikuu vya mchakato wa kazi ni:
+Vipengele vya msingi vya mtiririko wa kazi ni:
 
-**Watendaji**
+**Vitekelezaji**
 
-Watendaji hupokea ujumbe wa ingizo, kutekeleza majukumu yao yaliyowekwa, na kisha kutoa ujumbe wa matokeo. Hii hupeleka mchakato wa kazi mbele kuelekea kukamilika kwa kazi kubwa. Watendaji wanaweza kuwa wakala wa AI au mantiki ya kawaida.
+Vitekelezaji hupokea ujumbe wa ingizo, hufanya kazi walizokabidhiwa, kisha hutoa ujumbe wa matokeo. Hii husogeza mtiririko wa kazi mbele kuelekea kukamilisha kazi kubwa zaidi. Vitekelezaji vinaweza kuwa ajenti za AI au mantiki maalum.
 
-**Mikondo**
+**Viungo**
 
-Mikondo hutumika kufafanua mtiririko wa ujumbe katika mchakato wa kazi. Hii inaweza kuwa:
+Viungo hutumiwa kufafanua mtiririko wa ujumbe katika mtiririko wa kazi. Vinaweza kuwa:
 
-*Mikondo ya Moja kwa Moja* - Muunganisho rahisi wa moja kwa moja kati ya watendaji:
+*Viungo vya Moja kwa Moja* - Miunganisho rahisi ya moja kwa moja kati ya vitekelezaji:
 
 ```python
 from agent_framework import WorkflowBuilder
@@ -316,67 +335,67 @@ builder.set_start_executor(source_executor)
 workflow = builder.build()
 ```
 
-*Mikondo ya Masharti* - Hutumika baada ya sharti fulani kutimizwa. Kwa mfano, wakati vyumba vya hoteli havipo, mtendaji anaweza kupendekeza chaguzi nyingine.
+*Viungo vya Masharti* - Huanzishwa baada ya sharti fulani kutimizwa. Kwa mfano, vyumba vya hoteli visipopatikana, kitekelezaji kinaweza kupendekeza chaguo nyingine.
 
-*Mikondo ya Kesi ya Kubadili* - Ruta ujumbe kwa watendaji tofauti kulingana na masharti yaliyowekwa. Kwa mfano, ikiwa mteja wa usafiri ana upatikanaji wa kipaumbele na kazi zao zitatatuliwa kupitia mchakato mwingine wa kazi.
+*Viungo vya Switch-case* - Huelekeza ujumbe kwa vitekelezaji tofauti kulingana na masharti yaliyofafanuliwa. Kwa mfano, mteja wa usafiri anaweza kuwa na ufikiaji wa kipaumbele na kazi zake kushughulikiwa kupitia mtiririko mwingine wa kazi.
 
-*Mikondo ya Kutuma Ujumbe nyingi* - Tuma ujumbe mmoja kwa malengo mengi.
+*Viungo vya Fan-out* - Hutuma ujumbe mmoja kwa malengo mengi.
 
-*Mikondo ya Kupokea Ujumbe nyingi* - Kusanya ujumbe mbalimbali kutoka kwa watendaji tofauti na kutuma kwa lengo moja.
+*Viungo vya Fan-in* - Hukusanya ujumbe mwingi kutoka kwa vitekelezaji tofauti na kuutuma kwa lengo moja.
 
 **Matukio**
 
-Ili kutoa ufuatiliaji bora wa michakato ya kazi, MAF hutoa matukio yaliyojengwa kwa utekelezaji ikiwa ni pamoja na:
+Ili kutoa uonekanaji bora wa mitiririko ya kazi, MAF inatoa matukio ya utekelezaji yaliyojengewa ndani, ikijumuisha:
 
-- `WorkflowStartedEvent`  - Kuanza utekelezaji wa mchakato wa kazi
-- `WorkflowOutputEvent` - Mchakato wa kazi hutengeneza matokeo
-- `WorkflowErrorEvent` - Mchakato wa kazi unakutana na kosa
-- `ExecutorInvokeEvent`  - Mtendaji anaanza kusindika
-- `ExecutorCompleteEvent`  -  Mtendaji anakamilisha kusindika
-- `RequestInfoEvent` - Ombi limetumwa
+- `WorkflowStartedEvent`  - Utekelezaji wa mtiririko wa kazi unaanza
+- `WorkflowOutputEvent` - Mtiririko wa kazi unatoa matokeo
+- `WorkflowErrorEvent` - Mtiririko wa kazi unakumbana na hitilafu
+- `ExecutorInvokeEvent`  - Kitekelezaji kinaanza kuchakata
+- `ExecutorCompleteEvent`  - Kitekelezaji kinamaliza kuchakata
+- `RequestInfoEvent` - Ombi linatolewa
 
-## Mifumo ya Juu ya MAF
+## Mifumo ya Kina ya MAF
 
-Sehemu zilizo juu zinaelezea dhana kuu za Mfumo wa Wakala wa Microsoft. Unapojenga mawakala magumu zaidi, hizi ni mifumo ya juu ya kuzingatia:
+Sehemu zilizo hapo juu zinaelezea dhana muhimu za Microsoft Agent Framework. Unapounda ajenti changamano zaidi, hapa kuna mifumo ya kina ya kuzingatia:
 
-- **Muundo wa Middleware**: Unganisha watendaji wa middleware wengi (kurekodi, uthibitishaji, utawala wa viwango) kwa kutumia middleware ya kazi na mazungumzo kwa udhibiti mzuri wa tabia ya wakala.
-- **Uhifadhi wa Alama ya Mchakato wa Kazi**: Tumia matukio ya mchakato wa kazi na serialization kuhifadhi na kuendelea na michakato ya wakala inayochukua muda mrefu.
-- **Uchaguzi wa Zana za Dinamiki**: Changanya RAG juu ya maelezo ya zana na usajili wa zana wa MAF kuonyesha zana zinazohusiana tu kwa kila swali.
-- **Uhamisho wa Wakala Wengi**: Tumia mikondo ya mchakato wa kazi na routing ya masharti kuratibu uhamisho kati ya mawakala maalum.
+- **Muunganiko wa Middleware**: Unganisha vishughulikiaji vingi vya middleware (kurekodi taarifa, uthibitishaji, kupunguza kiwango cha maombi) kwa kutumia middleware ya function na chat ili kudhibiti tabia ya ajenti kwa undani.
+- **Vituo vya Kurejea vya Mtiririko wa Kazi**: Tumia matukio ya mtiririko wa kazi na usanifishaji ili kuhifadhi na kuendeleza michakato ya ajenti inayochukua muda mrefu.
+- **Uchaguzi wa Zana Unaobadilika**: Unganisha RAG inayotumia maelezo ya zana na usajili wa zana wa MAF ili kuwasilisha zana zinazohusika tu kwa kila swali.
+- **Makabidhiano kati ya Ajenti Wengi**: Tumia viungo vya mtiririko wa kazi na uelekezaji wa masharti kuratibu makabidhiano kati ya ajenti maalumu.
 
-## Kuendesha Wakala wa LangChain / LangGraph kwenye Microsoft Foundry
+## Kuhifadhi Ajenti za LangChain / LangGraph kwenye Microsoft Foundry
 
-Mfumo wa Wakala wa Microsoft ni **mfumo unaolingana na mifumo mingine** — haukubaliki kwa mawakala tu yaliyoandikwa kwa MAF. Ikiwa tayari una wakala aliyojengwa na **LangChain** au **LangGraph**, unaweza kuendesha kama **wakala mwenyeji wa Microsoft Foundry** ili Foundry idhibiti muda wa kuendesha, vikao, upanuzi, utambulisho, na mapokezi ya itifaki kwa niaba yako, wakati mantiki yako ya wakala inabaki katika LangGraph.
+Microsoft Agent Framework **inaweza kushirikiana na framework nyingine** — hauzuiliwi kutumia ajenti zilizoandikwa kwa MAF. Ikiwa tayari una ajenti iliyoundwa kwa **LangChain** au **LangGraph**, unaweza kuiendesha kama **ajenti inayohifadhiwa kwenye Microsoft Foundry** ili Foundry ikudhibitie mazingira ya uendeshaji, vipindi, upanuzi, utambulisho na endpoint za itifaki, huku mantiki ya ajenti yako ikisalia katika LangGraph.
 
-Hii hufanyika kwa kutumia kifurushi cha `langchain_azure_ai.agents.hosting`, kinachoonyesha grafu ya LangGraph iliyokusanywa juu ya itifaki sawa na wakala wenyeji wa Foundry hutumia.
+Hii hufanywa kwa kutumia kifurushi cha `langchain_azure_ai.agents.hosting` ambacho hufanya grafu ya LangGraph iliyokusanywa ipatikane kupitia itifaki zilezile zinazotumiwa na ajenti zinazohifadhiwa kwenye Foundry.
 
-**1. Sakinisha ziada ya kuhudumia:**
+**1. Sakinisha nyongeza ya uhifadhi:**
 
 ```bash
 pip install -U "langchain-azure-ai[hosting]>=1.2.4" azure-identity
 ```
 
-Ziada ya `hosting` inasakinisha maktaba za itifaki za Foundry: `azure-ai-agentserver-responses` (mwisho wa OpenAI unaolingana wa `/responses`) na `azure-ai-agentserver-invocations` (mwisho wa jumla wa `/invocations`).
+Nyongeza ya `hosting` husakinisha maktaba za itifaki za Foundry: `azure-ai-agentserver-responses` (endpoint ya `/responses` inayooana na OpenAI) na `azure-ai-agentserver-invocations` (endpoint ya jumla ya `/invocations` ya itifaki).
 
-**2. Chagua itifaki ya kuhudumia:**
+**2. Chagua itifaki ya uhifadhi:**
 
-| Itifaki | Darasa la mwenyeji | Mwisho | Tumia wakati |
+| Itifaki | Class ya mwenyeji | Endpoint | Tumia wakati |
 |----------|-----------|----------|----------|
-| **Majibu** | `ResponsesHostServer` | `/responses` | Unataka mazungumzo yanayolingana na OpenAI, mtiririko, historia ya majibu, na ufuatiliaji wa mazungumzo — mshauri wa chaguo kwa kawaida kwa mawakala wa mazungumzo. |
-| **Mifano** | `InvocationsHostServer` | `/invocations` | Unahitaji muundo wa JSON maalum, mwisho wa webhook au usindikaji usio wa mazungumzo. |
+| **Responses** | `ResponsesHostServer` | `/responses` | Unataka mazungumzo yanayooana na OpenAI, utiririshaji, historia ya majibu na nyuzi za mazungumzo — hili ndilo chaguo-msingi linalopendekezwa kwa ajenti za mazungumzo. |
+| **Invocations** | `InvocationsHostServer` | `/invocations` | Unahitaji muundo maalum wa JSON, endpoint ya mtindo wa webhook, au uchakataji usio wa mazungumzo. |
 
-Kwa sababu **API ya Majibu ni API kuu kwa maendeleo ya aina ya wakala ndani ya Foundry**, anza na `ResponsesHostServer` kwa mawakala mengi.
+Kwa kuwa **Responses API ndiyo API kuu ya ukuzaji wa aina ya ajenti katika Foundry**, anza na `ResponsesHostServer` kwa ajenti nyingi.
 
-**3. Sanidi vigezo vya mazingira** (`az login` kwanza ili `DefaultAzureCredential` iweze kuthibitisha):
+**3. Sanidi vigezo vya mazingira** (`az login` kwanza ili `DefaultAzureCredential` iweze kuthibitisha utambulisho):
 
 ```bash
 export FOUNDRY_PROJECT_ENDPOINT="https://<resource>.services.ai.azure.com/api/projects/<project>"
 export FOUNDRY_MODEL_NAME="gpt-5-mini"
 ```
 
-Wakati wakala baadaye anaendesha kama wakala mwenyeji katika Foundry, jukwaa linaingiza `FOUNDRY_PROJECT_ENDPOINT` moja kwa moja.
+Ajenti inapoendeshwa baadaye kama ajenti inayohifadhiwa kwenye Foundry, mfumo huingiza `FOUNDRY_PROJECT_ENDPOINT` kiotomatiki.
 
-**4. Weka wakala wa LangGraph juu ya itifaki ya Majibu:**
+**4. Fanya ajenti ya LangGraph ipatikane kupitia itifaki ya Responses:**
 
 ```python
 import os
@@ -398,7 +417,7 @@ def build_chat_model() -> ChatOpenAI:
     openai_client = project.get_openai_client()
     token_provider = get_bearer_token_provider(credential, _AZURE_AI_SCOPE)
 
-    # ChatOpenAI hapa inalenga kitovu cha mradi wa Foundry kinachotegemea OpenAI (Majibu).
+    # ChatOpenAI here targets the Foundry project's OpenAI-compatible (Responses) endpoint.
     return ChatOpenAI(
         model=deployment,
         base_url=str(openai_client.base_url),
@@ -416,30 +435,30 @@ if __name__ == "__main__":
     main()
 ```
 
-Endesha hapo hapa ndani kwa kutumia `python main.py`, kisha tuma ombi la Majibu kwa `http://localhost:8088/responses`.
+Iendeshe kwenye kifaa chako kwa kutumia `python main.py`, kisha tuma ombi la Responses kwa `http://localhost:8088/responses`.
 
-**Tabia kuu:**
+**Tabia muhimu:**
 
-- **Mazungumzo**: Wateja wanaendelea na mazungumzo kwa kupitisha `previous_response_id` au ID ya `conversation`. Ikiwa grafu yako imekusanywa na mhifadhi alama wa LangGraph, Foundry inahifadhi hali ya mazungumzo kwa alama (tumia mhifadhi alama aliyehimiliwa katika uzalishaji; `MemorySaver` ni sawa kwa majaribio ya ndani).
-- **Mtu katikati ya mzunguko**: Ikiwa grafu yako inatumia LangGraph `interrupt()`, `ResponsesHostServer` inaonyesha faragha inayokusubiri kama kipengele cha Responses `function_call` / `mcp_approval_request`, na wateja wanaendelea na `function_call_output` / `mcp_approval_response` inayolingana.
-- **Tekeleza katika Foundry**: Tumia Azure Developer CLI — `azd ext install azure.ai.agents`, `azd ai agent init -m <manifest>`, `azd ai agent run` (ndani, inahitaji Docker), kisha `azd provision` na `azd deploy`. Utekelezaji wa wakala mwenyeji unahitaji jukumu la **Msimamizi wa Mradi wa Foundry**.
+- **Mazungumzo**: Wateja huendeleza mazungumzo kwa kupitisha `previous_response_id` au kitambulisho cha `conversation` . Ikiwa grafu yako imekusanywa kwa kutumia checkpointer ya LangGraph, Foundry huunganisha hali ya mazungumzo na kituo cha kurejea (tumia checkpointer ya kudumu katika mazingira ya uzalishaji; `MemorySaver` inafaa kwa majaribio ya ndani).
+- **Ushirikishaji wa binadamu**: Ikiwa grafu yako inatumia `interrupt()`, `ResponsesHostServer` ya LangGraph, husababisha usitishaji unaosubiri kuonekana kama kipengee cha Responses `function_call` / `mcp_approval_request` , na wateja huendeleza kwa kutumia kipengee kinacholingana cha `function_call_output` / `mcp_approval_response`.
+- **Peleka kwenye Foundry**: Mfano huu wa ndani wa `ResponsesHostServer` peke yake si kiolezo cha kupeleka kwenye Foundry. Kwa upelekwaji halisi, fuata [mwongozo wa sasa wa kuanza haraka wa ajenti inayohifadhiwa](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent), chagua njia yake ya LangChain/LangGraph, na utumie [sampuli ya ajenti inayohifadhiwa kwenye Foundry inayodumishwa](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic). Upelekwaji unahitaji jukumu la **Foundry Project Manager** na mahitaji ya ziada ya mradi; kagua kiolezo kabla ya kuandaa rasilimali.
 
-Toleo linaloweza kuendeshwa la mfano huu linaishi katika [code-samples/14-langchain-hosted-agent.py](../../../14-microsoft-agent-framework/code-samples/14-langchain-hosted-agent.py). Kwa mwongozo kamili (itifaki za Mifano, miundo ya maombi maalum, na utatuzi wa matatizo), angalia [Host LangGraph agents as Foundry hosted agents](https://learn.microsoft.com/azure/foundry/how-to/develop/langchain-hosted-agents).
+Toleo la ndani linaloweza kuendeshwa la mfano huu linapatikana katika [code-samples/14-langchain-hosted-agent.py](../../../14-microsoft-agent-framework/code-samples/14-langchain-hosted-agent.py). Kwa mwongozo kamili wa upangishaji wa LangGraph, ikijumuisha itifaki ya Invocations, miundo maalum ya maombi na utatuzi wa matatizo, angalia [Host LangGraph agents as Foundry hosted agents](https://learn.microsoft.com/azure/foundry/how-to/develop/langchain-hosted-agents).
 
 ## Sampuli za Msimbo 
 
-Sampuli za msimbo za Mfumo wa Wakala wa Microsoft zinaweza kupatikana katika hifadhidata hii chini ya faili za `xx-python-agent-framework` na `xx-dotnet-agent-framework`.
+Sampuli za msimbo za Microsoft Agent Framework zinapatikana katika hazina hii chini ya faili za `xx-python-agent-framework` na `xx-dotnet-agent-framework`.
 
-## Una Maswali Zaidi Kuhusu Mfumo wa Wakala wa Microsoft?
+## Una Maswali Zaidi Kuhusu Microsoft Agent Framework?
 
-Jiunge na [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) kukutana na wanafunzi wengine, kuhudhuria saa za ofisi na kupata majibu kwa maswali yako kuhusu Wakala wa AI.
-## Somo lililopita
+Jiunge na [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) ili kukutana na wanafunzi wengine, kuhudhuria saa za ushauri na kupata majibu ya maswali yako kuhusu Mawakala wa AI.
+## Somo Lililotangulia
 
-[Memory for AI Agents](../13-agent-memory/README.md)
+[Kumbukumbu kwa Mawakala wa AI](../13-agent-memory/README.md)
 
-## Somo linalofuata
+## Somo Linalofuata
 
-[Building Computer Use Agents (CUA)](../15-browser-use/README.md)
+[Kuunda Mawakala wa Kutumia Kompyuta (CUA)](../15-browser-use/README.md)
 
 ---
 

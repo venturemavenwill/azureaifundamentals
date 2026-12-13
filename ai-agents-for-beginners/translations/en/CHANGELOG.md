@@ -2,6 +2,50 @@
 
 All notable changes to the **AI Agents for Beginners** course are documented in this file.
 
+## [Released] — 2026-12-07
+
+### Added
+
+- **Personal-account Azure sign-in guidance** in [Course Setup](./00-course-setup/README.md), including tenant selection, optional tenant pinning, Foundry project access, setup verification, and authentication troubleshooting.
+- **Runnable Foundry prompt-agent and Copilot harness examples** in Lesson 02, alongside guidance comparing prompt, hosted, and other Microsoft agent types.
+- **Optional remote A2A dependencies** in [Lesson 11](./11-agentic-protocols/README.md), separated from the default course installation because its workflow notebook demonstrates in-process collaboration.
+- **Corrected the Lesson 08 concurrent travel example** so the planner works independently, each streamed answer is labelled with its executor ID, and the guide matches the notebook's fan-out graph and explains when to use a sequential dependency.
+
+### Changed
+
+- **Refreshed course overview and learning guidance** in the main README and [Study Guide](./STUDY_GUIDE.md), clarifying the Foundry, direct Azure OpenAI, and local-provider paths and linking to lesson prerequisites.
+- **Standardized authentication for Foundry-backed Python Agent Framework notebooks** on Azure CLI credentials with optional tenant targeting and actionable preflight checks. No live Azure settings or credentials are included.
+- **Updated the default SDK dependency pins** and documented the optional A2A adapter and SDK separately in `11-agentic-protocols/code_samples/requirements-a2a.txt`.
+- **Migrated the Lesson 11 MCP server to the MCP SDK 2.x `MCPServer` API**, refreshed its direct client for `streamable_http_client`, and isolated the Chainlit demo's MCP 1.x dependency set. The protocol sample demonstrates progress and elicitation without deprecated server-initiated sampling or logging notifications.
+- **Corrected smoke-test authorization guidance** to use Foundry Agent Consumer for the workload identity rather than the developer's Foundry User role.
+
+### Validation and limitations
+
+- Current root and isolated Chainlit dependency sets resolved successfully with `pip install --dry-run`; published package indexes confirmed the pinned Agent Framework, Azure, and MCP versions are current.
+- Six MCP event-store tests passed. A loopback integration run on MCP SDK 2.3.0 listed the tools, accepted elicitation, ran all three server tools, and received progress callbacks; the concurrent travel graph also passed on Agent Framework Core 1.26.0 using local test agents.
+- Earlier live validation covered ten core Python Agent Framework notebooks and the Lesson 02 prompt-agent and harness examples, with five focused authentication tests passing. It predates the current dependency refresh and does not establish that every notebook passes on the current pins.
+- The optional A2A package pair passed dependency checks and local client construction. Remote A2A interoperability was not tested.
+- Personal-account sign-in, hosted Foundry execution, Azure-backed notebook runs, the Lesson 08 Bing connection workflow, and hosted-agent deployment were not live-tested; Lesson 08's workflow was exercised with local test agents.
+- No live project settings or credentials were added, and translation files were not changed.
+
+## [Released] — 2026-12-02
+
+### Added
+
+- **Microsoft agent types overview** in [Lesson 02](./02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance): comparison tables for Microsoft 365 Copilot declarative/custom engine agents and Microsoft Foundry prompt, voice-based prompt, and hosted agents; Microsoft Copilot harness (preview) runtime guidance; a choice guide and three knowledge-check questions.
+- **Cross-links** from [Lesson 01](./01-intro-to-ai-agents/README.md), [Lesson 14](./14-microsoft-agent-framework/README.md), and [Lesson 16](./16-deploying-scalable-agents/README.md), plus links to context engineering and memory in Lessons 12 and 13.
+
+### Changed
+
+- **Lesson 02 service guidance** now uses Microsoft Foundry Agent Service (formerly Azure AI Agent Service), removes the blanket public-preview statement, distinguishes the course's V2 stack from legacy thread/run SDK examples, and links current documentation.
+- **Lesson 16 hosting guidance** now distinguishes owning orchestration in a hosted agent from Foundry-managed orchestration in a prompt agent. The Microsoft Copilot harness preview isn't recommended for production workloads.
+- **Current-source corrections** include Work IQ Dev Tools as the recommended pro-code path for supported Microsoft 365 declarative-agent scenarios and Copilot Studio's option to create a harness-powered agent from a standard-harness agent.
+
+### Notes and known limitations
+
+- Foundry declarative workflows (preview) retired on **1 December 2026**; the overview points to Microsoft Agent Framework code-based orchestration and migration guidance.
+- Sources checked on **2 December 2026**. Code samples, notebooks, dependencies, and CI are unchanged. Translations and translated images are left to Co-op Translator after merge.
+
 ## [Released] — 2026-07-14
 
 This release moves the course off two newly-deprecated models, migrates the remaining Lesson notebooks to the stable Microsoft Agent Framework API, and validates the Python notebooks against a live Microsoft Foundry deployment.
@@ -44,7 +88,7 @@ This release adds two new lessons that complete the deployment arc — scaling a
 
 ### Notes and known limitations
 
-- **Not executed against live Azure.** The new lessons' notebooks are educational samples; run and validate them against your own Microsoft Foundry / Foundry Local setup. The smoke-test workflow requires you to deploy the lesson's agent and configure Azure OIDC secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) with the **Azure AI User** role at Foundry project scope.
+- **Smoke-test authorization.** Configure the Azure OIDC secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) and assign the workload identity **Foundry Agent Consumer** on each target agent, or at project scope when testing multiple agents. The workflow identity does not need the developer's **Foundry User** role. See [tests/README.md](./tests/README.md).
 - **Lesson 17 is local-only.** It has no Foundry Responses endpoint, so the smoke-test action does not apply; validate it by running the notebook on your workstation.
 
 ## [Released] — 2026-07-06
@@ -66,7 +110,6 @@ This release migrates the course to the **Azure OpenAI Responses API**, standard
   - [06-building-trustworthy-agents/code_samples/06-system-message-framework.ipynb](./06-building-trustworthy-agents/code_samples/06-system-message-framework.ipynb)
   - [06-building-trustworthy-agents/code_samples/06-human-in-the-loop.ipynb](./06-building-trustworthy-agents/code_samples/06-human-in-the-loop.ipynb)
   - [04-tool-use/README.md](./04-tool-use/README.md) — the full function-calling walkthrough (tool schema flattened to the Responses format, tool results returned as `function_call_output`, `max_output_tokens`, etc.).
-
 - **GitHub Models → Azure OpenAI.** GitHub Models is deprecated (retiring **July 2026**) and does not support the Responses API. All GitHub Models code paths were converted to Azure OpenAI / Microsoft Foundry across Python and .NET samples:
   - Python: Lesson 08 workflow notebooks (`01`–`03`), Lesson 14 (`14-handoff`, `14-human-loop`, `hotel_booking_workflow_sample.py`).
   - .NET: `01`–`04`, `07`, `08` `*-dotnet-agent-framework.cs` + companion `.md` docs, and the Lesson 08 dotNET workflow notebooks/`.md` (`01`–`03`) now use `AzureOpenAIClient(...).GetOpenAIResponseClient(deployment).CreateAIAgent(...)` with `AzureCliCredential`.

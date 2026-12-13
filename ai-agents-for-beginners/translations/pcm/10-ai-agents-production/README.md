@@ -1,72 +1,72 @@
-# AI Agents for Production: How to See and Check Dem Work Well
+# AI Agents for Production: Observability and Evaluation
 
-[![AI Agents in Production](../../../translated_images/pcm/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
+[![AI Agents for Production](../../../translated_images/pcm/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
 
-As AI agents dey comot from experimental prototyp dem go do real work for world, e dey important to sabi how dem dey behave, dey watch how dem dey perform, and dey check how dem dey do work well well.
+As AI agents dey move from experimental prototypes go real-world applications, e dey important to understand how dem dey behave, monitor how dem dey perform, and evaluate wetin dem produce in a systematic way.
 
 ## Wetin You Go Learn
 
-After you finish this lesson, you go sabi how to/understand:
-- Main tori about how to see and check AI agents
-- Ways to make agents perform better, reduce cost, and dey effective
-- How and wetin to check for your AI agents on top their work
-- How to control cost when you dey run AI agents for production
-- How to add instruments to agents wey you build with Microsoft Agent Framework
+After you don finish this lesson, you go sabi how to/understand:
+- Main ideas about agent observability and evaluation
+- Techniques to improve agent performance, cost, and effectiveness
+- Wetin to evaluate for your AI agents and how to do am systematically
+- How to control costs wen you deploy AI agents to production
+- How to instrument agents wey you build with Microsoft Agent Framework
 
-The koko be to make you get better knowledge to turn your "black box" agents to clear, easy to manage, and reliable systems.
+The goal na to give you the knowledge wey you need to turn your “black box” agents into transparent, manageable, and dependable systems.
 
-_**Note:** E important to put AI Agents wey safe and people fit trust. Make sure say you check the [Building Trustworthy AI Agents](../06-building-trustworthy-agents/README.md) lesson too._
+_**Note:** E important to deploy AI Agents wey dey safe and trustworthy. Check [Building Trustworthy AI Agents](../06-building-trustworthy-agents/README.md) lesson too._
 
 ## Traces and Spans
 
-Tools wey dem use watch how things dey go like [Langfuse](https://langfuse.com/) or [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) dey usually show agent runs as traces and spans.
+Observability tools like [Langfuse](https://langfuse.com/) or [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) usually show agent runs as traces and spans.
 
-- **Trace** na the full work wey agent do from beginning to end (like answering user question).
-- **Spans** na the small steps inside the trace (like calling language model or get data).
+- **Trace** na the complete agent task, from start reach finish (like handling user query).
+- **Spans** na individual steps inside the trace (like calling language model or retrieving data).
 
-![Trace tree in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
+![Trace tree for Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
 <!-- Image URL retained for illustration purposes -->
 
-If no observational tools dey, AI agent fit be like "black box" - you no dey see inside how e dey think or run, so e hard to find wahala or make am better. But if you get observational tools, agents go be like "glass box," wey clear and transparent, and dis one dey important for trust and to make sure dem dey do wetin dem supposed do.
+Without observability, AI agent fit feel like “black box” - e no clear wetin dey happen inside am or how e dey reason, so e hard to find problems or improve performance. With observability, agents become “glass boxes,” wey show wetin dey happen clearly. This transparency dey important to build trust and make sure say dem dey work as dem suppose. 
 
-## Why E Dey Important to Observe for Production Places
+## Why Observability Matter for Production Environments
 
-When AI agents shift go production, e bring new wahala and wetin you go need. Observability no be luxury again but na important power:
+Moving AI agents into production environments bring new challenges and requirements. Observability no be just “nice-to-have” again; e don become important capability:
 
-*   **Debugging and Root-Cause Analysis**: When agent fail or give wahala output, observation tools go give you traces to find where error dey come from. Dis one important especially if agent get plenty LLM calls, tool work, and logic issues.
-*   **Latency and Cost Management**: AI agents use LLMs and other API wey dem dey charge every time dem call or every token. Observability dey help track all these calls so you fit find any wey slow or too costly. E fit help team optimize prompts, choose better models, or change workflow to reduce cost and give better user experience.
-*   **Trust, Safety, and Compliance**: For many work, e important make sure say agents dey behave safely and morally. Observability get audit trail for wetin agent dey do and decide. E fit help find problem like prompt injection, bad content generation, or bad handling of personal info (PII). For example, you fit check traces to know why agent give particular answer or why e use particular tool.
-*   **Continuous Improvement Loops**: Observability data na the base for continuous improvement. If you dey watch how agents perform for real world, team fit find areas to fix, gather data to improve models, and check if changes make better difference. Dis one dey form feedback loop where production info from online evaluation go inform offline tests and improvement, to make agent perform better and better.
+*   **Debugging and Finding the Root Cause**: When agent fail or produce result wey you no expect, observability tools provide traces wey help you find the source of the error. This dey especially important for complex agents wey fit involve plenty LLM calls, tool interactions, and conditional logic.
+*   **Latency and Cost Management**: AI agents often depend on LLMs and other external APIs wey dem dey charge per token or per call. Observability allow you track these calls accurately, and e help identify operations wey dey too slow or cost too much. This allow teams to optimize prompts, choose more efficient models, or redesign workflows to manage operating costs and make sure say users get good experience.
+*   **Trust, Safety, and Compliance**: For plenty applications, e important to make sure say agents dey behave safely and ethically. Observability provide audit trail of agent actions and decisions. You fit use am to detect and reduce problems like prompt injection, generating harmful content, or mishandling personally identifiable information (PII). For example, you fit check traces to understand why agent give one particular response or use one specific tool.
+*   **Continuous Improvement Loops**: Observability data na the foundation for development wey dey improve step by step. When teams monitor how agents dey perform for real world, dem fit find areas wey need improvement, gather data to fine-tune models, and check the effect of changes. This create feedback loop wey production insights from online evaluation dey guide offline experiments and improvements, so agent performance dey better over time.
 
 ## Important Metrics to Track
 
-To watch and understand agent behavior, you must track different metrics and signals. Some metrics fit change based on agent purpose, but some dey important for everybody.
+To monitor and understand how agent dey behave, you suppose track different metrics and signals. The exact metrics fit depend on wetin the agent dey do, but some of dem dey important for everybody.
 
-Here be some common metrics wey observation tools dey watch:
+Here be some of the metrics wey observability tools dey monitor most often:
 
-**Latency:** How fast agent dey answer? If e dey take long, user experience go bad. You suppose measure latency for tasks and for each step by tracing agent runs. For example, if agent dey take 20 seconds to finish all model calls, you fit speed am up by using faster model or run model calls for same time.
+**Latency:** How quick the agent dey respond? Long wait time dey spoil user experience. You suppose measure latency for tasks and individual steps by tracing agent runs. For example, if agent dey take 20 seconds for all model calls, you fit make am faster by using faster model or running model calls at the same time.
 
-**Costs:** How much e cost per run? AI agents use LLM calls wey charge per token or outside APIs. If tools dey use plenty or many prompts, cost go jump. For example, if agent dey call LLM five times for small improvement, you fit check if e worth or if you fit reduce calls or use cheaper model. Real-time monitoring fit also find surprise cost spikes (e.g., bugs wey dey cause too many API calls).
+**Costs:** How much one agent run dey cost? AI agents depend on LLM calls wey dem dey charge per token or external APIs. Frequent tool use or plenty prompts fit make costs rise quickly. For example, if agent call LLM five times to improve quality small, you need check whether the cost worth am or whether you fit reduce the number of calls or use cheaper model. Real-time monitoring fit also help you find unexpected increases (e.g., bugs wey dey cause too many API loops).
 
-**Request Errors:** How many requests agent no succeed? E fit include API wahala or tool calls wey fail. To make agent strong for production, you fit set fallback or retry plans. Like if LLM provider A no dey, you switch go LLM provider B as backup.
+**Request Errors:** How many requests did the agent fail? This fit include API errors or tool calls wey fail. To make your agent stronger against these problems for production, you fit set up backup options or retries. E.g. if LLM provider A no dey work, you fit switch to LLM provider B as backup.
 
-**User Feedback:** Make direct user reviews dey give better info. This fit be clear ratings (👍thumbs up/👎down, ⭐1-5 stars) or written comments. Plenty bad feedback suppose warn you say agent no dey work as e suppose.
+**User Feedback:** Direct user evaluations fit give useful insights. This fit include ratings wey users give directly (👍thumbs-up/👎down, ⭐1-5 stars) or comments wey dem write. If negative feedback dey continue, e suppose alert you because e show say the agent no dey work as e suppose. 
 
-**Implicit User Feedback:** User behavior fit give indirect feedback even if no clear rating. Dis fit be quick rephrasing of question, repeating questions or pressing retry button. For example, if you see say users dey ask same question many times, na sign say agent no dey work as e suppose.
+**Indirect User Feedback:** Wetin users do fit give indirect feedback even when dem no give direct ratings. This fit include asking the question again straightaway, repeating questions, or clicking retry button. E.g. if you see say users dey ask the same question again and again, e show say the agent no dey work as e suppose.
 
-**Accuracy:** How often agent dey produce correct or good outputs? Accuracy mean different things (like correctness for problem-solving, info accuracy, or user satisfaction). The first step be to define wetin success mean for your agent. You fit track accuracy with automated checks, scores, or task completion label. For example, mark traces like "succeeded" or "failed".
+**Accuracy:** How often the agent dey produce correct or useful results? The meaning of accuracy dey vary (e.g., whether e solve problem correctly, retrieve information accurately, or satisfy users). The first step na to define wetin success mean for your agent. You fit track accuracy with automated checks, evaluation scores, or task completion labels. For example, mark traces as “succeeded” or “failed”. 
 
-**Automated Evaluation Metrics:** You fit also set automated evals. For example, use LLM to score agent output like if e helpful, correct, or no. Plenty open source libraries dey to help score different parts of agent. For example, [RAGAS](https://docs.ragas.io/) for RAG agents or [LLM Guard](https://github.com/protectai/llm-guard) to find harmful language or prompt injection.
+**Automated Evaluation Metrics:** You fit also set up automated evals. For example, you fit use LLM to score the agent output, e.g. whether e helpful, accurate, or not. Some open source libraries dey help you score different parts of the agent too. E.g. [RAGAS](https://docs.ragas.io/) for RAG agents or [LLM Guard](https://github.com/protectai/llm-guard) to detect harmful language or prompt injection. 
 
-For real work, combination of these metrics go give best check of AI agent health. For this chapter [example notebook](./code_samples/10-expense_claim-demo.ipynb), we go show you how these metrics dey look for real examples but first, we go learn how typical evaluation process dey.
+For real use, combining these metrics dey give the best way to check the health of AI agent. For this chapter [example notebook](./code_samples/10-expense_claim-demo.ipynb), we go show you how these metrics dey look for real examples, but first, we go learn how normal evaluation workflow dey look.
 
-## Add Instrument for Your Agent
+## Instrument Your Agent
 
-To collect tracing data, you need to add instrument for your code. The aim na to make agent code send traces and metrics wey observability platform fit catch, process, and show.
+To gather tracing data, you go need instrument your code. The goal na to instrument the agent code so e go produce traces and metrics wey observability platform fit collect, process, and show.
 
-**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) don become industry standard for LLM observability. E get APIs, SDKs, and tools wey help make, collect, and export telemetry data.
+**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) don become industry standard for LLM observability. E provide APIs, SDKs, and tools to generate, collect, and export telemetry data. 
 
-Many instrumentation libraries dey wey fit wrap existing agent frameworks and make am easy to export OpenTelemetry spans to observability tools. Microsoft Agent Framework dey integrate with OpenTelemetry naturally. Below na example how to instrument MAF agent:
+Plenty instrumentation libraries dey wrap existing agent frameworks and make am easy to export OpenTelemetry spans to observability tool. Microsoft Agent Framework get native integration with OpenTelemetry. Below na example of how to instrument MAF agent:
 
 ```python
 from agent_framework.observability import get_tracer, get_meter
@@ -81,9 +81,9 @@ with tracer.start_as_current_span("agent_run"):
 
 The [example notebook](./code_samples/10-expense_claim-demo.ipynb) for this chapter go show how to instrument your MAF agent.
 
-**Manual Span Creation:** Even though instrumentation libraries dey good, sometimes you need more detailed or custom info. You fit create spans manually to add your own app logic. More important, you fit add custom attributes (tags or metadata) to spans wey automatic or manual created. These attributes fit include business info, middle calculations, or any context useful for debugging or analysis, like `user_id`, `session_id`, or `model_version`.
+**Manual Span Creation:** Instrumentation libraries dey provide good foundation, but sometimes you go need more detailed or custom information. You fit create spans manually to add custom application logic. More importantly, you fit add custom attributes to enrich spans wey dem create automatically or manually (wey dem also dey call tags or metadata). These attributes fit include business-specific data, intermediate calculations, or any context wey fit help for debugging or analysis, like `user_id`, `session_id`, or `model_version`.
 
-Example how to create traces and spans manually with [Langfuse Python SDK](https://langfuse.com/docs/sdk/python/sdk-v3): 
+Example of how to create traces and spans manually with [Langfuse Python SDK](https://langfuse.com/docs/sdk/python/sdk-v3): 
 
 ```python
 from langfuse import get_client
@@ -97,79 +97,93 @@ span.end()
 
 ## Agent Evaluation
 
-Observability give us metrics, but evaluation na to analyze the data (and do tests) to know how well AI agent dey perform and how to improve am. In other words, after you get those traces and metrics, how you go take judge agent and take decisions?
+Observability give us metrics, but evaluation na the process of analyzing that data (and running tests) to find out how well AI agent dey perform and how to improve am. In other words, after you get those traces and metrics, how you go use dem to judge the agent and make decisions? 
 
-Regular evaluation important because AI agents no dey always act same way and fit change (update or model behavior drift) – without evaluation, you no go sabi if your “smart agent” dey do im work well or if e don worsen.
+Regular evaluation dey important because AI agents often no dey produce the same result every time, and dem fit change (because of updates or changes in model behavior over time) – if you no evaluate, you no go know whether your “smart agent” dey do the job well or whether e don get worse.
 
-Two kinds evaluation dey for AI agents: **online evaluation** and **offline evaluation**. Both dey important and dem dey support each other. We usually start with offline evaluation, e be the minimum step before you deploy any agent.
+Two kinds of evaluation dey for AI agents: **online evaluation** and **offline evaluation**. Both get value, and dem dey support each other. We usually start with offline evaluation because na the minimum step wey you need before deploying any agent.
 
 ### Offline Evaluation
 
-![Dataset items in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
+![Dataset items for Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
 
-Na to evaluate agent for controlled place, usually using test datasets, not live user questions. You use special datasets wey you sabi wetin correct output or proper behavior be, and run your agent on top them.
+This na to evaluate the agent in controlled setting, usually with test datasets, no be live user queries. You use datasets wey people don prepare and where you know the expected result or correct behavior, then run your agent on dem. 
 
-Like if you build math word-problem agent, you fit get [test dataset](https://huggingface.co/datasets/openai/gsm8k) of 100 problems wey answer dey known. Offline evaluation dey usually done for development (fit dey part of CI/CD pipelines) to check improvement or avoid going back. Benefit be say e **repeatable and you go get clear accuracy because you get ground truth**. You fit still simulate user questions and check agent answers with best answers or use automated metrics as we talk before.
+For instance, if you build agent to solve math word problems, you fit get [test dataset](https://huggingface.co/datasets/openai/gsm8k) of 100 problems wey get known answers. People often do offline evaluation during development (and e fit be part of CI/CD pipelines) to check improvements or prevent things from getting worse. The benefit na say e **fit repeat, and you fit get clear accuracy metrics because you know the correct answers**. You fit also simulate user queries and compare the agent responses with ideal answers, or use automated metrics like we describe above. 
 
-Main wahala for offline eval na to make sure test dataset complete and dey fresh – agent fit do well for fixed test set but face different questions for production. So, you suppose dey update test sets with new edge cases and examples wey show real-world. Mixing small “smoke test” cases and bigger evaluation sets dey useful: small ones for quick check, large ones for wide performance check.
+The main challenge with offline eval na to make sure say your test dataset cover enough cases and remain relevant – the agent fit do well on one fixed test set but meet very different queries for production. So, you suppose update test sets with new edge cases and examples wey represent real-world situations​. E dey useful to mix small “smoke test” cases with bigger evaluation sets: small sets for quick checks and bigger ones to measure performance more widely​.
 
 ### Online Evaluation 
 
-![Observability metrics overview](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
+![Overview of observability metrics](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
 
-Na to evaluate agent for live, real-world environment, during real use for production. Online evaluation mean dey watch agent performance for actual user interactions and dey analyze results all the time.
+This na to evaluate the agent in live, real-world environment, that is, while people dey use am for production. Online evaluation involve monitoring how the agent dey perform for real user interactions and analyzing the results continuously. 
 
-For example, you fit track success rates, user satisfaction scores, or other metrics on live traffic. Advantage of online evaluation be say e **catch things wey you no fit guess for lab** – you fit see model drift over time (if agent effectiveness reduce as input style change) and find surprise questions or situations wey no dey test data. E dey show true picture of how agent dey behave for real life.
+For example, you fit track success rates, user satisfaction scores, or other metrics for live traffic. The advantage of online evaluation na say e **show things wey you fit no expect to happen in lab setting** – you fit observe model drift over time (if the agent dey become less effective as input patterns change) and catch unexpected queries or situations wey no dey your test data​. E give you the real picture of how the agent dey behave for actual use. 
 
-Online evaluation dey collect implicit and explicit user feedback as we talk before, and fit run shadow tests or A/B tests (where new agent version dey run alongside old one to compare). Problem be say e fit hard to get reliable labels or scores for live interaction – you fit depend on user feedback or downstream metrics (like if user click result).
+Online evaluation often involve collecting indirect and direct user feedback, as we don discuss, and maybe running shadow tests or/A/B tests (where new version of the agent dey run side by side with the old one for comparison). The challenge na say e fit hard to get reliable labels or scores for live interactions – you fit need depend on user feedback or downstream metrics (like whether user click the result). 
 
-### Combine the two
+### Using the Two Together
 
-Online and offline evaluations no be to oppose; dem dey support each other well. Insight from online monitoring (like new kind of user questions where agent no perform well) fit help add and improve offline test datasets. Agents wey perform well for offline test fit then deploy confidently and monitor for online.
+Online and offline evaluations no dey cancel each other; dem dey work well together. Insights from online monitoring (e.g., new types of user queries wey the agent no dey handle well) fit help improve offline test datasets. On the other hand, you fit deploy agents wey do well in offline tests with more confidence, then monitor dem online. 
 
-Many teams dey follow this loop: 
+In fact, plenty teams dey follow this loop: 
 
-_evaluate offline -> deploy -> monitor online -> collect new failure cases -> add to offline dataset -> fix agent -> repeat_.
+_evaluate offline -> deploy -> monitor online -> collect new cases wey fail -> add dem to offline dataset -> improve agent -> repeat_.
 
-## Common Wahala
+## Common Problems
 
-As you deploy AI agents to production, you fit meet different wahala. Here be some common issues and how to fix dem:
+As you deploy AI agents to production, you fit meet different challenges. Here be some common problems and possible solutions:
 
-| **Issue**    | **Possible Fix**   |
+| **Problem**    | **Possible Solution**   |
 | ------------- | ------------------ |
-| AI Agent no dey do tasks steady | - Improve the prompt wey you dey give AI Agent; make objectives clear.<br>- Find where to divide tasks into small parts and use many agents handle dem. |
-| AI Agent dey do continuous loops  | - Make sure say you get clear conditions to stop process so Agent go know when to stop.<br>- For complex tasks where reasoning and planning dey, use bigger model wey sabi do reasoning better. |
-| AI Agent tool calls no dey perform well   | - Test and check tool output outside agent system.<br>- Improve parameters, prompts, and tool names.  |
-| Multi-Agent system no dey steady | - Improve prompts wey each agent get to make them clear and different from each other.<br>- Build hierarchical system with "routing" or controller agent to decide which agent suppose work. |
+| AI Agent no dey do tasks consistently | - Improve the prompt wey you give the AI Agent; make the objectives clear.<br>- Find out whether dividing tasks into smaller tasks and handling dem with multiple agents fit help. |
+| AI Agent dey enter endless loops  | - Make sure say you set clear conditions for ending, so the Agent go know when to stop the process.<br>- For complex tasks wey need reasoning and planning, use bigger model wey dey specialize in reasoning tasks. |
+| AI Agent tool calls no dey work well   | - Test and check the tool output outside the agent system.<br>- Improve the parameters, prompts, and names wey you define for tools.  |
+| Multi-Agent system no dey perform consistently | - Improve the prompts wey you give each agent to make sure say dem specific and different from each other.<br>- Build hierarchical system wey use “routing” or controller agent to choose the correct agent. |
 
-Plenty of these wahala fit show well if you get observability. Traces and metrics wey we talk before go help you find exactly where for agent workflow the problem occur, making debugging and fix easy and fast.
+You fit find plenty of these problems more easily when observability dey in place. The traces and metrics we discuss earlier dey help show the exact place wey problem dey happen for agent workflow, so debugging and optimization go become much more efficient.
 
-## How to Manage Cost
+## Managing Costs
 
-Here be some ways to manage cost of deploying AI agents for production:
+Here be some ways to manage the cost of deploying AI agents to production:
 
-**Using Smaller Models:** Small Language Models (SLMs) fit well for some agentic use-cases and dem go reduce cost well-well. Like we talk before, to build evaluation system to check performance and compare am with bigger models na the best way to sabi how SLM go perform for your use case. Think say SLMs dey good for easy tasks like intent classification or parameter extraction, make you save bigger models for the wahala reasoning ones.  
+**Use Smaller Models:** Small Language Models (SLMs) fit do well for some agentic use cases and go reduce cost well well. As we don mention before, to build evaluation system wey go determine and compare performance against bigger models na the best way to sabi how well SLM go perform for your use case. Consider using SLMs for simpler tasks like intent classification or parameter extraction, while you reserve bigger models for complex reasoning.
 
-**Using a Router Model:** Another way na to use different models wey get different sizes. You fit use LLM/SLM or serverless function to direct requests based on how e complex reach the correct model. This one go reduce cost and still make sure say performance dey on point for correct tasks. For example, send small small questions go smaller, fast models, and use big expensive ones only for complex reasoning tasks.  
+**Use Router Model:** One similar strategy na to use different models and sizes. You fit use LLM/SLM or serverless function to route requests based on complexity to the models wey fit pass. This one go also help reduce cost and make sure say performance dey right for the right tasks. For example, route simple queries go smaller, faster models, and use expensive big models only for complex reasoning tasks.
 
-**Caching Responses:** To sabi common requests and tasks before dem enter your agentic system na good way to reduce the number of same kind requests. You fit even put flow to check how request take match your cached requests using simple AI models. Dis strategy fit reduce cost gidigba for questions wey dey asked often or common workflows.  
+**Cache Responses:** To identify common requests and tasks, then provide the responses before dem pass through your agentic system, na good way to reduce the number of similar requests. You fit even set up flow to identify how similar request be to the ones wey you don cache, using more basic AI models. This strategy fit reduce cost well well for frequently asked questions or common workflows.
 
-## Make we see how dis work for real life  
+## Make we see how this dey work for practice
 
-For the [example notebook of this section](./code_samples/10-expense_claim-demo.ipynb), we go see examples of how we fit use observability tools take monitor and evaluate our agent.  
+To run the [Foundry evaluation notebook](./code_samples/10-python-agent-framework.ipynb), complete the [course setup](../00-course-setup/README.md#verify-your-setup). The evaluator dey use the same model deployment and no need any external telemetry service.
+
+For the [example notebook of this section](./code_samples/10-expense_claim-demo.ipynb), we go see examples of how we fit use observability tools to monitor and evaluate our agent.
 
 
-### You Get More Questions About AI Agents for Production?  
+### You Get More Questions about AI Agents for Production?
 
-Join the [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) make you meet other learners, join office hours and get your AI Agents questions answer.  
+Join the [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) make you meet other learners, attend office hours, and get answers to your questions about AI Agents.
 
-## Previous Lesson  
+## You ready to launch?
 
-[Metacognition Design Pattern](../09-metacognition/README.md)  
+You don know how to observe agent with traces, spans and metrics, and how to evaluate am offline and online. These ideas dey build on top each other for later lessons, including Lesson 16 about deployment at scale. For another end-to-end course wey bring production practices together for one agent, check:
 
-## Next Lesson  
+**[Build AI Agents From Zero To Production](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** dem design am so you fit follow am in order, using one example: a **Developer Onboarding agent**. E carry that agent go through the full lifecycle:
 
-[Agentic Protocols](../11-agentic-protocols/README.md)  
+- **Design**, then **build** with Microsoft Agent Framework.
+- **Evaluate** inside Microsoft Foundry, using the offline and online evaluation ideas from this lesson.
+- **Deploy** as hosted agent and get am ready for production: governance, memory, a toolbox over MCP, and A2A.
+
+This course introduce production concepts across different lessons, but Zero To Production bring them together for one end-to-end journey with one agent.
+
+## Previous Lesson
+
+[Metacognition Design Pattern](../09-metacognition/README.md)
+
+## Next Lesson
+
+[Agentic Protocols](../11-agentic-protocols/README.md)
 
 ---
 

@@ -1,14 +1,14 @@
-[![Intro to AI Agents](../../../translated_images/da/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
+[![Introduktion til AI-agenter](../../../translated_images/da/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
 
 > _(Klik på billedet ovenfor for at se videoen til denne lektion)_
 
-# Introduktion til AI Agenter og Agentbrugssager
+# Introduktion til AI-agenter og anvendelsesområder for agenter
 
-Velkommen til **AI Agents for Beginners** kurset! Dette kursus giver dig den grundlæggende viden — og ægte fungerende kode — til at begynde at bygge AI Agenter fra bunden.
+Velkommen til kurset **AI-agenter for begyndere**! Dette kursus giver dig den grundlæggende viden — og fungerende kode fra den virkelige verden — så du kan begynde at bygge AI-agenter fra bunden.
 
-Kom og sig hej i <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord Community</a> — det er fyldt med elever og AI-byggere, der er glade for at svare på spørgsmål.
+Kom og sig hej i <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord Community</a> — der er masser af kursister og AI-udviklere, som gerne svarer på spørgsmål.
 
-Før vi går i gang med at bygge, lad os sikre, at vi faktisk forstår, hvad en AI Agent *er*, og hvornår det giver mening at bruge en.
+Før vi går i gang med at bygge, skal vi sikre os, at vi faktisk forstår, hvad en AI-agent *er*, og hvornår det giver mening at bruge en.
 
 ---
 
@@ -16,110 +16,112 @@ Før vi går i gang med at bygge, lad os sikre, at vi faktisk forstår, hvad en 
 
 Denne lektion dækker:
 
-- Hvad AI Agenter er, og de forskellige typer der findes
-- Hvilke slags opgaver AI Agenter er bedst egnet til
-- De centrale byggeklodser, du vil bruge, når du designer en agent-løsning
+- Hvad AI-agenter er, og hvilke forskellige typer der findes
+- Hvilke typer opgaver AI-agenter er bedst egnede til
+- De grundlæggende byggesten, du bruger, når du designer en agentbaseret løsning
 
 ## Læringsmål
 
-Ved slutningen af denne lektion skal du kunne:
+Når du er færdig med denne lektion, bør du kunne:
 
-- Forklare, hvad en AI Agent er, og hvordan den adskiller sig fra en almindelig AI-løsning
-- Vide, hvornår du skal vælge en AI Agent (og hvornår ikke)
-- Skitsere et grundlæggende agent-design for et virkeligt problem
-
----
-
-## Definition af AI Agenter og Typer af AI Agenter
-
-### Hvad er AI Agenter?
-
-Her er en simpel måde at tænke på det:
-
-> **AI Agenter er systemer, der lader Store Sprogmodeller (LLMs) faktisk *gøre ting* — ved at give dem værktøjer og viden til at handle på verden, ikke bare svare på anmodninger.**
-
-Lad os pakke det lidt ud:
-
-- **System** — En AI Agent er ikke bare én ting. Det er en samling af dele, der arbejder sammen. I sin kerne har hver agent tre dele:
-  - **Miljø** — Det rum agenten arbejder i. For en rejsebookingsagent ville dette være selve bookingplatformen.
-  - **Sensorer** — Hvordan agenten læser den aktuelle tilstand i sit miljø. Vores rejseagent kunne tjekke hoteltilgængelighed eller flypriser.
-  - **Aktuatorer** — Hvordan agenten handler. Rejseagenten kunne booke et værelse, sende en bekræftelse eller annullere en reservation.
-
-![What Are AI Agents?](../../../translated_images/da/what-are-ai-agents.1ec8c4d548af601a.webp)
-
-- **Store Sprogmodeller** — Agenter eksisterede før LLMs, men LLMs er det, der gør moderne agenter så kraftfulde. De kan forstå naturligt sprog, ræsonnere om kontekst og omdanne en vag brugerforespørgsel til en konkret handlingsplan.
-
-- **Udføre Handlinger** — Uden et agentsystem genererer en LLM bare tekst. Inden for et agentsystem kan LLM faktisk *udføre* trin — søge i en database, kalde et API, sende en besked.
-
-- **Adgang til Værktøjer** — Hvilke værktøjer agenten kan bruge afhænger af (1) det miljø, den kører i, og (2) hvad udvikleren har valgt at give den. En rejseagent kan måske søge efter flyrejser, men ikke redigere kundedata — det handler om, hvad du forbinder.
-
-- **Hukommelse + Viden** — Agenter kan have korttidshukommelse (den aktuelle samtale) og langtidshukommelse (en kundedatabase, tidligere interaktioner). Rejseagenten kan "huske", at du foretrækker vinduessæder.
+- Forklare, hvad en AI-agent er, og hvordan den adskiller sig fra en almindelig AI-løsning
+- Vide, hvornår du skal vælge en AI-agent (og hvornår du ikke skal)
+- Skitsere et grundlæggende design af en agentbaseret løsning på et problem fra den virkelige verden
 
 ---
 
-### De Forskellige Typer af AI Agenter
+## Definition af AI-agenter og typer af AI-agenter
 
-Ikke alle agenter er bygget på samme måde. Her er en oversigt over hovedtyperne, med en rejsebookingsagent som eksempel:
+### Hvad er AI-agenter?
 
-| **Agenttype** | **Hvad Den Gør** | **Rejseagent Eksempel** |
+Her er en enkel måde at tænke på det:
+
+> **AI-agenter er systemer, der gør det muligt for store sprogmodeller (LLM'er) faktisk at *gøre ting* — ved at give dem værktøjer og viden, så de kan handle i verden i stedet for blot at svare på prompts.**
+
+Lad os udfolde det lidt:
+
+- **System** — En AI-agent er ikke bare én ting. Den består af flere dele, der arbejder sammen. Grundlæggende har enhver agent tre komponenter:
+  - **Miljø** — Det rum, agenten arbejder i. For en agent til rejsebestilling er det selve bookingplatformen.
+  - **Sensorer** — Sådan aflæser agenten miljøets aktuelle tilstand. Vores rejseagent kan tjekke hoteltilgængelighed eller flypriser.
+  - **Aktuatorer** — Sådan handler agenten. Rejseagenten kan booke et værelse, sende en bekræftelse eller annullere en reservation.
+
+![Hvad er AI-agenter?](../../../translated_images/da/what-are-ai-agents.1ec8c4d548af601a.webp)
+
+- **Store sprogmodeller** — Agenter fandtes før LLM'er, men LLM'er er det, der gør moderne agenter så kraftfulde. De kan forstå naturligt sprog, ræsonnere om konteksten og omdanne en vag brugerforespørgsel til en konkret handlingsplan.
+
+- **Udføre handlinger** — Uden et agentsystem genererer en LLM blot tekst. I et agentsystem kan LLM'en faktisk *udføre* trin — søge i en database, kalde en API, sende en besked.
+
+- **Adgang til værktøjer** — Hvilke værktøjer agenten kan bruge, afhænger af (1) det miljø, den kører i, og (2) hvad udvikleren har valgt at give den. En rejseagent kan måske søge efter flyrejser, men ikke redigere kundeoplysninger — det hele afhænger af, hvad du kobler sammen.
+
+- **Hukommelse + viden** — Agenter kan have korttidshukommelse (den aktuelle samtale) og langtidshukommelse (en kundedatabase, tidligere interaktioner). Rejseagenten kan måske "huske", at du foretrækker vinduespladser.
+
+---
+
+### De forskellige typer AI-agenter
+
+Agenter er ikke alle bygget ens. Her er en oversigt over hovedtyperne med en rejsebestillingsagent som gennemgående eksempel:
+
+| **Agenttype** | **Hvad den gør** | **Eksempel på rejseagent** |
 |---|---|---|
-| **Simple Refleksagenter** | Følger hårdkodede regler — ingen hukommelse, ingen planlægning. | Ser en klageemail → videresender den til kundeservice. Det er det. |
-| **Modelbaserede Refleksagenter** | Har en intern model af verden og opdaterer den, når ting ændrer sig. | Følger historiske flypriser og markerer ruter, der pludselig er dyre. |
-| **Målorienterede Agenter** | Har et mål for øje og finder ud af, hvordan det nås trin for trin. | Booker en hel rejse (fly, bil, hotel) med udgangspunkt i din nuværende lokation for at få dig til destinationen. |
-| **Nyttebaserede Agenter** | Finder ikke bare *en* løsning — finder den *bedste* ved at veje fordele og ulemper. | Balancerer pris mod bekvemmelighed for at finde den rejse, der scorer højest for dine præferencer. |
-| **Lærende Agenter** | Bliver bedre over tid ved at lære fra feedback. | Justerer fremtidige bookingforslag baseret på efter-rejse undersøgelsesresultater. |
-| **Hierarkiske Agenter** | En agent på højere niveau opdeler arbejdet i delopgaver og delegerer til lavere niveau agenter. | En "annuller rejse" anmodning opdeles i: annuller fly, annuller hotel, annuller biludlejning — hver håndteres af en underagent. |
-| **Multi-Agent Systemer (MAS)** | Flere uafhængige agenter arbejder sammen (eller konkurrerer). | Samarbejdende: separate agenter håndterer hoteller, fly og underholdning. Konkurrerende: flere agenter konkurrerer om at fylde hotelværelser til bedste pris. |
+| **Simple refleksagenter** | Følger hårdkodede regler — ingen hukommelse, ingen planlægning. | Modtager en klagemail → videresender den til kundeservice. Ikke andet. |
+| **Modelbaserede refleksagenter** | Holder en intern model af verden og opdaterer den, når tingene ændrer sig. | Følger historiske flypriser og markerer ruter, der pludselig er dyre. |
+| **Målbaserede agenter** | Har et mål for øje og finder ud af, hvordan det nås trin for trin. | Bestiller en hel rejse (fly, bil, hotel) fra din nuværende placering, så du kommer frem til din destination. |
+| **Nyttebaserede agenter** | Finder ikke bare *en* løsning — men den *bedste* ved at afveje kompromiser. | Afvejer pris og bekvemmelighed for at finde den rejse, der scorer højest ud fra dine præferencer. |
+| **Lærende agenter** | Bliver bedre med tiden ved at lære af feedback. | Tilpasser fremtidige bookinganbefalinger ud fra resultaterne af spørgeskemaer efter rejsen. |
+| **Hierarkiske agenter** | En agent på højt niveau opdeler arbejdet i delopgaver og uddelegerer dem til agenter på lavere niveau. | En anmodning om at "annullere rejse" opdeles i: annullér fly, annullér hotel, annullér billeje — hver opgave håndteres af en underagent. |
+| **Multiagentsystemer (MAS)** | Flere uafhængige agenter arbejder sammen (eller konkurrerer). | Samarbejde: separate agenter håndterer hoteller, fly og underholdning. Konkurrence: flere agenter konkurrerer om at fylde hotelværelser til den bedste pris. |
+
+Microsoft-platforme klassificerer også agenter efter, hvem der styrer orkestreringen — logikken, der afgør, hvilket trin der sker som det næste. Disse platformvalg er adskilt fra de adfærdsbaserede typer ovenfor: din rejseassistent kan bruge Microsofts orkestrering eller din egen kode. Sammenlign mulighederne i [Microsofts agenttyper kort fortalt i lektion 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance).
 
 ---
 
-## Hvornår Man Skal Bruge AI Agenter
+## Hvornår skal man bruge AI-agenter?
 
-Bare fordi du *kan* bruge en AI Agent, betyder det ikke, at du altid *skal*. Her er situationerne, hvor agenter virkelig skinner:
+Bare fordi du *kan* bruge en AI-agent, betyder det ikke, at du altid *bør*. Her er de situationer, hvor agenter virkelig gør en forskel:
 
-![Hvornår man bruger AI Agenter?](../../../translated_images/da/when-to-use-ai-agents.54becb3bed74a479.webp)
+![Hvornår skal man bruge AI-agenter?](../../../translated_images/da/when-to-use-ai-agents.54becb3bed74a479.webp)
 
-- **Åbne Problemer** — Når trinnene til at løse et problem ikke kan forprogrammeres. Du har brug for, at LLM dynamisk finder vejen.
-- **Flere Trin Processer** — Opgaver, der kræver brug af værktøjer over flere omgange, ikke bare et enkelt opslag eller generering.
-- **Forbedring Over Tid** — Når du vil have systemet til at blive klogere baseret på brugerfeedback eller miljømæssige signaler.
+- **Åbne problemer** — Når trinnene til at løse et problem ikke kan forudprogrammeres. Du har brug for, at LLM'en finder vejen dynamisk.
+- **Processer med flere trin** — Opgaver, der kræver brug af værktøjer over flere trin, ikke kun et enkelt opslag eller en enkelt generering.
+- **Forbedring over tid** — Når du ønsker, at systemet bliver mere intelligent på baggrund af brugerfeedback eller signaler fra miljøet.
 
-Vi vil gå mere i dybden om, hvornår (og hvornår *ikke*) man skal bruge AI Agenter i **Building Trustworthy AI Agents** lektionen senere i kurset.
+Vi går mere i dybden med, hvornår man skal (og *ikke* skal) bruge AI-agenter i lektionen **Opbygning af pålidelige AI-agenter** senere i kurset.
 
 ---
 
-## Grundlæggende Agentløsninger
+## Grundlæggende om agentbaserede løsninger
 
-### Agentudvikling
+### Udvikling af agenter
 
-Det første du gør, når du bygger en agent, er at definere *hvad den kan gøre* — dens værktøjer, handlinger og adfærd.
+Det første, du gør, når du bygger en agent, er at definere *hvad den kan gøre* — dens værktøjer, handlinger og adfærd.
 
-I dette kursus bruger vi **Microsoft Foundry Agent Service** som vores hovedplatform. Den understøtter:
+I dette kursus bruger vi **Microsoft Foundry Agent Service** som vores primære platform. Den understøtter:
 
 - Modeller fra udbydere som OpenAI, Mistral og Meta (Llama)
 - Licenserede data fra udbydere som Tripadvisor
-- Standardiserede OpenAPI 3.0 værktøjsdefinitioner
+- Standardiserede OpenAPI 3.0-værktøjsdefinitioner
 
-### Agentiske Mønstre
+### Agentbaserede mønstre
 
-Du kommunikerer med LLMs gennem prompts. Med agenter kan du ikke altid håndskrive hver prompt manuelt — agenten skal udføre handlinger over mange trin. Det er her **Agentiske Mønstre** kommer ind. Det er genanvendelige strategier til at prompt og orkestrere LLMs på en mere skalerbar, pålidelig måde.
+Du kommunikerer med LLM'er gennem prompts. Med agenter kan du ikke altid udforme hver prompt manuelt — agenten skal kunne handle over mange trin. Det er her, **agentbaserede mønstre** kommer ind i billedet. De er genanvendelige strategier til at prompte og orkestrere LLM'er på en mere skalerbar og pålidelig måde.
 
-Dette kursus er struktureret omkring de mest almindelige og nyttige agentiske mønstre.
+Dette kursus er bygget op omkring de mest almindelige og nyttige agentbaserede mønstre.
 
-### Agentiske Frameworks
+### Agentbaserede frameworks
 
-Agentiske Frameworks giver udviklere færdiglavede skabeloner, værktøjer og infrastruktur til at bygge agenter. De gør det nemmere at:
+Agentbaserede frameworks giver udviklere færdige skabeloner, værktøjer og infrastruktur til at bygge agenter. De gør det nemmere at:
 
-- Forbinde værktøjer og kapaciteter
-- Observere hvad agenten gør (og fejlfinde når noget går galt)
-- Samarbejde mellem flere agenter
+- Koble værktøjer og funktioner sammen
+- Observere, hvad agenten foretager sig (og fejlfinde, når noget går galt)
+- Samarbejde på tværs af flere agenter
 
-I dette kursus fokuserer vi på **Microsoft Agent Framework (MAF)** til at bygge produktionsklare agenter.
+I dette kursus fokuserer vi på **Microsoft Agent Framework (MAF)** til at bygge agenter, der er klar til produktion.
 
 ---
 
 ## Kodeeksempler
 
-Klar til at se det i aktion? Her er kodeeksemplerne til denne lektion:
+Før du kører Python-notebooken, skal du gennemføre [kursusopsætningen og loginkontrollerne](../00-course-setup/README.md#verify-your-setup). En personlig Microsoft-konto med adgang til Foundry-projektet er tilstrækkelig.
 
 - 🐍 Python: [Agent Framework](./code_samples/01-python-agent-framework.ipynb)
 - 🔷 .NET: [Agent Framework](./code_samples/01-dotnet-agent-framework.md)
@@ -128,24 +130,24 @@ Klar til at se det i aktion? Her er kodeeksemplerne til denne lektion:
 
 ## Har du spørgsmål?
 
-Deltag i [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) for at forbinde med andre elever, deltage i kontortimer og få svar på dine AI Agent spørgsmål fra fællesskabet.
+Deltag i [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) for at komme i kontakt med andre kursister, deltage i spørgetimer og få svar på dine spørgsmål om AI-agenter fra fællesskabet.
 
 
 ---
 
-## Røgs-test af denne Agent (Valgfrit)
+## Røgs test af denne agent (valgfrit)
 
-Når du lærer at deployere agenter i [Lesson 16](../16-deploying-scalable-agents/README.md), kan du tilføje en hurtig post-deploy sundhedskontrol for denne lektions `TravelAgent` med den færdiglavede katalog [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json). Se [`tests/README.md`](../tests/README.md) for hvordan du kører den.
+Når du har lært at udrulle agenter i [lektion 16](../16-deploying-scalable-agents/README.md), kan du tilføje et hurtigt sundhedstjek efter udrulningen af denne lektions `TravelAgent` med det færdige katalog [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json). Se [`tests/README.md`](../tests/README.md) for at få oplysninger om, hvordan du kører det.
 
 ---
 
-## Forrige Lektion
+## Forrige lektion
 
-[Course Setup](../00-course-setup/README.md)
+[Kursusopsætning](../00-course-setup/README.md)
 
-## Næste Lektion
+## Næste lektion
 
-[Exploring Agentic Frameworks](../02-explore-agentic-frameworks/README.md)
+[Udforskning af agentbaserede frameworks](../02-explore-agentic-frameworks/README.md)
 
 ---
 

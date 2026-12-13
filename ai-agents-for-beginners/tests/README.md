@@ -1,5 +1,17 @@
 # Agent Smoke Tests
 
+## Notebook runner regression checks
+
+Run `python -m unittest discover -s tests -p test_validate_notebooks.py` with
+PowerShell (`pwsh`) on PATH. These offline checks use a stub interpreter and
+temporary notebooks; they do not execute notebook cells, use Azure credentials,
+or require course dependencies. They verify that execution requires explicit
+trust and selection, while `-List` never starts Python. Live notebook execution
+is separate and requires reviewing the runner and selected notebooks first; see
+the [validation guide](../.agents/skills/testing-course-samples/SKILL.md).
+
+## Hosted agent smoke tests
+
 This folder holds **smoke-test catalogs** for the agents you build in the course.
 A smoke test is a cheap, fast check that a **deployed Microsoft Foundry hosted
 agent** is reachable, responding, and following its most basic prompt
@@ -18,7 +30,9 @@ workflow.
    **Foundry project endpoint**.
 2. Add these repository secrets (Settings → Secrets and variables → Actions):
    `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. The federated
-   identity needs the **Azure AI User** role at **Foundry project scope**.
+   identity only invokes the deployed agent; assign **Foundry Agent Consumer**
+   at agent scope, or at project scope if it tests several agents. It does not
+   need the developer's **Foundry User** role. See [Foundry RBAC](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry).
 3. From the **Actions** tab, run **Smoke-test hosted agents** and choose the
    `tests_file` for the lesson, then supply the matching `agent_name` and
    `project_endpoint`.

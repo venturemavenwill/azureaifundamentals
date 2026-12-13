@@ -71,6 +71,8 @@ Not all agents are built the same. Here's a breakdown of the main types, using a
 | **Hierarchical Agents** | A high-level agent breaks work into subtasks and delegates to lower-level agents. | A "cancel trip" request gets split into: cancel flight, cancel hotel, cancel car rental — each handled by a sub-agent. |
 | **Multi-Agent Systems (MAS)** | Multiple independent agents working together (or competing). | Cooperative: separate agents handle hotels, flights, and entertainment. Competitive: multiple agents compete to fill hotel rooms at the best price. |
 
+Microsoft platforms also classify agents by who runs the orchestration — the logic that decides which step happens next. These platform choices are separate from the behavior-based types above: your travel assistant could use Microsoft's orchestration or your own code. Compare the options in [Microsoft agent types at a glance in Lesson 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance).
+
 ---
 
 ## When to Use AI Agents
@@ -119,7 +121,7 @@ In this course, we focus on the **Microsoft Agent Framework (MAF)** for building
 
 ## Code Samples
 
-Ready to see it in action? Here are the code samples for this lesson:
+Before running the Python notebook, complete the [course setup and sign-in checks](../00-course-setup/README.md#verify-your-setup). A personal Microsoft account with access to the Foundry project is sufficient.
 
 - 🐍 Python: [Agent Framework](./code_samples/01-python-agent-framework.ipynb)
 - 🔷 .NET: [Agent Framework](./code_samples/01-dotnet-agent-framework.md)

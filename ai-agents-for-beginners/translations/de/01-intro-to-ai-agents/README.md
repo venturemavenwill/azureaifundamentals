@@ -1,14 +1,14 @@
 [![Einführung in KI-Agenten](../../../translated_images/de/lesson-1-thumbnail.d21b2c34b32d35bb.webp)](https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D)
 
-> _(Klicke auf das obige Bild, um das Video zu dieser Lektion anzusehen)_
+> _(Klicke auf das Bild oben, um das Video zu dieser Lektion anzusehen)_
 
-# Einführung in KI-Agenten und Anwendungsfälle von Agenten
+# Einführung in KI-Agenten und Anwendungsfälle für Agenten
 
-Willkommen zum Kurs **KI-Agenten für Anfänger**! Dieser Kurs vermittelt dir das grundlegende Wissen — und echten funktionierenden Code — um von Grund auf KI-Agenten zu bauen.
+Willkommen zum Kurs **KI-Agenten für Einsteiger**! Dieser Kurs vermittelt dir die grundlegenden Kenntnisse — und echten, funktionierenden Code —, mit denen du KI-Agenten von Grund auf entwickeln kannst.
 
-Sag gern Hallo in der <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord Community</a> — dort tummeln sich Lernende und KI-Entwickler, die gerne Fragen beantworten.
+Komm vorbei und sag Hallo in der <a href="https://discord.gg/kzRShWzttr" target="_blank">Azure AI Discord Community</a> — dort findest du viele Lernende und KI-Entwickler, die gerne Fragen beantworten.
 
-Bevor wir mit dem Bauen beginnen, stellen wir sicher, dass wir wirklich verstehen, was ein KI-Agent *ist* und wann es Sinn macht, einen zu verwenden.
+Bevor wir mit der Entwicklung loslegen, sollten wir sicherstellen, dass wir verstehen, was ein KI-Agent *ist* und wann es sinnvoll ist, einen einzusetzen.
 
 ---
 
@@ -16,17 +16,17 @@ Bevor wir mit dem Bauen beginnen, stellen wir sicher, dass wir wirklich verstehe
 
 Diese Lektion behandelt:
 
-- Was KI-Agenten sind und welche verschiedenen Typen es gibt
-- Für welche Aufgaben KI-Agenten am besten geeignet sind
-- Die zentralen Bausteine, die du beim Entwerfen einer Agentenlösung verwendest
+- Was KI-Agenten sind und welche verschiedenen Arten es gibt
+- Für welche Arten von Aufgaben sich KI-Agenten am besten eignen
+- Die grundlegenden Bausteine, die du beim Entwurf einer agentischen Lösung verwenden wirst
 
 ## Lernziele
 
-Am Ende dieser Lektion solltest du:
+Am Ende dieser Lektion solltest du Folgendes können:
 
-- Erklären können, was ein KI-Agent ist und wie er sich von einer regulären KI-Lösung unterscheidet
-- Wissen, wann man zu einem KI-Agenten greift (und wann nicht)
-- Einen einfachen Entwurf einer agentenbasierten Lösung für ein reales Problem skizzieren können
+- Erklären, was ein KI-Agent ist und wie er sich von einer regulären KI-Lösung unterscheidet
+- Wissen, wann du einen KI-Agenten einsetzen solltest (und wann nicht)
+- Einen grundlegenden Entwurf für eine agentische Lösung zu einem realen Problem skizzieren
 
 ---
 
@@ -34,92 +34,94 @@ Am Ende dieser Lektion solltest du:
 
 ### Was sind KI-Agenten?
 
-So kannst du dir das einfach vorstellen:
+Eine einfache Erklärung:
 
-> **KI-Agenten sind Systeme, die es großen Sprachmodellen (LLMs) ermöglichen, *aktiv zu handeln* — indem sie ihnen Werkzeuge und Wissen bereitstellen, um auf die Welt einzuwirken, statt nur Eingaben zu beantworten.**
+> **KI-Agenten sind Systeme, mit denen Large Language Models (LLMs) tatsächlich *Dinge tun* können — indem sie ihnen Werkzeuge und Wissen an die Hand geben, um in der Welt zu handeln, statt nur auf Prompts zu reagieren.**
 
-Schauen wir uns das etwas genauer an:
+Sehen wir uns das etwas genauer an:
 
-- **System** — Ein KI-Agent ist nicht nur eine Sache. Es ist eine Sammlung von Teilen, die zusammenarbeiten. Im Kern hat jeder Agent drei Komponenten:
-  - **Umgebung** — Der Bereich, in dem der Agent arbeitet. Für einen Reisebuchungsagenten wäre das die Buchungsplattform selbst.
-  - **Sensoren** — Wie der Agent den aktuellen Zustand seiner Umgebung liest. Unser Reiseagent könnte die Verfügbarkeit von Hotels oder Flugpreisen prüfen.
-  - **Aktuatoren** — Wie der Agent handelt. Der Reiseagent könnte ein Zimmer buchen, eine Bestätigung senden oder eine Reservierung stornieren.
+- **System** — Ein KI-Agent ist nicht nur eine einzelne Komponente. Er besteht aus mehreren Komponenten, die zusammenarbeiten. Im Kern hat jeder Agent drei Bestandteile:
+  - **Umgebung** — Der Bereich, in dem der Agent arbeitet. Bei einem Reisebuchungsagenten wäre das die Buchungsplattform selbst.
+  - **Sensoren** — So erfasst der Agent den aktuellen Zustand seiner Umgebung. Unser Reiseagent könnte die Verfügbarkeit von Hotels oder Flugpreise überprüfen.
+  - **Aktoren** — So führt der Agent Aktionen aus. Der Reiseagent könnte ein Zimmer buchen, eine Bestätigung senden oder eine Reservierung stornieren.
 
 ![Was sind KI-Agenten?](../../../translated_images/de/what-are-ai-agents.1ec8c4d548af601a.webp)
 
-- **Große Sprachmodelle (LLMs)** — Agenten gab es auch vor LLMs, aber die heutigen LLMs machen Agenten viel leistungsfähiger. Sie verstehen natürliche Sprache, können Kontext erfassen und eine vage Benutzeranfrage in einen konkreten Handlungsplan umwandeln.
+- **Large Language Models** — Agenten gab es bereits vor LLMs, aber LLMs machen moderne Agenten so leistungsfähig. Sie können natürliche Sprache verstehen, den Kontext berücksichtigen und eine vage Anfrage eines Nutzers in einen konkreten Handlungsplan umsetzen.
 
-- **Handlungen ausführen** — Ohne Agentensystem generiert ein LLM nur Text. Innerhalb eines Agentensystems kann das LLM tatsächlich *Schritte ausführen* — Datenbanken durchsuchen, APIs anrufen, Nachrichten senden.
+- **Aktionen ausführen** — Ohne ein Agentensystem erzeugt ein LLM lediglich Text. Innerhalb eines Agentensystems kann das LLM tatsächlich Schritte *ausführen* — eine Datenbank durchsuchen, eine API aufrufen oder eine Nachricht senden.
 
-- **Zugriff auf Werkzeuge** — Welche Werkzeuge der Agent nutzen kann, hängt ab von (1) der Umgebung, in der er läuft und (2) was der Entwickler ihm zur Verfügung stellt. Ein Reiseagent kann vielleicht Flüge suchen, aber Kundendaten nicht bearbeiten — es kommt darauf an, was du einbindest.
+- **Zugriff auf Werkzeuge** — Welche Werkzeuge der Agent verwenden kann, hängt davon ab, (1) in welcher Umgebung er ausgeführt wird und (2) welche Werkzeuge der Entwickler ihm zur Verfügung gestellt hat. Ein Reiseagent kann möglicherweise Flüge suchen, aber keine Kundendatensätze bearbeiten — entscheidend ist, was du einrichtest.
 
-- **Gedächtnis + Wissen** — Agenten können kurzfristiges Gedächtnis haben (das aktuelle Gespräch) und langfristiges Gedächtnis (Kundendatenbank, vergangene Interaktionen). Der Reiseagent könnte sich „merken“, dass du Fensterplätze bevorzugst.
+- **Speicher + Wissen** — Agenten können über ein Kurzzeitgedächtnis (die aktuelle Unterhaltung) und ein Langzeitgedächtnis (eine Kundendatenbank, frühere Interaktionen) verfügen. Der Reiseagent könnte sich „merken“, dass du Fensterplätze bevorzugst.
 
 ---
 
 ### Die verschiedenen Arten von KI-Agenten
 
-Nicht alle Agenten sind gleich aufgebaut. Hier eine Übersicht der Haupttypen, mit einem Reisebuchungsagenten als Beispiel:
+Nicht alle Agenten sind gleich aufgebaut. Hier ist eine Übersicht über die wichtigsten Arten am Beispiel eines Reisebuchungsagenten:
 
-| **Agenten-Typ** | **Was er macht** | **Beispiel Reiseagent** |
+| **Agententyp** | **Was er tut** | **Beispiel für einen Reiseagenten** |
 |---|---|---|
-| **Einfache Reflexagenten** | Befolgt fest programmierte Regeln — kein Gedächtnis, keine Planung. | Sieht eine Beschwerde-Mail → leitet sie an den Kundenservice weiter. Mehr nicht. |
-| **Modellbasierte Reflexagenten** | Führt ein internes Modell der Welt und aktualisiert es bei Änderungen. | Verfolgt historische Flugpreise und markiert Routen, die plötzlich teuer sind. |
-| **Zielorientierte Agenten** | Hat ein definiertes Ziel und findet Schritt für Schritt den Weg dorthin. | Bucht eine komplette Reise (Flug, Auto, Hotel) von deinem aktuellen Standort zum Zielort. |
-| **Nutzenbasierte Agenten** | Findet nicht nur *eine* Lösung, sondern die *beste*, indem es Abwägungen trifft. | Balanciert Kosten gegen Bequemlichkeit, um die Reise mit dem besten Ergebnis für deine Präferenzen zu finden. |
-| **Lernende Agenten** | Verbessert sich mit der Zeit durch Feedback. | Passt zukünftige Buchungsempfehlungen basierend auf Umfragen nach der Reise an. |
-| **Hierarchische Agenten** | Ein Agent auf hoher Ebene teilt Aufgaben in Unteraufgaben und delegiert an niedrigere Agenten. | Eine Anfrage „Reise stornieren“ wird aufgeteilt in: Flug stornieren, Hotel stornieren, Mietwagen stornieren — jede Aufgabe von einem Unter-Agenten erledigt. |
-| **Multi-Agenten-Systeme (MAS)** | Mehrere unabhängige Agenten, die zusammenarbeiten (oder konkurrieren). | Kooperation: verschiedene Agenten kümmern sich um Hotels, Flüge und Unterhaltung. Wettbewerb: mehrere Agenten konkurrieren, um Hotelzimmer zum besten Preis zu füllen. |
+| **Einfache Reflexagenten** | Befolgen fest programmierte Regeln — ohne Gedächtnis und ohne Planung. | Erhält eine Beschwerde per E-Mail → leitet sie an den Kundendienst weiter. Mehr nicht. |
+| **Modellbasierte Reflexagenten** | Führen ein internes Modell der Welt und aktualisieren es, wenn sich Dinge ändern. | Verfolgt historische Flugpreise und markiert Strecken, die plötzlich teuer sind. |
+| **Zielbasierte Agenten** | Haben ein Ziel vor Augen und finden Schritt für Schritt heraus, wie sie es erreichen. | Bucht eine komplette Reise (Flüge, Mietwagen, Hotel) von deinem aktuellen Standort aus, damit du dein Ziel erreichst. |
+| **Nutzenbasierte Agenten** | Finden nicht einfach *eine* Lösung, sondern die *beste*, indem sie verschiedene Abwägungen berücksichtigen. | Wägen Kosten und Komfort gegeneinander ab, um die Reise zu finden, die deinen Präferenzen am besten entspricht. |
+| **Lernende Agenten** | Werden mit der Zeit besser, indem sie aus Feedback lernen. | Passen zukünftige Buchungsempfehlungen anhand der Ergebnisse von Umfragen nach der Reise an. |
+| **Hierarchische Agenten** | Ein übergeordneter Agent zerlegt die Arbeit in Teilaufgaben und delegiert sie an untergeordnete Agenten. | Eine Anfrage zur Stornierung einer Reise wird aufgeteilt in: Flug stornieren, Hotel stornieren, Mietwagen stornieren — jeweils durch einen Unteragenten bearbeitet. |
+| **Multi-Agenten-Systeme (MAS)** | Mehrere unabhängige Agenten arbeiten zusammen (oder konkurrieren miteinander). | Zusammenarbeit: Separate Agenten kümmern sich um Hotels, Flüge und Unterhaltung. Wettbewerb: Mehrere Agenten konkurrieren darum, Hotelzimmer zum besten Preis zu buchen. |
+
+Microsoft-Plattformen klassifizieren Agenten auch danach, wer die Orchestrierung übernimmt — also die Logik, die entscheidet, welcher Schritt als Nächstes erfolgt. Diese Plattformoptionen sind unabhängig von den oben genannten, verhaltensbasierten Typen: Dein Reiseassistent könnte die Orchestrierung von Microsoft oder deinen eigenen Code verwenden. Vergleiche die Optionen unter [Microsoft-Agententypen auf einen Blick in Lektion 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance).
 
 ---
 
-## Wann KI-Agenten einsetzen
+## Wann KI-Agenten eingesetzt werden sollten
 
-Nur weil du *kannst*, heißt das nicht, dass du immer *solltest*. Hier sind die Situationen, in denen Agenten wirklich ihre Stärken ausspielen:
+Nur weil du einen KI-Agenten einsetzen *kannst*, heißt das nicht, dass du es immer *solltest*. In den folgenden Situationen spielen Agenten ihre Stärken besonders aus:
 
 ![Wann KI-Agenten einsetzen?](../../../translated_images/de/when-to-use-ai-agents.54becb3bed74a479.webp)
 
-- **Offene Probleme** — Wenn die Schritte zur Problemlösung nicht vorprogrammiert werden können. Du brauchst, dass das LLM den Weg dynamisch findet.
-- **Mehrstufige Prozesse** — Aufgaben, die über mehrere Schritte hinweg Werkzeuge nutzen, nicht nur eine einfache Abfrage oder Textgenerierung.
-- **Verbesserung über Zeit** — Wenn das System smarter werden soll, basierend auf Nutzerfeedback oder Umweltinformationen.
+- **Offene Probleme** — Wenn sich die Lösungsschritte nicht im Voraus programmieren lassen. Das LLM muss den Lösungsweg dynamisch bestimmen.
+- **Mehrstufige Prozesse** — Aufgaben, bei denen über mehrere Interaktionen hinweg Werkzeuge verwendet werden müssen, statt nur eine einzelne Abfrage oder Generierung durchzuführen.
+- **Verbesserung im Laufe der Zeit** — Wenn das System auf Grundlage von Nutzerfeedback oder Umweltsignalen intelligenter werden soll.
 
-Später im Kurs in der Lektion **Vertrauenswürdige KI-Agenten bauen** gehen wir noch genauer darauf ein, wann (und wann *nicht*) man KI-Agenten einsetzen sollte.
+In der Lektion **Vertrauenswürdige KI-Agenten entwickeln** später im Kurs gehen wir genauer darauf ein, wann (und wann *nicht*) KI-Agenten eingesetzt werden sollten.
 
 ---
 
-## Grundlagen agentenbasierter Lösungen
+## Grundlagen agentischer Lösungen
 
 ### Agentenentwicklung
 
-Das Erste, was du beim Bau eines Agenten machst, ist zu definieren, *was er tun kann* — seine Werkzeuge, Aktionen und Verhaltensweisen.
+Als Erstes legst du bei der Entwicklung eines Agenten fest, *was er tun kann* — seine Werkzeuge, Aktionen und Verhaltensweisen.
 
-In diesem Kurs nutzen wir den **Microsoft Foundry Agent Service** als Hauptplattform. Er unterstützt:
+In diesem Kurs verwenden wir den **Microsoft Foundry Agent Service** als unsere Hauptplattform. Er unterstützt:
 
 - Modelle von Anbietern wie OpenAI, Mistral und Meta (Llama)
 - Lizenzierte Daten von Anbietern wie Tripadvisor
-- Standardisierte OpenAPI 3.0 Werkzeugdefinitionen
+- Standardisierte OpenAPI-3.0-Werkzeugdefinitionen
 
-### Agenten-Muster
+### Agentische Muster
 
-Du kommunizierst mit LLMs über Prompts. Bei Agenten kannst du nicht immer jeden Prompt per Hand anfertigen — der Agent muss über viele Schritte hinweg handeln. Hier kommen **Agenten-Muster** ins Spiel. Das sind wiederverwendbare Strategien, um LLMs auf skalierbare und verlässliche Weise zu steuern und zu orchestrieren.
+Du kommunizierst mit LLMs über Prompts. Bei Agenten kannst du nicht immer jeden Prompt manuell formulieren — der Agent muss über viele Schritte hinweg Aktionen ausführen. Hier kommen **agentische Muster** ins Spiel. Es sind wiederverwendbare Strategien, um LLMs skalierbarer und zuverlässiger zu prompten und zu orchestrieren.
 
-Dieser Kurs ist um die gebräuchlichsten und nützlichsten agentenbasierten Muster herum strukturiert.
+Dieser Kurs ist um die gängigsten und nützlichsten agentischen Muster herum aufgebaut.
 
-### Agenten-Frameworks
+### Agentische Frameworks
 
-Agenten-Frameworks bieten Entwicklern fertige Vorlagen, Werkzeuge und Infrastruktur für den Agentenbau. Sie erleichtern:
+Agentische Frameworks bieten Entwicklern vorgefertigte Vorlagen, Werkzeuge und Infrastruktur für die Entwicklung von Agenten. Damit lassen sich folgende Aufgaben leichter erledigen:
 
-- Das Einbinden von Werkzeugen und Fähigkeiten
-- Das Beobachten, was der Agent gerade macht (und Debugging bei Problemen)
-- Die Zusammenarbeit zwischen mehreren Agenten
+- Werkzeuge und Funktionen einbinden
+- Beobachten, was der Agent tut (und Fehler beheben, wenn etwas schiefgeht)
+- Mit mehreren Agenten zusammenarbeiten
 
-In diesem Kurs liegt der Fokus auf dem **Microsoft Agent Framework (MAF)** zum Bau produktionsfähiger Agenten.
+In diesem Kurs konzentrieren wir uns auf das **Microsoft Agent Framework (MAF)**, um produktionsreife Agenten zu entwickeln.
 
 ---
 
-## Code-Beispiele
+## Codebeispiele
 
-Bereit, das in Aktion zu sehen? Hier sind die Code-Beispiele zu dieser Lektion:
+Bevor du das Python-Notebook ausführst, schließe die [Kurseinrichtung und Anmeldeprüfungen](../00-course-setup/README.md#verify-your-setup) ab. Ein persönliches Microsoft-Konto mit Zugriff auf das Foundry-Projekt genügt.
 
 - 🐍 Python: [Agent Framework](./code_samples/01-python-agent-framework.ipynb)
 - 🔷 .NET: [Agent Framework](./code_samples/01-dotnet-agent-framework.md)
@@ -128,14 +130,14 @@ Bereit, das in Aktion zu sehen? Hier sind die Code-Beispiele zu dieser Lektion:
 
 ## Fragen?
 
-Tritt dem [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) bei, um dich mit anderen Lernenden zu verbinden, an offenen Sprechstunden teilzunehmen und deine Fragen zu KI-Agenten von der Community beantworten zu lassen.
+Tritt dem [Microsoft Foundry Discord](https://discord.com/invite/ATgtXmAS5D) bei, um dich mit anderen Lernenden auszutauschen, an Sprechstunden teilzunehmen und Antworten auf deine Fragen zu KI-Agenten von der Community zu erhalten.
 
 
 ---
 
-## Schneller Test dieses Agenten (Optional)
+## Smoke-Test dieses Agenten (optional)
 
-Sobald du gelernt hast, Agenten in [Lektion 16](../16-deploying-scalable-agents/README.md) bereitzustellen, kannst du für diesen Kurs eine schnelle Health-Check-Überprüfung nach der Bereitstellung des `TravelAgent` mit dem fertigen Katalog [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json) hinzufügen. Siehe [`tests/README.md`](../tests/README.md) für Anweisungen zur Ausführung.
+Sobald du in [Lektion 16](../16-deploying-scalable-agents/README.md) gelernt hast, Agenten bereitzustellen, kannst du für das `TravelAgent` dieser Lektion eine schnelle Zustandsprüfung nach der Bereitstellung mit dem vorgefertigten Katalog [`tests/lesson-01-smoke-tests.json`](../../../tests/lesson-01-smoke-tests.json) hinzufügen. Unter [`tests/README.md`](../tests/README.md) erfährst du, wie du sie ausführst.
 
 ---
 
@@ -145,7 +147,7 @@ Sobald du gelernt hast, Agenten in [Lektion 16](../16-deploying-scalable-agents/
 
 ## Nächste Lektion
 
-[Erkunden agentenbasierter Frameworks](../02-explore-agentic-frameworks/README.md)
+[Agentische Frameworks erkunden](../02-explore-agentic-frameworks/README.md)
 
 ---
 

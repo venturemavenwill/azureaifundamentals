@@ -1,46 +1,47 @@
-# 🎯 תכנון ודפוסי עיצוב עם Azure OpenAI (Responses API) (.NET)
+# 🎯 דפוסי תכנון ועיצוב עם Microsoft Foundry (Responses API) (.NET)
 
 ## 📋 מטרות הלמידה
 
-המחברת הזו מדגימה דפוסי תכנון ועיצוב ברמת ארגונית לבניית סוכנים אינטליגנטיים באמצעות Microsoft Agent Framework ב-.NET עם Azure OpenAI (Responses API). תלמד כיצד ליצור סוכנים היכולים לפרק בעיות מורכבות, לתכנן פתרונות מרובי שלבים, ולבצע זרימות עבודה מתוחכמות עם תכונות ארגוניות של .NET.
+מחברת זו מדגימה דפוסי תכנון ועיצוב ברמה ארגונית לבניית סוכנים חכמים באמצעות Microsoft Agent Framework ב-.NET עם Microsoft Foundry (Responses API). תלמדו ליצור סוכנים שיכולים לפרק בעיות מורכבות, לתכנן פתרונות מרובי שלבים ולהריץ תהליכי עבודה מתוחכמים עם התכונות הארגוניות של .NET.
 
-## ⚙️ דרישות מוקדמות והתקנה
+## ⚙️ דרישות מוקדמות והגדרה
+
+הסוכנים בדוגמה זו פועלים בתוך התהליך. הם קוראים ל-Responses API של הפרויקט לצורך הסקת מסקנות באמצעות מודל; הם אינם גרסאות סוכן רשומות ב-Foundry. חבילות ה-SDK המקובעות מסמנות סוגים מסוימים של Responses ושל כלים כניסיוניים; הדוגמאות מבצעות הצטרפות מפורשת לאבחונים אלה.
 
 **סביבת פיתוח:**
-- .NET 9.0 SDK או גבוה יותר
-- Visual Studio 2022 או VS Code עם תוסף C#
-- מנוי Azure עם משאב Azure OpenAI והטמעת מודל
-- Azure CLI — התחבר עם `az login`
+- ערכת הפיתוח של .NET 10 ומעלה
+- Visual Studio עם תמיכה ב-.NET 10 או VS Code עם הרחבת C#
+- מנוי Azure עם פרויקט Microsoft Foundry ופריסת מודל התומכת ב-Responses
+- ממשק שורת הפקודה של Azure — היכנסו באמצעות `az login`
 
 **תלויות נדרשות:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**קונפיגורציית סביבה (קובץ .env):**
+**הגדרת הסביבה (קובץ .env):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## הרצת הקוד
 
-שיעור זה כולל מימוש אפליקציית קובץ יחיד ב-.NET. כדי להריץ אותה:
+שיעור זה כולל מימוש של אפליקציית .NET בקובץ יחיד. כדי להריץ אותה:
 
 ```bash
-# הפוך את הקובץ לניתן להרצה (לינוקס/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# הפעל את היישום
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-או השתמש בפקודת dotnet run:
+לחלופין, השתמשו בפקודה dotnet run:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
@@ -48,19 +49,19 @@ dotnet run 07-dotnet-agent-framework.cs
 
 ## מימוש הקוד
 
-המימוש המלא זמין בקובץ `07-dotnet-agent-framework.cs`, ומדגים:
+המימוש המלא זמין ב-`07-dotnet-agent-framework.cs`, ומדגים:
 
-- טעינת הגדרות סביבה עם DotNetEnv
-- הגדרת לקוח Azure OpenAI ויצירת סוכן בינה מלאכותית באמצעות `GetChatClient().AsAIAgent()`
-- הגדרת מודלים מובנים (Plan ו-TravelPlan) עם סיריאליזציה ב-JSON
-- יצירת סוכן בינה מלאכותית עם פלט מובנה באמצעות סכמת JSON
-- ביצוע בקשות תכנון עם תגובות בטוחות מבחינה טיפוסית
+- טעינת תצורת הסביבה באמצעות DotNetEnv
+- הגדרת לקוח Microsoft Foundry ויצירת סוכן AI באמצעות `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
+- הגדרת מודלים מובנים לנתונים (Plan ו-TravelPlan) עם סריאליזציה של JSON
+- יצירת סוכן AI עם פלט מובנה באמצעות סכמת JSON
+- ביצוע בקשות תכנון עם תגובות בטוחות מבחינת טיפוסים
 
-## מושגים מרכזיים
+## מושגי מפתח
 
-### תכנון מובנה עם מודלים בטוחים טיפוסית
+### תכנון מובנה עם מודלים בטוחים מבחינת טיפוסים
 
-הסוכן משתמש במחלקות C# להגדרת מבנה הפלט של התכנון:
+הסוכן משתמש במחלקות C# כדי להגדיר את המבנה של פלטי התכנון:
 
 ```csharp
 public class Plan
@@ -90,31 +91,34 @@ public class TravelPlan
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### הוראות סוכן התכנון
+### הוראות לסוכן התכנון
 
-הסוכן פועל כרכז, שמאציל משימות לסוכנים מיוחדים:
+המתכנן מקבל את הוראות הניתוב שלו באמצעות `ChatOptions.Instructions` ומשתמש בהן כדי להקצות משימות משנה לסוכנים המפורטים להלן.
 
-- FlightBooking: להזמנת טיסות ומתן מידע על טיסות
-- HotelBooking: להזמנת מלונות ומתן מידע על מלונות
-- CarRental: להזמנת רכב ומתן מידע על השכרת רכב
-- ActivitiesBooking: להזמנת פעילויות ומתן מידע על פעילויות
-- DestinationInfo: למתן מידע על יעדים
+- FlightBooking: להזמנת טיסות ולמסירת מידע על טיסות
+- HotelBooking: להזמנת מלונות ולמסירת מידע על מלונות
+- CarRental: להשכרת מכוניות ולמסירת מידע על השכרת רכב
+- ActivitiesBooking: להזמנת פעילויות ולמסירת מידע עליהן
+- DestinationInfo: למסירת מידע על יעדים
 - DefaultAgent: לטיפול בבקשות כלליות
 
-## פלט צפוי
+## הפלט הצפוי
 
-כשאתה מפעיל את הסוכן עם בקשת תכנון טיול, הוא ינתח את הבקשה ויצור תוכנית מובנית עם הקצאת משימות מתאימה לסוכנים מיוחדים, המעוצבת כ-JSON התואם לסכמת TravelPlan.
+כשתריצו את הסוכן עם בקשה לתכנון נסיעה, הוא ינתח את הבקשה וייצר תוכנית מובנית עם הקצאות משימות מתאימות לסוכנים מתמחים, בפורמט JSON התואם לסכמת TravelPlan.
 
 ---
 

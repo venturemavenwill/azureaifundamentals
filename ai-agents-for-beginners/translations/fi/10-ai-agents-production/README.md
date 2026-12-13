@@ -1,72 +1,72 @@
-# AI-agentit tuotannossa: havaittavuus ja arviointi
+# Tekoälyagentit tuotannossa: havainnoitavuus ja arviointi
 
-[![AI Agents in Production](../../../translated_images/fi/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
+[![Tekoälyagentit tuotannossa](../../../translated_images/fi/lesson-10-thumbnail.2b79a30773db093e.webp)](https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9)
 
-Kun AI-agentit siirtyvät kokeiluversioista todellisiin sovelluksiin, niiden käyttäytymisen ymmärtäminen, suorituskyvyn seuranta ja systemaattinen tuotosten arviointi muuttuvat tärkeiksi.
+Kun tekoälyagentit siirtyvät kokeellisista prototyypeistä todellisiin sovelluksiin, niiden toiminnan ymmärtämisestä, suorituskyvyn seuraamisesta ja tulosten järjestelmällisestä arvioinnista tulee tärkeää.
 
 ## Oppimistavoitteet
 
-Tämän oppitunnin jälkeen osaat/ymmärrät:
-- Agenttien havaittavuuden ja arvioinnin keskeiset käsitteet
-- Tekniikat agenttien suorituskyvyn, kustannusten ja tehokkuuden parantamiseen
-- Mitä ja miten AI-agentteja arvioidaan systemaattisesti
-- Kuinka hallita kustannuksia AI-agenttien tuotantoon käyttöönotossa
-- Kuinka instrumentoida Microsoft Agent Frameworkilla rakennettuja agentteja
+Tämän oppitunnin suoritettuasi osaat/ymmärtää:
+- Agenttien havainnoitavuuden ja arvioinnin keskeiset käsitteet
+- Tekniikoita agenttien suorituskyvyn, kustannusten ja tehokkuuden parantamiseen
+- Mitä tekoälyagenteissa tulee arvioida ja miten arviointi tehdään järjestelmällisesti
+- Miten kustannuksia hallitaan tekoälyagentteja tuotantoon vietäessä
+- Miten Microsoft Agent Frameworkilla rakennettuja agentteja instrumentoinaan
 
-Tavoite on varustaa sinut tiedolla, jolla voit muuttaa "mustat laatikko" -agenttisi läpinäkyviksi, hallittaviksi ja luotettaviksi järjestelmiksi.
+Tavoitteena on antaa sinulle tiedot, joiden avulla voit muuttaa ”mustan laatikon” agentit läpinäkyviksi, hallittaviksi ja luotettaviksi järjestelmiksi.
 
-_**Huom:** On tärkeää ottaa käyttöön AI-agentteja, jotka ovat turvallisia ja luotettavia. Tutustu myös oppituntiin [Building Trustworthy AI Agents](../06-building-trustworthy-agents/README.md)._
+_**Huomautus:** On tärkeää ottaa käyttöön turvallisia ja luotettavia tekoälyagentteja. Tutustu myös oppituntiin [Luotettavien tekoälyagenttien rakentaminen](../06-building-trustworthy-agents/README.md) .._
 
-## Jäljet ja jaksot
+## Jäljitykset ja jaksot
 
-Havaittavuustyökalut kuten [Langfuse](https://langfuse.com/) tai [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) kuvaavat yleensä agentin ajokerrat jälkinä (traces) ja jaksoina (spans).
+Havainnoitavuustyökalut, kuten [Langfuse](https://langfuse.com/) tai [Microsoft Foundry](https://learn.microsoft.com/azure/foundry/what-is-foundry) esittävät agenttien suoritukset yleensä jäljityksinä ja jaksoina.
 
-- **Jälki (Trace)** kuvaa täydellistä agentin tehtävää alusta loppuun (esim. käyttäjän kyselyn käsittely).
-- **Jaksot (Spans)** ovat yksittäisiä vaiheita jäljen sisällä (esim. kielimallin kutsu tai datan nouto).
+- **Jäljitys** kuvaa agentin koko tehtävän alusta loppuun (esimerkiksi käyttäjän kyselyyn vastaamisen).
+- **Jaksot** ovat jäljityksen yksittäisiä vaiheita (kuten kielimallin kutsuminen tai tietojen hakeminen).
 
-![Trace tree in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
+![Jäljityspuu Langfusessa](https://langfuse.com/images/cookbook/example-autogen-evaluation/trace-tree.png)
 <!-- Image URL retained for illustration purposes -->
 
-Ilman havaittavuutta AI-agentti voi tuntua "mustalta laatikolta" – sen sisäinen tila ja päättely ovat läpinäkymättömiä, mikä vaikeuttaa ongelmien diagnosointia tai suorituskyvyn optimointia. Havaittavuuden avulla agentit muuttuvat "lasi-laatikoiksi", jotka tarjoavat läpinäkyvyyttä, mikä on välttämätöntä luottamuksen rakentamiseksi ja toimintavarmuuden varmistamiseksi. 
+Ilman havainnoitavuutta tekoälyagentti voi tuntua ”mustalta laatikolta” – sen sisäinen tila ja päättely ovat läpinäkymättömiä, jolloin ongelmien diagnosointi ja suorituskyvyn optimointi on vaikeaa. Havainnoitavuuden ansiosta agenteista tulee ”lasilaatikoita”, jotka tarjoavat läpinäkyvyyttä. Se on olennaista luottamuksen rakentamiseksi ja sen varmistamiseksi, että agentit toimivat odotetulla tavalla. 
 
-## Miksi havaittavuus on tärkeää tuotantoympäristöissä
+## Miksi havainnoitavuudella on merkitystä tuotantoympäristöissä
 
-Siirtyminen AI-agenteilla tuotantoympäristöihin tuo mukanaan uusia haasteita ja vaatimuksia. Havaittavuus ei ole enää "kiva lisä", vaan kriittinen ominaisuus:
+Tekoälyagenttien siirtäminen tuotantoympäristöihin tuo mukanaan uusia haasteita ja vaatimuksia. Havainnoitavuus ei ole enää ”kiva lisä”, vaan kriittinen ominaisuus:
 
-*   **Virheenkorjaus ja syynmäärittely:** Kun agentti epäonnistuu tai tuottaa odottamattoman tuloksen, havaittavuustyökalut tarjoavat jäljet virheen lähteen paikantamiseen. Tämä on erityisen tärkeää monimutkaisissa agenteissa, joissa voi olla useita LLM-kutsuja, työkalujen vuorovaikutuksia ja ehtologista logiikkaa.
-*   **Viive ja kustannusten hallinta:** AI-agentit käyttävät usein LLM-malleja ja muita ulkoisia API-kutsuja, jotka veloitetaan tokenista tai kutsusta. Havaittavuus mahdollistaa näiden kutsujen tarkan seurannan, auttaen tunnistamaan liiallisen hitaita tai kalliita operaatioita. Tämä mahdollistaa kehotteiden optimoinnin, tehokkaampien mallien valinnan tai työnkulkujen uudelleensuunnittelun operatiivisten kustannusten hallitsemiseksi ja käyttäjäkokemuksen varmistamiseksi.
-*   **Luottamus, turvallisuus ja vaatimustenmukaisuus:** Monissa sovelluksissa on tärkeää varmistaa, että agentit toimivat turvallisesti ja eettisesti. Havaittavuus tarjoaa agenttien toimien ja päätösten tarkistajäljen. Tätä voidaan käyttää havaitsemaan ja lieventämään ongelmia kuten kehotteiden manipulointia, haitallisen sisällön tuottamista tai henkilötietojen väärinkäsittelyä. Esimerkiksi voit tarkastella jälkiä ymmärtääksesi, miksi agentti antoi tietyn vastauksen tai käytti tiettyä työkalua.
-*   **Jatkuvan parantamisen silmukat:** Havaittavuustiedot ovat toistuvan kehitysprosessin perusta. Seuraamalla agenttien suorituskykyä todellisessa käytössä tiimit voivat tunnistaa parannuskohteita, kerätä tietoa mallien hienosäätöön ja validoida muutosten vaikutuksia. Tämä luo palautesilmukan, jossa tuotantoympäristön oheisarviointi ohjaa offline-kokeiluja ja hiomista, mikä johtaa asteittain parempaan agenttien suorituskykyyn.
+*   **Virheiden jäljitys ja juurisyiden analysointi**: Kun agentti epäonnistuu tai tuottaa odottamattoman tuloksen, havainnoitavuustyökalut tarjoavat jäljitystietoja, joiden avulla virheen lähde voidaan paikantaa. Tämä on erityisen tärkeää monimutkaisissa agenteissa, joissa voi olla useita LLM-kutsuja, työkalujen käyttöä ja ehdollista logiikkaa.
+*   **Viiveen ja kustannusten hallinta**: Tekoälyagentit käyttävät usein LLM-malleja ja muita ulkoisia rajapintoja, joiden käytöstä laskutetaan tokenien tai kutsujen määrän mukaan. Havainnoitavuuden avulla näitä kutsuja voidaan seurata tarkasti, mikä auttaa tunnistamaan kohtuuttoman hitaita tai kalliita toimintoja. Näin tiimit voivat optimoida kehotteita, valita tehokkaampia malleja tai suunnitella työnkulkuja uudelleen toimintakustannusten hallitsemiseksi ja hyvän käyttökokemuksen varmistamiseksi.
+*   **Luottamus, turvallisuus ja vaatimustenmukaisuus**: Monissa sovelluksissa on tärkeää varmistaa, että agentit toimivat turvallisesti ja eettisesti. Havainnoitavuus tarjoaa tarkastusketjun agentin toimista ja päätöksistä. Sen avulla voidaan havaita ja ehkäistä ongelmia, kuten kehotteiden injektointia, haitallisen sisällön tuottamista tai henkilötietojen virheellistä käsittelyä (PII). Voit esimerkiksi tarkastella jäljityksiä ja selvittää, miksi agentti antoi tietyn vastauksen tai käytti tiettyä työkalua.
+*   **Jatkuvan parantamisen palautesilmukat**: Havainnoitavuustiedot ovat iteratiivisen kehitysprosessin perusta. Seuraamalla agenttien toimintaa todellisessa käytössä tiimit voivat tunnistaa parannuskohteita, kerätä tietoa mallien hienosäätöä varten ja arvioida muutosten vaikutuksia. Näin muodostuu palautesilmukka, jossa verkkokäytön arvioinnista saadut tuotantoympäristön havainnot ohjaavat offline-kokeiluja ja hienosäätöä, mikä parantaa agenttien suorituskykyä vähitellen.
 
-## Keskeiset seurattavat mittarit
+## Seurattavat keskeiset mittarit
 
-Agenttien käyttäytymisen seuraamiseksi ja ymmärtämiseksi tulisi seurata useita mittareita ja signaaleja. Vaikka tarkat mittarit voivat vaihdella agentin tarkoituksen mukaan, jotkut ovat yleisesti tärkeitä.
+Agentin toiminnan seuraamiseksi ja ymmärtämiseksi tulee seurata erilaisia mittareita ja signaaleja. Vaikka tietyt mittarit voivat vaihdella agentin käyttötarkoituksen mukaan, jotkin niistä ovat yleisesti tärkeitä.
 
-Tässä muutamia yleisimmistä mittareista, joita havaittavuustyökalut seuraavat:
+Tässä on joitakin yleisimpiä havainnoitavuustyökalujen seuraamia mittareita:
 
-**Viive:** Kuinka nopeasti agentti vastaa? Pitkät odotusajat heikentävät käyttäjäkokemusta. Viivettä tulisi mitata tehtävien ja yksittäisten vaiheiden osalta jälkiä seuraamalla. Esimerkiksi agentti, joka käyttää 20 sekuntia kaikkiin mallikutsuihin, voisi olla nopeampi käyttämällä nopeampaa mallia tai suorittamalla kutsut rinnakkain.
+**Viive:** Kuinka nopeasti agentti vastaa? Pitkät odotusajat heikentävät käyttökokemusta. Mittaa tehtävien ja yksittäisten vaiheiden viivettä jäljittämällä agentin suorituksia. Esimerkiksi agenttia, jonka kaikki mallikutsut kestävät yhteensä 20 sekuntia, voidaan nopeuttaa käyttämällä nopeampaa mallia tai suorittamalla mallikutsut rinnakkain.
 
-**Kustannukset:** Mikä on kustannus per agentin ajo? AI-agentit käyttävät LLM-kutsuja, jotka veloitetaan tokenista tai ulkoisista API-kutsuista. Tiheä työkalujen käyttö tai useat kehotteet voivat nopeasti nostaa kustannuksia. Esimerkiksi jos agentti kutsuu LLM:ää viisi kertaa laadun marginal parantamiseksi, on harkittava, onko kustannus oikeutettu vai voisiko kutsujen määrää vähentää tai käyttää halvempaa mallia. Reaaliaikainen seuranta voi myös auttaa havaitsemaan odottamattomia piikkejä (esimerkiksi bugit, jotka aiheuttavat liiallisia API-silmukoita).
+**Kustannukset:** Paljonko yksi agentin suoritus maksaa? Tekoälyagentit käyttävät LLM-kutsuja, joista laskutetaan tokenien määrän mukaan, tai ulkoisia rajapintoja. Toistuva työkalujen käyttö tai useat kehotteet voivat kasvattaa kustannuksia nopeasti. Jos agentti esimerkiksi kutsuu LLM-mallia viisi kertaa vain vähäisen laatuhyödyn vuoksi, on arvioitava, ovatko kustannukset perusteltuja vai voisiko kutsujen määrää vähentää tai käyttää edullisempaa mallia. Reaaliaikainen seuranta voi auttaa havaitsemaan myös odottamattomat kustannuspiikit (esim. virheet, jotka aiheuttavat liiallisia rajapintakutsusilmukoita).
 
-**Pyyntövirheet:** Kuinka monta pyyntöä agentti epäonnistui käsittelemään? Tämä voi sisältää API-virheitä tai epäonnistuneita työkalukutsuja. Tehdäksesi agentista vikasietoisemman tuotannossa, voit määrittää varajärjestelmiä tai uudelleenkokeiluja. Esimerkiksi jos LLM-palveluntarjoaja A on poissa käytöstä, voit vaihtaa palveluntarjoajaan B varajärjestelmänä.
+**Pyyntövirheet:** Kuinka monta pyyntöä agentti epäonnistui käsittelemään? Näihin voivat sisältyä rajapintavirheet tai epäonnistuneet työkalukutsut. Voit parantaa agentin toimintavarmuutta tuotannossa ottamalla käyttöön vararatkaisuja tai uudelleenyrityksiä. Jos esimerkiksi LLM-palveluntarjoaja A ei ole käytettävissä, voit vaihtaa varalla olevaan LLM-palveluntarjoajaan B.
 
-**Käyttäjäpalautteet:** Suorat käyttäjäarvioinnit tarjoavat arvokasta tietoa. Tämä voi sisältää selkeitä arvioita (👍peukku ylös / 👎 alas, ⭐1-5 tähteä) tai tekstimuotoisia kommentteja. Jatkuvasti negatiivinen palaute tulee huomioida varoituksena siitä, että agentti ei toimi odotetusti.
+**Käyttäjäpalaute:** Suorat käyttäjäarviot tarjoavat arvokasta tietoa. Niihin voi sisältyä nimenomaisia arvioita (👍 peukku ylös/👎 peukku alas, ⭐ 1–5 tähteä) tai tekstimuotoisia kommentteja. Jatkuva kielteinen palaute on syytä ottaa vakavasti, sillä se voi kertoa siitä, ettei agentti toimi odotetusti. 
 
-**Epäsuora käyttäjäpalautteet:** Käyttäjäkäyttäytyminen tarjoaa epäsuoraa palautetta ilman suoria arvosteluja. Tämä voi olla välitöntä kysymyksen uudelleenmuotoilua, toistuvia kyselyjä tai uudelleenkokeilupainikkeen klikkaamista. Esimerkiksi jos havaitaan, että käyttäjät kysyvät usein samaa kysymystä uudelleen, se on merkki siitä, että agentti ei toimi odotetusti.
+**Epäsuora käyttäjäpalaute:** Käyttäjien toiminta antaa epäsuoraa palautetta silloinkin, kun he eivät anna nimenomaisia arvioita. Tähän voi kuulua kysymyksen välitön muotoileminen uudelleen, saman kysymyksen esittäminen toistuvasti tai uudelleenyrityspainikkeen napsauttaminen. Jos esimerkiksi huomaat käyttäjien kysyvän toistuvasti samaa kysymystä, se voi kertoa siitä, ettei agentti toimi odotetusti.
 
-**Tarkkuus:** Kuinka usein agentti tuottaa oikein tai toivottuja vastauksia? Tarkkuuden määritelmät vaihtelevat (esim. ongelmanratkaisun oikeellisuus, tiedonhaku, käyttäjätyytyväisyys). Ensimmäinen askel on määritellä, mitä menestys tarkoittaa agentillesi. Voit seurata tarkkuutta automaattisten tarkistusten, arviointipisteiden tai tehtävän valmistumismerkkien kautta. Esimerkiksi merkitsemällä jäljet "onnistuneiksi" tai "epäonnistuneiksi".
+**Tarkkuus:** Kuinka usein agentti tuottaa oikeita tai toivottuja tuloksia? Tarkkuuden määritelmät vaihtelevat (esim. ongelmanratkaisun oikeellisuus, tiedonhaun tarkkuus tai käyttäjätyytyväisyys). Ensimmäiseksi on määriteltävä, miltä onnistuminen näyttää kyseisen agentin kohdalla. Tarkkuutta voi seurata automaattisilla tarkistuksilla, arviointipisteillä tai tehtävän suorittamista kuvaavilla tunnisteilla. Jäljitykset voidaan esimerkiksi merkitä ”onnistuneiksi” tai ”epäonnistuneiksi”. 
 
-**Automaattiset arviointimittarit:** Voit myös tehdä automaattisia arviointeja. Esimerkiksi voit käyttää LLM:ää arvioimaan agentin tuottaman tuloksen hyödyllisyyden, tarkkuuden tai muutoin. Lisäksi useat avoimen lähdekoodin kirjastot auttavat arvioimaan eri näkökulmia, esim. [RAGAS](https://docs.ragas.io/) RAG-agentteihin tai [LLM Guard](https://github.com/protectai/llm-guard) haitallisen kielen tai kehotteen manipuloinnin tunnistamiseen.
+**Automaattiset arviointimittarit:** Voit myös ottaa käyttöön automaattisia arviointeja. Voit esimerkiksi käyttää LLM-mallia agentin tuloksen pisteyttämiseen ja arvioida, onko se hyödyllinen, tarkka tai jotakin muuta. Saatavilla on myös useita avoimen lähdekoodin kirjastoja, joiden avulla voi pisteyttää agentin eri ominaisuuksia. Esimerkiksi [RAGAS](https://docs.ragas.io/) RAG-agenteille tai [LLM Guard](https://github.com/protectai/llm-guard) haitallisen kielen tai kehotteiden injektoinnin havaitsemiseen. 
 
-Käytännössä näiden mittarien yhdistelmä antaa parhaan kuvan AI-agentin terveydestä. Tässä luvussa [esimerkkimuistikirja](./code_samples/10-expense_claim-demo.ipynb) näyttää, miltä nämä mittarit näyttävät käytännössä, mutta ensin opimme, miltä tyypillinen arviointityönkulku näyttää.
+Käytännössä näiden mittareiden yhdistelmä antaa parhaan kuvan tekoälyagentin tilasta. Tässä luvussa [esimerkkimuistikirjassa](./code_samples/10-expense_claim-demo.ipynb)näytämme, miltä nämä mittarit näyttävät käytännön esimerkeissä. Ensin kuitenkin perehdymme tyypilliseen arviointityönkulkuun.
 
 ## Instrumentoi agenttisi
 
-Jälkitietojen keräämiseksi sinun täytyy instrumentoida koodisi. Tavoitteena on tehdä agentin koodista sellainen, että se tuottaa jälkiä ja mittareita, jotka havaittavuusalusta voi kerätä, käsitellä ja visualisoida.
+Jäljitystietojen keräämistä varten koodisi on instrumentoitava. Tavoitteena on instrumentointi, joka tuottaa jäljityksiä ja mittareita havainnoitavuusalustalla kerättäväksi, käsiteltäväksi ja visualisoitavaksi.
 
-**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) on noussut alan standardiksi LLM-havaittavuudelle. Se tarjoaa joukko API-rajapintoja, SDK:ita ja työkaluja telemetriadatan generointiin, keräykseen ja vientiin.
+**OpenTelemetry (OTel):** [OpenTelemetry](https://opentelemetry.io/) on vakiinnuttanut asemansa LLM-havainnoitavuuden alan standardina. Se tarjoaa rajapintoja, SDK:ita ja työkaluja telemetriatietojen tuottamiseen, keräämiseen ja viemiseen. 
 
-On olemassa monia instrumentointikirjastoja, jotka kääriytyvät olemassa olevien agenttikehysten ympärille ja helpottavat OpenTelemetry-jaksojen vientiä havaittavuustyökaluun. Microsoft Agent Framework tukee OpenTelemetria natiivisti. Alla on esimerkki MAF-agentin instrumentoinnista:
+Saatavilla on monia instrumentointikirjastoja, jotka kääritään olemassa olevien agenttikehysten ympärille ja joiden avulla OpenTelemetry-jaksot on helppo viedä havainnoitavuustyökaluun. Microsoft Agent Framework sisältää natiivin OpenTelemetry-integraation. Alla on esimerkki MAF-agentin instrumentoinnista:
 
 ```python
 from agent_framework.observability import get_tracer, get_meter
@@ -79,11 +79,11 @@ with tracer.start_as_current_span("agent_run"):
     pass
 ```
 
-Tässä luvun [esimerkkimuistikirjassa](./code_samples/10-expense_claim-demo.ipynb) näytetään, kuinka instrumentoida MAF-agenttisi.
+Tämän luvun [esimerkkimuistikirjassa](./code_samples/10-expense_claim-demo.ipynb) näytetään, miten MAF-agentti instrumentoidaan.
 
-**Manuaalinen jaksojen luonti:** Vaikka instrumentointikirjastot tarjoavat hyvän perustan, joskus tarvitaan yksityiskohtaisempaa tai räätälöityä tietoa. Voit luoda jaksoja manuaalisesti lisätäksesi mukautettua sovelluslogiikkaa. Tärkeämpää on, että voit rikastaa automaattisesti tai manuaalisesti luotuja jaksoja omilla ominaisuuksilla (tunnetaan myös tageina tai metadatana). Nämä ominaisuudet voivat sisältää liiketoimintaan liittyvää dataa, välivaiheen laskelmia tai mitä tahansa kontekstia, joka voi olla hyödyllistä virheiden etsinnässä tai analyysissä, kuten `user_id`, `session_id` tai `model_version`.
+**Jaksojen luominen manuaalisesti:** Vaikka instrumentointikirjastot tarjoavat hyvän perustan, joskus tarvitaan yksityiskohtaisempia tai mukautettuja tietoja. Voit luoda jaksoja manuaalisesti ja lisätä niihin mukautettua sovelluslogiikkaa. Vielä tärkeämpää on, että niiden avulla automaattisesti tai manuaalisesti luotuja jaksoja voidaan täydentää mukautetuilla määritteillä (joita kutsutaan myös tunnisteiksi tai metatiedoiksi). Nämä määritteet voivat sisältää liiketoimintakohtaisia tietoja, välivaiheen laskelmia tai muuta virheenkorjauksessa tai analysoinnissa hyödyllistä kontekstia, kuten `user_id`, `session_id`, tai `model_version`.
 
-Esimerkki jälkien ja jaksojen manuaalisesta luomisesta [Langfuse Python SDK]:lla (https://langfuse.com/docs/sdk/python/sdk-v3):
+Esimerkki jäljitysten ja jaksojen luomisesta manuaalisesti [Langfuse Python SDK:lla](https://langfuse.com/docs/sdk/python/sdk-v3): 
 
 ```python
 from langfuse import get_client
@@ -97,71 +97,85 @@ span.end()
 
 ## Agentin arviointi
 
-Havaittavuus antaa meille mittareita, mutta arviointi on prosessi, jossa analysoidaan nämä tiedot (ja suoritetaan testejä) määritelläksemme, kuinka hyvin AI-agentti toimii ja kuinka sitä voidaan parantaa. Toisin sanoen, kun sinulla on nuo jäljet ja mittarit, miten käytät niitä agentin arviointiin ja päätösten tekemiseen?
+Havainnoitavuus tuottaa mittareita, mutta arviointi tarkoittaa näiden tietojen analysointia (ja testien tekemistä) sen selvittämiseksi, kuinka hyvin tekoälyagentti toimii ja miten sitä voidaan parantaa. Toisin sanoen: kun jäljitykset ja mittarit ovat käytettävissäsi, miten hyödynnät niitä agentin arvioimiseen ja päätöksentekoon? 
 
-Säännöllinen arviointi on tärkeää, koska AI-agentit ovat usein ei-deterministisiä ja voivat kehittyä (päivitysten tai mallin käyttäytymisen muuttumisen kautta) – ilman arviointia et tietäisi, tekeekö "älykäs agenttisi" todella tavoitteensa mukaisesti vai onko se heikentynyt.
+Säännöllinen arviointi on tärkeää, koska tekoälyagentit ovat usein epädeterministisiä ja voivat muuttua (päivitysten tai mallin toiminnan muuttumisen vuoksi) – ilman arviointia et tietäisi, tekeekö ”älykäs agenttisi” todella työnsä hyvin vai onko sen suorituskyky heikentynyt.
 
-AI-agenttien arviointiin on kaksi kategoriaa: **verkkopohjainen arviointi (online evaluation)** ja **offline-arviointi**. Molemmat ovat arvokkaita ja täydentävät toisiaan. Aloitamme yleensä offline-arvioinnista, sillä se on vähimmäisvaatimus ennen agentin käyttöönottoa.
+Tekoälyagenttien arvioinnit jakautuvat kahteen luokkaan: **verkkokäytön arviointi** ja **offline-arviointi**. Molemmat ovat hyödyllisiä ja täydentävät toisiaan. Aloitamme yleensä offline-arvioinnilla, sillä se on vähimmäisvaatimus ennen minkään agentin käyttöönottoa.
 
 ### Offline-arviointi
 
-![Dataset items in Langfuse](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
+![Tietojoukon alkiot Langfusessa](https://langfuse.com/images/cookbook/example-autogen-evaluation/example-dataset.png)
 
-Tämä tarkoittaa agentin arviointia kontrolloidussa ympäristössä, yleensä testaamalla aiemman aineiston avulla, ei live-käyttäjäkyselyillä. Käytät huolellisesti valittuja aineistoja, joissa tiedetään odotettu tulos tai oikea toimintatapa, ja ajat agenttisi niiden päällä.
+Tässä agenttia arvioidaan hallituissa olosuhteissa, yleensä testitietojoukkojen avulla eikä käyttäjien todellisilla kyselyillä. Käytössä on kuratoituja tietojoukkoja, joiden odotettu tulos tai oikea toimintatapa tunnetaan. Agentti suoritetaan näillä aineistoilla. 
 
-Esimerkiksi, jos olet rakentanut matemaattisten sanatehtävien agentin, sinulla saattaa olla [testiaineisto](https://huggingface.co/datasets/openai/gsm8k) 100 tunnetulla vastauksella. Offline-arviointi tehdään usein kehityksen aikana (ja voi olla osa CI/CD-putkia) parannusten tarkistamiseen tai taantumien estämiseen. Hyöty on siinä, että se on **toistettavissa ja voit saada selkeät tarkkuusmittarit, koska sinulla on totuusvertailu**. Voit myös simuloida käyttäjäkyselyjä ja mitata agentin vastauksia ihanteellisiin vastauksiin tai käyttää automaattisia mittareita kuten yllä kuvattiin.
+Jos olet esimerkiksi rakentanut matematiikan sanallisia tehtäviä ratkaisevan agentin, sinulla voisi olla [testitietojoukko](https://huggingface.co/datasets/openai/gsm8k) jossa on 100 tehtävää ja niiden tunnetut vastaukset. Offline-arviointi tehdään usein kehityksen aikana (ja se voi olla osa CI-/CD-putkia) parannusten tarkistamiseksi tai regressioiden ehkäisemiseksi. Sen etuna on, että se on **toistettavissa ja tarkkuusmittarit ovat selkeitä, koska oikeat vastaukset tunnetaan**. Voit myös simuloida käyttäjien kyselyitä ja verrata agentin vastauksia ihanteellisiin vastauksiin tai käyttää edellä kuvattuja automaattisia mittareita. 
 
-Offline-arvioinnin suurin haaste on varmistaa, että testiaineisto on kattava ja pysyy ajantasaisena – agentti voi onnistua hyvin kiinteällä testiaineistolla, mutta kohdata hyvin erilaisia kyselyitä tuotannossa. Siksi testiaineistot tulisi pitää päivitettyinä uusilla rajatapauksilla ja aidoista tilanteista. Pieni "savutesti" ja laajemmat arviointiaineistot ovat hyödyllisiä: pienet aineistot nopeisiin tarkistuksiin ja suuremmat laajempiin suorituskykymittauksiin.
+Offline-arvioinnin keskeinen haaste on varmistaa, että testitietojoukko on kattava ja pysyy ajantasaisena. Agentti voi toimia hyvin kiinteällä testiaineistolla mutta kohdata tuotannossa hyvin erilaisia kyselyitä. Siksi testijoukkoja tulee päivittää lisäämällä niihin uusia erikoistapauksia ja todellisia tilanteita kuvaavia esimerkkejä. Pienistä savutestitapauksista ja suuremmista arviointijoukoista koostuva yhdistelmä on hyödyllinen: pienillä joukoilla voidaan tehdä nopeita tarkistuksia ja suuremmilla arvioida suorituskykyä kattavammin.
 
-### Online-arviointi
+### Verkkokäytön arviointi 
 
-![Observability metrics overview](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
+![Havainnoitavuusmittareiden yleiskatsaus](https://langfuse.com/images/cookbook/example-autogen-evaluation/dashboard.png)
 
-Tämä tarkoittaa agentin arviointia reaaliajassa tosielämän ympäristössä, eli tuotannossa sen oikean käytön aikana. Online-arviointi sisältää agentin suorituskyvyn seurantaa aidossa käyttäjävuorovaikutuksessa ja tulosten jatkuvaa analysointia.
+Tällä tarkoitetaan agentin arviointia todellisessa ympäristössä eli sen käytön aikana tuotannossa. Verkkokäytön arviointi sisältää agentin suoriutumisen seuraamisen todellisissa käyttäjätilanteissa ja tulosten jatkuvan analysoinnin. 
 
-Esimerkiksi saatat seurata onnistumisprosentteja, käyttäjätyytyväisyyspisteitä tai muita mittareita live-liikenteessä. Online-arvioinnin etuna on, että se **paljastaa asioita, joita et ehkä odottanut laboratorioympäristössä** – voit havaita mallin ajallisen heikkenemisen (jos agentin tehokkuus heikkenee syötteiden muuttuessa) ja poikkeavia kyselyitä tai tilanteita, joita testiaineistossa ei ollut. Se antaa todenmukaisen kuvan agentin käyttäytymisestä luonnossa.
+Voit esimerkiksi seurata onnistumisprosentteja, käyttäjätyytyväisyyttä tai muita mittareita todellisessa liikenteessä. Verkkokäytön arvioinnin etuna on, että se **paljastaa asioita, joita et ehkä osannut ennakoida testiympäristössä** – voit havaita mallin toiminnan muuttumisen ajan mittaan (jos agentin tehokkuus heikkenee syötemallien muuttuessa) ja tunnistaa odottamattomia kyselyitä tai tilanteita, joita ei ollut testiaineistossa. Näin saadaan todellinen kuva siitä, miten agentti toimii käytännössä. 
 
-Online-arviointi sisältää usein niin piilotettua kuin suoraakin käyttäjäpalautetta, kuten aikaisemmin keskusteltiin, ja mahdollisesti varjotestauksia tai A/B-testausta (missä agentin uusi versio ajetaan rinnakkain vanhan kanssa vertailua varten). Haasteena on, että luotettavan luokittelun tai pisteytyksen saaminen livenäkökohdasta voi olla hankalaa – voit joutua luottamaan käyttäjäpalautteeseen tai jälkiseurannan mittareihin (esim. klikkasiko käyttäjä tulosta).
+Verkkokäytön arviointiin kuuluu usein edellä käsitellyn epäsuoran ja suoran käyttäjäpalautteen kerääminen sekä mahdollisesti varjotestien tai A/B-testien (suorittaminen, jolloin agentin uutta versiota käytetään rinnakkain vanhan version kanssa vertailua varten). Haasteena on, että luotettavien luokitusten tai pisteytysten saaminen todellisista käyttäjätilanteista voi olla hankalaa – palautetta voidaan joutua keräämään käyttäjiltä tai hyödyntämään jatkovaiheen mittareita (kuten sitä, napsauttiko käyttäjä tulosta). 
 
 ### Näiden yhdistäminen
 
-Online- ja offline-arvioinnit eivät ole toisensa poissulkevia; ne tukevat hyvin toisiaan. Online-seurannan havainnot (esim. uudet käyttäjäkyselyt, joissa agentti toimii huonosti) voidaan käyttää offline-testausaineistojen täydentämiseen ja parantamiseen. Vastaavasti hyvin offline-testeissä menestyvät agentit voidaan luottavaisemmin ottaa käyttöön ja seurata online-ympäristössä.
+Verkkokäytön ja offline-arviointi eivät sulje toisiaan pois, vaan täydentävät vahvasti toisiaan. Verkkoseurannasta saadut havainnot (esim. uudenlaiset käyttäjäkyselyt, joiden käsittelyssä agentti toimii heikosti) voidaan hyödyntää offline-testiaineistojen täydentämiseen ja parantamiseen. Vastaavasti offline-testeissä hyvin toimivat agentit voidaan ottaa käyttöön ja niiden toimintaa seurata verkossa luottavaisemmin. 
 
-Monet tiimit käyttävät kiertoa:
+Monet tiimit noudattavatkin tällaista kehää: 
 
-_arvioi offlinessa -> ota käyttöön -> seuraa onlinessa -> kerää uudet epäonnistumistapaukset -> lisää offline-aineistoon -> hienosäädä agenttia -> toista_.
+_arvioi offline-ympäristössä –> ota käyttöön –> seuraa verkossa –> kerää uusia epäonnistumistapauksia –> lisää ne offline-aineistoon –> hienosäädä agenttia –> toista_.
 
 ## Yleisiä ongelmia
 
-Kun otat AI-agentteja tuotantoon, kohtaat monia haasteita. Tässä on joitain yleisiä ongelmia ja niiden mahdollisia ratkaisuja:
+Tekoälyagenttien käyttöönotossa tuotantoympäristössä voi ilmetä erilaisia haasteita. Tässä on joitakin yleisiä ongelmia ja mahdollisia ratkaisuja:
 
 | **Ongelma**    | **Mahdollinen ratkaisu**   |
 | ------------- | ------------------ |
-| AI-agentti ei tee tehtäviä johdonmukaisesti | - Paranna agentille annettua kehotetta; ole selkeä tavoitteiden suhteen.<br>- Tunnista, missä tehtävät voidaan jakaa alatehtäviin ja hoitaa useamman agentin yhteistyöllä. |
-| AI-agentti joutuu jatkuviin silmukoihin  | - Varmista selkeät lopettamiskriteerit, jotta agentti tietää, milloin prosessi loppuu.<br>- Monimutkaisissa tehtävissä, joissa tarvitaan päättelyä ja suunnittelua, käytä isompaa mallia, joka on erikoistunut päättelyyn. |
-| AI-agentin työkalukutsut eivät toimi hyvin   | - Testaa ja validoi työkalun tulos agenttijärjestelmän ulkopuolella.<br>- Paranna työkalujen parametreja, kehotteita ja nimeämiskäytäntöjä.  |
-| Moniagenttijärjestelmä ei toimi johdonmukaisesti | - Paranna jokaiselle agentille annettuja kehotteita varmistaaksesi, että ne ovat spesifisiä ja erillisiä toisistaan.<br>- Rakenna hierarkkinen järjestelmä, jossa "reititys"- tai ohjuriagentti päättää, mikä agentti on oikea. |
+| Tekoälyagentti ei suorita tehtäviä johdonmukaisesti | - Tarkenna tekoälyagentille annettua kehotetta ja määritä tavoitteet selkeästi.<br>- Selvitä, voisiko tehtävien jakaminen osatehtäviin ja niiden käsittely useilla agenteilla auttaa. |
+| Tekoälyagentti joutuu jatkuvaan silmukkaan  | - Määritä selkeät päättymisehdot, jotta agentti tietää, milloin prosessi on lopetettava.<br>- Käytä päättelyä ja suunnittelua vaativiin monimutkaisiin tehtäviin suurempaa mallia, joka on erikoistunut päättelytehtäviin. |
+| Tekoälyagentin työkalukutsut eivät toimi hyvin   | - Testaa ja validoi työkalun tulos agenttijärjestelmän ulkopuolella.<br>- Tarkenna määriteltyjä parametreja, kehotteita ja työkalujen nimiä.  |
+| Multi-Agent-järjestelmä ei toimi johdonmukaisesti | - Tarkenna kullekin agentille annettuja kehotteita ja varmista, että ne ovat täsmällisiä ja eroavat toisistaan.<br>- Rakenna hierarkkinen järjestelmä, jossa ”reitittävä” agentti tai ohjain määrittää, mikä agentti on tehtävään sopiva. |
 
-Monet näistä ongelmista voidaan tunnistaa tehokkaammin, kun havaittavuus on käytössä. Aiemmin käsitellyt jäljet ja mittarit auttavat paikantamaan ongelmien tarkan sijainnin agentin työnkulussa, mikä tekee virheenkorjauksesta ja optimoinnista paljon tehokkaampaa.
+Monet näistä ongelmista voidaan tunnistaa tehokkaammin, kun havainnoitavuus on käytössä. Aiemmin käsiteltyjen jäljitysten ja mittareiden avulla voidaan paikantaa täsmälleen, missä agentin työnkulussa ongelmia ilmenee, mikä tehostaa huomattavasti virheenkorjausta ja optimointia.
 
 ## Kustannusten hallinta
 
-Tässä joitain strategioita AI-agenttien tuotantoon käyttöönoton kustannusten hallintaan:
+Tässä on joitakin strategioita tekoälyagenttien tuotantoon viennin kustannusten hallintaan:
 
-**Pienten mallien käyttäminen:** Pienet kielimallit (SLM) voivat suoriutua hyvin tietyissä agenttiperustaisissa käyttötapauksissa ja vähentävät kustannuksia merkittävästi. Kuten aiemmin mainittiin, arviointijärjestelmän rakentaminen suorituskyvyn määrittämiseksi ja vertailuksi suurempiin malleihin on paras tapa ymmärtää, kuinka hyvin SLM suoriutuu omassa käyttötapauksessasi. Harkitse SLM:ien käyttöä yksinkertaisempiin tehtäviin, kuten intention luokitteluun tai parametrien poimintaan, ja varaa suuremmat mallit monimutkaiseen päättelyyn.
+**Pienempien mallien käyttö:** Pienet kielimallit (SLM:t) voivat toimia hyvin tietyissä agenttipohjaisissa käyttötapauksissa ja vähentää kustannuksia merkittävästi. Kuten aiemmin mainittiin, arviointijärjestelmän rakentaminen suorituskyvyn määrittämiseksi ja vertaamiseksi suurempiin malleihin on paras tapa selvittää, miten hyvin SLM toimii käyttötapauksessasi. Harkitse SLM:ien käyttöä yksinkertaisempiin tehtäviin, kuten tarkoituksen luokitteluun tai parametrien poimintaan, ja varaa suuremmat mallit monimutkaiseen päättelyyn.
 
-**Reititinmallin käyttäminen:** Samankaltainen strategia on käyttää erilaisia malleja ja kokoja. Voit käyttää LLM:ää/SLM:ää tai palvelintonta funktiota reitittämään pyynnöt monimutkaisuuden perusteella parhaiten sopiviin malleihin. Tämä auttaa myös vähentämään kustannuksia samalla kun varmistetaan suorituskyky oikeissa tehtävissä. Esimerkiksi ohjaa yksinkertaiset kyselyt pienemmille, nopeammille malleille ja käytä kalliita suuria malleja vain monimutkaisiin päättelytehtäviin.
+**Reititinmallin käyttö:** Samankaltainen strategia on käyttää erilaisia malleja ja kokoja. Voit käyttää LLM:ää,/SLM:ää tai palvelimetonta funktiota pyyntöjen reitittämiseen niiden monimutkaisuuden perusteella parhaiten sopiville malleille. Tämä auttaa myös vähentämään kustannuksia ja varmistamaan samalla suorituskyvyn oikeissa tehtävissä. Esimerkiksi yksinkertaiset kyselyt voidaan reitittää pienempiin ja nopeampiin malleihin, ja kalliita suuria malleja käyttää vain monimutkaisiin päättelytehtäviin.
 
-**Vastausten välimuistitus:** Tavallisten pyyntöjen ja tehtävien tunnistaminen ja vastausten tarjoaminen ennen niiden kulkua agenttijärjestelmän läpi on hyvä tapa vähentää samanlaisten pyyntöjen määrää. Voit jopa toteuttaa prosessin, jossa tunnistetaan, kuinka samanlainen pyyntö on välimuistitetuille pyynnöillesi käyttämällä perustason tekoälymalleja. Tämä strategia voi merkittävästi vähentää kustannuksia usein kysyttyjen kysymysten tai yleisten työnkulkujen kohdalla.
+**Vastausten välimuistiin tallentaminen:** Yleisten pyyntöjen ja tehtävien tunnistaminen sekä vastausten tarjoaminen ennen niiden käsittelyä agenttipohjaisessa järjestelmässä on hyvä tapa vähentää samankaltaisten pyyntöjen määrää. Voit jopa toteuttaa työnkulun, joka tunnistaa yksinkertaisempien tekoälymallien avulla, kuinka samankaltainen pyyntö on välimuistiin tallennettujen pyyntöjen kanssa. Tämä strategia voi vähentää merkittävästi usein kysyttyjen kysymysten tai yleisten työnkulkujen kustannuksia.
 
 ## Katsotaan, miten tämä toimii käytännössä
 
-[Tämän osion esimerkkimuistiossa](./code_samples/10-expense_claim-demo.ipynb) näemme esimerkkejä siitä, miten voimme käyttää havaittavuustyökaluja agenttimme seurantaan ja arviointiin.
+Suorittaaksesi [Foundry-arviointimuistikirjan](./code_samples/10-python-agent-framework.ipynb), suorita [kurssin määritys](../00-course-setup/README.md#verify-your-setup). Sen arvioija käyttää samaa mallin käyttöönottoa eikä tarvitse ulkoista telemetriapalvelua.
+
+Tämän osion [esimerkkimuistikirjassa](./code_samples/10-expense_claim-demo.ipynb)näemme esimerkkejä siitä, miten havainnointityökaluilla voidaan valvoa ja arvioida agenttiamme.
 
 
-### Lisää kysymyksiä tekoälyagenttien tuotannosta?
+### Onko sinulla lisää kysyttävää tekoälyagenteista tuotantokäytössä?
 
-Liity [Microsoft Foundry Discordiin](https://discord.com/invite/ATgtXmAS5D) tapaamaan muita oppijoita, osallistumaan aukioloaikoihin ja saamaan vastauksia tekoälyagenttieksiin.
+Liity [Microsoft Foundry Discord -palvelimelle](https://discord.com/invite/ATgtXmAS5D) tapaamaan muita oppijoita, osallistumaan vastaanottoaikoihin ja saamaan vastauksia tekoälyagentteja koskeviin kysymyksiisi.
+
+## Valmiina julkaisemaan?
+
+Tiedät nyt, miten agenttia havainnoidaan jäljitysten, spanien ja metriikoiden avulla sekä miten sitä arvioidaan offline- ja online-tilassa. Näitä ideoita syvennetään myöhemmillä oppitunneilla, muun muassa oppitunnilla 16, joka käsittelee käyttöönottoa suuressa mittakaavassa. Jos haluat erillisen päästä päähän -kurssin, jossa tuotantokäytännöt kootaan yhteen yhden agentin avulla, tutustu tähän:
+
+**[Tekoälyagenttien rakentaminen alusta tuotantokäyttöön](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** on suunniteltu käytäväksi järjestyksessä yhden esimerkin avulla: **kehittäjien perehdytysagentti**. Kurssilla tämä agentti viedään läpi koko elinkaaren:
+
+- **Suunnittele**, ja sitten **rakenna se** Microsoft Agent Frameworkin avulla.
+- **Arvioi** Microsoft Foundryssa soveltamalla tämän oppitunnin offline- ja online-arviointia koskevia ideoita.
+- **Ota käyttöön** hostattuna agenttina ja valmistele se tuotantokäyttöön: hallintamalli, muisti, MCP:n kautta käytettävä työkalupakki ja A2A.
+
+Tämä kurssi esittelee tuotantokäytön käsitteitä useilla oppitunneilla, kun taas Zero To Production kokoaa ne yhteen päästä päähän -matkaksi yhden agentin avulla.
 
 ## Edellinen oppitunti
 
@@ -169,7 +183,7 @@ Liity [Microsoft Foundry Discordiin](https://discord.com/invite/ATgtXmAS5D) tapa
 
 ## Seuraava oppitunti
 
-[Agenttiprotokollat](../11-agentic-protocols/README.md)
+[Agenttipohjaiset protokollat](../11-agentic-protocols/README.md)
 
 ---
 

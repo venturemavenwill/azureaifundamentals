@@ -1,46 +1,47 @@
-# 🎯 Azure OpenAI(Responses API)와 함께하는 계획 및 설계 패턴 (.NET)
+# 🎯 Microsoft Foundry를 활용한 계획 수립 및 설계 패턴 (Responses API) (.NET)
 
 ## 📋 학습 목표
 
-이 노트북은 Azure OpenAI(Responses API)를 사용하는 .NET의 Microsoft Agent Framework를 통해 지능형 에이전트를 구축하기 위한 엔터프라이즈급 계획 및 설계 패턴을 보여줍니다. 복잡한 문제를 분해하고, 다단계 솔루션을 계획하며, .NET의 엔터프라이즈 기능으로 정교한 워크플로를 실행하는 에이전트를 만드는 방법을 배우게 됩니다.
+이 노트북에서는 Microsoft Foundry와 .NET의 Microsoft Agent Framework를 사용해 지능형 에이전트를 구축하는 엔터프라이즈급 계획 수립 및 설계 패턴을 보여 줍니다 (Responses API). 복잡한 문제를 세분화하고, 여러 단계로 구성된 솔루션을 계획하며, .NET의 엔터프라이즈 기능으로 정교한 워크플로를 실행하는 에이전트를 만드는 방법을 배웁니다.
 
-## ⚙️ 전제 조건 및 설정
+## ⚙️ 사전 요구 사항 및 설정
+
+이 샘플의 에이전트는 프로세스 내에서 실행됩니다. 모델 추론에는 프로젝트 Responses API를 호출하며, Foundry에 등록된 에이전트 버전은 아닙니다. 고정된 SDK 패키지에서 일부 Responses 및 도구 유형은 실험적 상태로 표시되어 있습니다. 예제에서는 해당 진단에 명시적으로 동의합니다.
 
 **개발 환경:**
-- .NET 9.0 SDK 이상
-- Visual Studio 2022 또는 C# 확장 기능이 포함된 VS Code
-- Azure OpenAI 리소스와 모델 배포가 포함된 Azure 구독
-- Azure CLI — `az login`으로 로그인
+- .NET 10 SDK 이상
+- Visual Studio(.NET 10 지원) 또는 VS Code용 C# 확장 프로그램
+- Microsoft Foundry 프로젝트와 Responses를 지원하는 모델 배포가 포함된 Azure 구독
+- Azure CLI — 다음 명령으로 로그인합니다 `az login`
 
 **필수 종속성:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
 **환경 구성 (.env 파일):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## 코드 실행
 
-이 강의에는 .NET 단일 파일 앱 구현이 포함되어 있습니다. 실행 방법:
+이 강의에는 .NET 단일 파일 앱 구현이 포함되어 있습니다. 실행하려면 다음을 수행합니다:
 
 ```bash
-# 파일을 실행 가능하게 만드세요 (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# 애플리케이션을 실행하세요
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-또는 dotnet run 명령을 사용하세요:
+또는 dotnet run 명령을 사용합니다:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
@@ -48,19 +49,19 @@ dotnet run 07-dotnet-agent-framework.cs
 
 ## 코드 구현
 
-전체 구현은 `07-dotnet-agent-framework.cs`에 있으며, 다음을 보여줍니다:
+전체 구현은 다음에 있습니다 `07-dotnet-agent-framework.cs`, 다음을 보여 줍니다:
 
-- DotNetEnv를 사용한 환경 구성 로딩
-- Azure OpenAI 클라이언트 구성 및 `GetChatClient().AsAIAgent()`를 사용한 AI 에이전트 생성
-- JSON 직렬화가 가능한 구조화된 데이터 모델(Plan 및 TravelPlan) 정의
-- JSON 스키마를 사용한 구조화된 출력의 AI 에이전트 생성
-- 타입 안전 응답을 가진 계획 요청 실행
+- DotNetEnv를 사용한 환경 구성 로드
+- Microsoft Foundry 클라이언트 구성 및 다음을 사용한 AI 에이전트 생성 `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
+- 구조화된 데이터 모델 정의 (Plan 및 TravelPlan) 과 JSON 직렬화
+- JSON 스키마를 사용해 구조화된 출력을 생성하는 AI 에이전트 만들기
+- 형식 안전 응답으로 계획 요청 실행
 
-## 주요 개념
+## 핵심 개념
 
-### 타입 안전 모델을 통한 구조화된 계획
+### 형식 안전 모델을 사용한 구조화된 계획 수립
 
-에이전트는 계획 출력의 구조를 정의하기 위해 C# 클래스를 사용합니다:
+에이전트는 C# 클래스를 사용하여 계획 출력의 구조를 정의합니다:
 
 ```csharp
 public class Plan
@@ -90,11 +91,14 @@ public class TravelPlan
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
@@ -103,18 +107,18 @@ ChatClientAgentOptions agentOptions = new()
 
 ### 계획 에이전트 지침
 
-에이전트는 코디네이터 역할을 하며, 특화된 서브 에이전트에 작업을 위임합니다:
+플래너는 다음을 통해 라우팅 지침을 전달받고 `ChatOptions.Instructions` 이를 사용해 아래에 나열된 에이전트에 하위 작업을 할당합니다.
 
 - FlightBooking: 항공편 예약 및 항공편 정보 제공
 - HotelBooking: 호텔 예약 및 호텔 정보 제공
-- CarRental: 자동차 예약 및 자동차 렌트 정보 제공
-- ActivitiesBooking: 활동 예약 및 활동 정보 제공
-- DestinationInfo: 목적지 정보 제공
+- CarRental: 자동차 예약 및 렌터카 정보 제공
+- ActivitiesBooking: 액티비티 예약 및 액티비티 정보 제공
+- DestinationInfo: 여행지 정보 제공
 - DefaultAgent: 일반 요청 처리
 
 ## 예상 출력
 
-여행 계획 요청으로 에이전트를 실행하면, 요청을 분석하고 특화된 에이전트에게 적절한 작업 할당과 함께 TravelPlan 스키마에 맞는 JSON 형식의 구조화된 계획을 생성합니다.
+여행 계획 요청으로 에이전트를 실행하면 요청을 분석하고, TravelPlan 스키마를 따르는 JSON 형식으로 적절한 작업을 전문 에이전트에 할당한 구조화된 계획을 생성합니다.
 
 ---
 

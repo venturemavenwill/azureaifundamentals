@@ -1,66 +1,67 @@
-# 🎯 Tervezési és minták az Azure OpenAI-val (Responses API) (.NET)
+# 🎯 Tervezés és tervezési minták a Microsoft Foundryval (Responses API) (.NET)
 
 ## 📋 Tanulási célok
 
-Ez a jegyzetfüzet vállalati szintű tervezési és mintákat mutat be intelligens ügynökök építéséhez a Microsoft Agent Framework .NET-ben az Azure OpenAI-val (Responses API). Megtanulod, hogyan hozz létre olyan ügynököket, akik képesek összetett problémákat lebontani, többlépéses megoldásokat tervezni és kifinomult munkafolyamatokat végrehajtani a .NET vállalati funkcióival.
+Ez a jegyzetfüzet bemutatja, hogyan hozhatók létre vállalati szintű tervezési és tervezésiminta-megoldások intelligens ügynökök készítéséhez a Microsoft Agent Framework és a .NET használatával, Microsoft Foundry-környezetben (Responses API). Megtanulhat olyan ügynököket létrehozni, amelyek képesek összetett problémákat részekre bontani, többlépéses megoldásokat megtervezni, és kifinomult munkafolyamatokat végrehajtani a .NET vállalati funkcióival.
 
 ## ⚙️ Előfeltételek és beállítás
 
+A mintában szereplő ügynökök a folyamaton belül futnak. A modellkövetkeztetéshez a projekt Responses API-ját hívják; nem a Foundryban regisztrált ügynökverziók. A rögzített SDK-csomagok egyes Responses- és eszköztípusokat kísérletinek jelölnek; a példák kifejezetten engedélyezik ezeket a diagnosztikai jelzéseket.
+
 **Fejlesztői környezet:**
-- .NET 9.0 SDK vagy újabb
-- Visual Studio 2022 vagy VS Code C# kiterjesztéssel
-- Egy Azure előfizetés Azure OpenAI erőforrással és egy modell telepítéssel
-- Az Azure CLI — bejelentkezés `az login` parancsal
+- .NET 10 SDK vagy újabb
+- Visual Studio .NET 10-támogatással vagy VS Code C# bővítmény
+- Azure-előfizetés Microsoft Foundry-projekttel és Responses-kompatibilis modelltelepítéssel
+- Az Azure CLI — jelentkezzen be a következővel: `az login`
 
 **Szükséges függőségek:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**Környezet konfiguráció (.env fájl):**
+**Környezeti konfiguráció (.env fájl):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
 ## A kód futtatása
 
-Ez a lecke egy .NET Single File App megvalósítást tartalmaz. Futtatáshoz:
+Ez a lecke egy .NET Single File App-megvalósítást tartalmaz. A futtatásához:
 
 ```bash
-# Tegyük futtathatóvá a fájlt (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# Futtassa az alkalmazást
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-Vagy használd a dotnet run parancsot:
+Vagy használja a dotnet run parancsot:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
 ```
 
-## Kód megvalósítás
+## Kódmegvalósítás
 
-A teljes megvalósítás megtalálható a `07-dotnet-agent-framework.cs` fájlban, amely bemutatja:
+A teljes megvalósítás itt található: `07-dotnet-agent-framework.cs`, amely a következőket mutatja be:
 
-- A környezet konfiguráció betöltése DotNetEnv-vel
-- Az Azure OpenAI kliens konfigurálása és AI ügynök létrehozása `GetChatClient().AsAIAgent()` segítségével
-- Strukturált adatmodellek definiálása (Plan és TravelPlan) JSON sorosítással
-- AI ügynök létrehozása strukturált kimenettel JSON sémával
+- Környezeti konfiguráció betöltése a DotNetEnv használatával
+- A Microsoft Foundry-ügyfél konfigurálása és AI-ügynök létrehozása a következő használatával: `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
+- Strukturált adatmodellek meghatározása (Plan és TravelPlan) JSON-szerializálással
+- Strukturált kimenetű AI-ügynök létrehozása JSON-séma használatával
 - Tervezési kérések végrehajtása típusbiztos válaszokkal
 
-## Kulcsfogalmak
+## Alapfogalmak
 
 ### Strukturált tervezés típusbiztos modellekkel
 
-Az ügynök C# osztályokat használ a tervezési kimenetek szerkezetének meghatározásához:
+Az ügynök a C# osztályokat használja a tervezési kimenetek szerkezetének meghatározására:
 
 ```csharp
 public class Plan
@@ -82,7 +83,7 @@ public class TravelPlan
 }
 ```
 
-### JSON séma a strukturált kimenetekhez
+### JSON-séma strukturált kimenetekhez
 
 Az ügynök úgy van konfigurálva, hogy a TravelPlan sémának megfelelő válaszokat adjon vissza:
 
@@ -90,31 +91,34 @@ Az ügynök úgy van konfigurálva, hogy a TravelPlan sémának megfelelő vála
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### Tervezó ügynök utasításai
+### A tervezőügynök utasításai
 
-Az ügynök koordinátorként működik, feladatokat delegálva specializált alügynököknek:
+A tervező az útválasztási utasításait a következőn keresztül kapja: `ChatOptions.Instructions` és ezek alapján osztja ki a részfeladatokat az alább felsorolt ügynököknek.
 
-- FlightBooking: Repülőjáratok foglalásáért és repülőjárat információk szolgáltatásáért
-- HotelBooking: Szállások foglalásáért és szállás információk szolgáltatásáért
-- CarRental: Autóbérlésért és autóbérlési információk szolgáltatásáért
-- ActivitiesBooking: Programok foglalásáért és program információk szolgáltatásáért
-- DestinationInfo: Úticélokról szóló információk szolgáltatásáért
-- DefaultAgent: Általános kérések kezeléséért
+- FlightBooking: Repülőjegyek foglalása és a repülőjáratokkal kapcsolatos információk megadása
+- HotelBooking: Szállodák foglalása és a szállodákkal kapcsolatos információk megadása
+- CarRental: Autók foglalása és az autóbérléssel kapcsolatos információk megadása
+- ActivitiesBooking: Programok foglalása és a programokkal kapcsolatos információk megadása
+- DestinationInfo: Információk nyújtása az úti célokról
+- DefaultAgent: Általános kérések kezelése
 
-## Várt eredmény
+## Várható kimenet
 
-Amikor futtatod az ügynököt utazástervezési kéréssel, elemezni fogja a kérést és egy strukturált tervet generál, amely megfelelő feladatkiosztást tartalmaz a specializált ügynököknek, JSON formátumban, amely megfelel a TravelPlan sémának.
+Ha az ügynököt egy utazástervezési kéréssel futtatja, elemzi a kérést, majd strukturált tervet készít, amely a feladatokat a megfelelő specializált ügynökökhöz rendeli, és a TravelPlan sémának megfelelő JSON-formátumban adja vissza.
 
 ---
 

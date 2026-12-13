@@ -1,73 +1,75 @@
-[![Tutustu tekoälyagenttikehyksiin](../../../translated_images/fi/lesson-2-thumbnail.c65f44c93b8558df.webp)](https://youtu.be/ODwF-EZo_O8?si=1xoy_B9RNQfrYdF7)
+[![Tekoälyagenttikehysten tutkiminen](../../../translated_images/fi/lesson-2-thumbnail.c65f44c93b8558df.webp)](https://youtu.be/ODwF-EZo_O8?si=1xoy_B9RNQfrYdF7)
 
-> _(Klikkaa yllä olevaa kuvaa nähdäksesi tämän oppitunnin videon)_
+> _(Katso tämän oppitunnin video napsauttamalla yllä olevaa kuvaa)_
 
 # Tutustu tekoälyagenttikehyksiin
 
-Tekoälyagenttikehykset ovat ohjelmistoalustoja, jotka on suunniteltu helpottamaan tekoälyagenttien luomista, käyttöönottoa ja hallintaa. Nämä kehykset tarjoavat kehittäjille valmiita komponentteja, abstraktioita ja työkaluja, jotka sujuvoittavat monimutkaisten tekoälyjärjestelmien kehitystä.
+Tekoälyagenttikehykset ovat ohjelmistoalustoja, jotka on suunniteltu yksinkertaistamaan tekoälyagenttien luomista, käyttöönottoa ja hallintaa. Nämä kehykset tarjoavat kehittäjille valmiita komponentteja, abstraktioita ja työkaluja, jotka sujuvoittavat monimutkaisten tekoälyjärjestelmien kehittämistä.
 
-Nämä kehykset auttavat kehittäjiä keskittymään sovellustensa ainutlaatuisiin puoliin tarjoamalla standardoituja lähestymistapoja tekoälyagenttien kehittämisen yleisiin haasteisiin. Ne parantavat skaalautuvuutta, saavutettavuutta ja tehokkuutta tekoälyjärjestelmien rakentamisessa.
+Nämä kehykset auttavat kehittäjiä keskittymään sovellustensa ainutlaatuisiin ominaisuuksiin tarjoamalla standardoituja ratkaisuja tekoälyagenttien kehittämisen yleisiin haasteisiin. Ne parantavat skaalautuvuutta, saavutettavuutta ja tehokkuutta tekoälyjärjestelmien rakentamisessa.
 
-## Johdanto
+## Johdanto 
 
-Tässä oppitunnissa käsitellään:
+Tässä oppitunnissa käsitellään seuraavia aiheita:
 
-- Mitä tekoälyagenttikehykset ovat ja mitä ne mahdollistavat kehittäjille?
-- Kuinka tiimit voivat käyttää näitä nopeaan prototypointiin, iterointiin ja agenttien kykyjen parantamiseen?
-- Mitkä ovat Microsoftin luomien kehysten ja työkalujen (Microsoft Foundry Agent Service ja Microsoft Agent Framework) erot?
-- Voinko integroida olemassa olevia Azure-ekosysteemissäni käytettäviä työkaluja suoraan vai tarvitseeko erillisiä ratkaisuja?
-- Mitä Microsoft Foundry Agent Service on ja kuinka se auttaa minua?
+- Mitä tekoälyagenttikehykset ovat ja mitä niiden avulla kehittäjät voivat tehdä?
+- Miten tiimit voivat käyttää niitä prototyyppien nopeaan luomiseen, iterointiin ja agentin ominaisuuksien parantamiseen?
+- Mitä eroja on Microsoftin luomien kehysten ja työkalujen välillä (<a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank">Microsoft Foundry Agent Service</a> ja <a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Framework</a>)?
+- Voinko integroida nykyisen Azure-ekosysteemini työkalut suoraan vai tarvitsenko erillisiä ratkaisuja?
+- Mikä Microsoft Foundry Agent Service on ja miten se auttaa minua?
+- Mitkä Microsoftin agenttityypit vastaavat tarpeitasi, ja miten Microsoft Copilot -ajoympäristö (esiversio) muuttaa suoritusympäristöä?
 
 ## Oppimistavoitteet
 
 Tämän oppitunnin tavoitteena on auttaa sinua ymmärtämään:
 
-- Tekoälyagenttikehysten rooli tekoälyn kehityksessä.
-- Kuinka hyödyntää tekoälyagenttikehyksiä älykkäiden agenttien rakentamiseen.
-- Keskeiset ominaisuudet, joita tekoälyagenttikehykset mahdollistavat.
-- Erot Microsoft Agent Frameworkin ja Microsoft Foundry Agent Servicen välillä.
+- Tekoälyagenttikehysten rooli tekoälyn kehittämisessä.
+- Tekoälyagenttikehysten hyödyntäminen älykkäiden agenttien rakentamiseen.
+- Tekoälyagenttikehysten tarjoamat keskeiset ominaisuudet.
+- Microsoft Agent Frameworkin ja Microsoft Foundry Agent Servicen erot.
+- Miten valita Microsoftin agenttityyppejä orkestroinnista ja suoritusympäristöstä vastaavan tahon perusteella sekä miten erottaa agenttityyppi Microsoft Copilot -ajoympäristöstä (esiversio).
 
 ## Mitä tekoälyagenttikehykset ovat ja mitä ne mahdollistavat kehittäjille?
 
-Perinteiset tekoälykehykset voivat auttaa sinua integroimaan tekoälyä sovelluksiin ja parantamaan näitä sovelluksia seuraavilla tavoilla:
+Perinteiset tekoälykehykset voivat auttaa sinua integroimaan tekoälyn sovelluksiisi ja parantamaan sovelluksia seuraavilla tavoilla:
 
-- **Personointi**: Tekoäly voi analysoida käyttäjän käyttäytymistä ja mieltymyksiä tarjotakseen personoituja suosituksia, sisältöä ja kokemuksia.
-Esimerkki: Suoratoistopalvelut, kuten Netflix, käyttävät tekoälyä ehdottamaan elokuvia ja sarjoja katseluhistorian perusteella lisäten käyttäjien sitoutumista ja tyytyväisyyttä.
-- **Automaatio ja tehokkuus**: Tekoäly voi automatisoida toistuvia tehtäviä, virtaviivaistaa työnkulkuja ja parantaa operatiivista tehokkuutta.
-Esimerkki: Asiakaspalvelusovelluksissa tekoälypohjaiset chatbotit hoitavat yleisiä tiedusteluja, lyhentäen vastausaikoja ja vapauttaen ihmiskonsultit monimutkaisempiin kysymyksiin.
-- **Parannettu käyttäjäkokemus**: Tekoäly voi parantaa kokonaiskäyttäjäkokemusta tarjoamalla älykkäitä ominaisuuksia, kuten puheentunnistusta, luonnollisen kielen käsittelyä ja ennakoivaa tekstinsyöttöä.
-Esimerkki: Virtuaaliassistentit kuten Siri ja Google Assistant käyttävät tekoälyä ymmärtääkseen ja vastatakseen puhekäskyihin, helpottaen käyttäjien vuorovaikutusta laitteidensa kanssa.
+- **Personointi**: Tekoäly voi analysoida käyttäjien toimintaa ja mieltymyksiä tarjotakseen personoituja suosituksia, sisältöä ja kokemuksia.
+Esimerkki: Netflixin kaltaiset suoratoistopalvelut ehdottavat tekoälyn avulla elokuvia ja ohjelmia katseluhistorian perusteella, mikä lisää käyttäjien sitoutumista ja tyytyväisyyttä.
+- **Automaatio ja tehokkuus**: Tekoäly voi automatisoida toistuvia tehtäviä, sujuvoittaa työnkulkuja ja parantaa toiminnan tehokkuutta.
+Esimerkki: Asiakaspalvelusovellukset käyttävät tekoälypohjaisia chatbotteja yleisten tiedustelujen käsittelyyn, mikä lyhentää vastausaikoja ja vapauttaa ihmisagentit monimutkaisempiin ongelmiin.
+- **Parempi käyttökokemus**: Tekoäly voi parantaa käyttökokemusta kokonaisuudessaan tarjoamalla älykkäitä ominaisuuksia, kuten puheentunnistusta, luonnollisen kielen käsittelyä ja ennakoivaa tekstinsyöttöä.
+Esimerkki: Sirin ja Google Assistantin kaltaiset virtuaaliavustajat ymmärtävät ja käsittelevät puhekomentoja tekoälyn avulla, mikä helpottaa käyttäjien vuorovaikutusta laitteidensa kanssa.
 
-### Kuulostaa hienolta, mutta miksi tarvitsemme tekoälyagenttikehystä?
+### Kaikki kuulostaa hienolta, eikö? Miksi sitten tarvitsemme tekoälyagenttikehyksiä?
 
-Tekoälyagenttikehykset ovat jotain enemmän kuin pelkkiä tekoälykehyksiä. Ne on suunniteltu mahdollistamaan älykkäiden agenttien luominen, jotka voivat olla vuorovaikutuksessa käyttäjien, muiden agenttien ja ympäristön kanssa saavuttaakseen tiettyjä tavoitteita. Nämä agentit voivat osoittaa autonomista käyttäytymistä, tehdä päätöksiä ja sopeutua muuttuviin olosuhteisiin. Katsotaan joitakin tekoälyagenttikehysten mahdollistamia keskeisiä ominaisuuksia:
+Tekoälyagenttikehykset ovat muutakin kuin pelkkiä tekoälykehyksiä. Ne on suunniteltu mahdollistamaan älykkäiden agenttien luominen. Nämä agentit voivat olla vuorovaikutuksessa käyttäjien, muiden agenttien ja ympäristön kanssa saavuttaakseen tiettyjä tavoitteita. Ne voivat toimia itsenäisesti, tehdä päätöksiä ja mukautua muuttuviin olosuhteisiin. Tutustutaan joihinkin tekoälyagenttikehysten tarjoamiin keskeisiin ominaisuuksiin:
 
-- **Agenttien yhteistyö ja koordinointi**: Mahdollistavat useiden tekoälyagenttien luomisen, jotka voivat työskennellä yhdessä, kommunikoida ja koordinoida monimutkaisten tehtävien ratkaisemiseksi.
-- **Tehtävien automaatio ja hallinta**: Tarjoavat mekanismeja monivaiheisten työnkulkujen automatisointiin, tehtävien delegointiin ja dynaamiseen tehtävien hallintaan agenttien kesken.
-- **Kontekstuaalinen ymmärrys ja sopeutuminen**: Varustavat agentit kyvyllä ymmärtää konteksti, sopeutua muuttuviin ympäristöihin ja tehdä päätöksiä reaaliaikaisen tiedon perusteella.
+- **Agenttien yhteistyö ja koordinointi**: Mahdollistaa useiden tekoälyagenttien luomisen niin, että ne voivat työskennellä yhdessä, viestiä keskenään ja koordinoida toimintaansa monimutkaisten tehtävien ratkaisemiseksi.
+- **Tehtävien automatisointi ja hallinta**: Tarjoaa mekanismeja monivaiheisten työnkulkujen automatisointiin, tehtävien delegointiin ja agenttien tehtävien dynaamiseen hallintaan.
+- **Kontekstin ymmärtäminen ja mukautuminen**: Antaa agenteille kyvyn ymmärtää kontekstia, mukautua muuttuviin ympäristöihin ja tehdä päätöksiä reaaliaikaisten tietojen perusteella.
 
-Yhteenvetona, agentit antavat sinun tehdä enemmän, viedä automaation uudelle tasolle, luoda älykkäämpiä järjestelmiä jotka voivat sopeutua ja oppia ympäristöstään.
+Yhteenvetona: agenttien avulla voit tehdä enemmän, viedä automaation seuraavalle tasolle ja luoda älykkäämpiä järjestelmiä, jotka voivat mukautua ympäristöönsä ja oppia siitä.
 
-## Kuinka prototyypittää, iteratiivisesti kehittää ja parantaa agentin kykyjä nopeasti?
+## Miten prototyyppejä voi luoda nopeasti sekä agentin ominaisuuksia iteroida ja parantaa?
 
-Tämä ala kehittyy nopeasti, mutta useimmissa tekoälyagenttikehyksissä on joitakin yhteisiä piirteitä, jotka auttavat sinua nopeaan prototypointiin ja iterointiin, nimittäin modulaariset komponentit, yhteistyötyökalut ja reaaliaikainen oppiminen. Käydään nämä läpi:
+Tämä ala kehittyy nopeasti, mutta useimmissa tekoälyagenttikehyksissä on yhteisiä ominaisuuksia, jotka auttavat prototyyppien nopeassa luonnissa ja iteroinnissa: modulaariset komponentit, yhteistyötyökalut ja reaaliaikainen oppiminen. Tutustutaan näihin tarkemmin:
 
-- **Käytä modulaarisia komponentteja**: AI:n SDK:t tarjoavat valmiita komponentteja, kuten AI- ja muistiliittimiä, luonnolliseen kieleen tai koodilaajennuksiin perustuvaa funktiokutsua, kehotepohjia ja muuta.
-- **Hyödynnä yhteistyötyökaluja**: Suunnittele agenteille erityisiä rooleja ja tehtäviä, jolloin ne voivat testata ja parantaa yhteistyön työnkulkuja.
-- **Opiskele reaaliajassa**: Toteuta palautesilmukoita, joissa agentit oppivat vuorovaikutuksista ja säätävät käyttäytymistään dynaamisesti.
+- **Käytä modulaarisia komponentteja**: Tekoälyn SDK:t tarjoavat valmiita komponentteja, kuten tekoäly- ja muistiliittimiä, luonnollista kieltä tai koodilaajennuksia hyödyntäviä funktiokutsuja, kehotemalleja ja paljon muuta.
+- **Hyödynnä yhteistyötyökaluja**: Suunnittele agenteille tietyt roolit ja tehtävät, jotta ne voivat testata ja kehittää yhteistyöhön perustuvia työnkulkuja.
+- **Opi reaaliaikaisesti**: Ota käyttöön palautesilmukoita, joiden avulla agentit oppivat vuorovaikutustilanteista ja mukauttavat toimintaansa dynaamisesti.
 
 ### Käytä modulaarisia komponentteja
 
-Microsoft Agent Frameworkin kaltaiset SDK:t tarjoavat valmiita komponentteja, kuten AI-liittimiä, työkalumäärittelyjä ja agenttien hallintaa.
+Microsoft Agent Frameworkin kaltaiset SDK:t tarjoavat valmiita komponentteja, kuten tekoälyliittimiä, työkalumäärityksiä ja agenttien hallintaa.
 
-**Kuinka tiimit voivat hyödyntää näitä**: Tiimit voivat nopeasti kokoaa nämä komponentit toimiakseen prototyypin luomisessa ilman aloitusta nollasta, mahdollistaen nopean kokeilun ja iteroinnin.
+**Miten tiimit voivat käyttää näitä**: Tiimit voivat koota näistä komponenteista nopeasti toimivan prototyypin aloittamatta tyhjästä, mikä mahdollistaa nopean kokeilun ja iteroinnin.
 
-**Kuinka se toimii käytännössä**: Voit käyttää valmiiksi rakennettua jäsentäjänä tietojen erottamiseen käyttäjän syötteestä, muistimoduulia tietojen tallennukseen ja hakemiseen sekä kehotegeneraattoria käyttäjien kanssa vuorovaikutukseen – kaikki ilman komponenttien rakentamista alusta alkaen.
+**Miten tämä toimii käytännössä**: Voit käyttää valmista jäsennintä tietojen poimimiseen käyttäjän syötteestä, muistimoduulia tietojen tallentamiseen ja hakemiseen sekä kehotegeneraattoria käyttäjien kanssa viestimiseen ilman, että näitä komponentteja tarvitsee rakentaa alusta alkaen.
 
-**Esimerkkikoodi**. Katsotaan esimerkkiä Microsoft Agent Frameworkin käytöstä `FoundryChatClient`-luokan kanssa, jossa malli vastaa käyttäjän syötteeseen työkalukutsun avulla:
+**Esimerkkikoodi**. Katsotaan esimerkkiä siitä, miten voit käyttää Microsoft Agent Frameworkia yhdessä `FoundryChatClient` kanssa, jotta malli vastaa käyttäjän syötteeseen työkalukutsujen avulla:
 
 ``` python
-# Microsoft Agent Framework Python -esimerkki
+# Microsoft Agent Framework Python Example
 
 import asyncio
 import os
@@ -77,7 +79,7 @@ from agent_framework.foundry import FoundryChatClient
 from azure.identity import AzureCliCredential
 
 
-# Määrittele esimerkkityökalu matkavarauksen tekemiseen
+# Define a sample tool function to book travel
 @tool(approval_mode="never_require")
 def book_flight(date: str, location: str) -> str:
     """Book travel given location and date."""
@@ -98,27 +100,27 @@ async def main():
 
     response = await agent.run("I'd like to go to New York on January 1, 2025")
     print(response)
-    # Esimerkkituloste: Lentosi New Yorkiin 1. tammikuuta 2025 on varattu onnistuneesti. Hyvää matkaa! ✈️🗽
+    # Example output: Your flight to New York on January 1, 2025, has been successfully booked. Safe travels! ✈️🗽
 
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Tästä esimerkistä näet, kuinka voit hyödyntää valmiiksi rakennettua jäsentäjää avaintietojen poimimiseen käyttäjän syötteestä, kuten lennon varausta koskevat lähtöpaikka, kohde ja päivämäärä. Tämä modulaarinen lähestymistapa antaa sinun keskittyä korkeatasoiseen logiikkaan.
+Tästä esimerkistä näet, miten voit hyödyntää valmista jäsennintä käyttäjän syötteestä saatavien tärkeiden tietojen, kuten lentovarauspyynnön lähtöpaikan, määränpään ja päivämäärän, poimimiseen. Tämän modulaarisen lähestymistavan ansiosta voit keskittyä korkean tason logiikkaan.
 
 ### Hyödynnä yhteistyötyökaluja
 
-Microsoft Agent Frameworkin kaltaiset kehykset helpottavat useiden agenttien luomista, jotka voivat työskennellä yhdessä.
+Microsoft Agent Frameworkin kaltaiset kehykset helpottavat useiden yhdessä työskentelevien agenttien luomista.
 
-**Kuinka tiimit voivat hyödyntää näitä**: Tiimit voivat suunnitella agenteille erityisiä rooleja ja tehtäviä, mahdollistaen yhteistyön työnkulkujen testaamisen ja parantamisen sekä koko järjestelmän tehokkuuden kasvattamisen.
+**Miten tiimit voivat käyttää näitä**: Tiimit voivat suunnitella agenteille tietyt roolit ja tehtävät, joiden avulla ne voivat testata ja kehittää yhteistyöhön perustuvia työnkulkuja sekä parantaa järjestelmän tehokkuutta kokonaisuudessaan.
 
-**Kuinka se toimii käytännössä**: Voit luoda agenttitiimin, jossa kullakin agentilla on erityinen tehtävä, esimerkiksi tietojen hakeminen, analyysi tai päätöksenteko. Agentit voivat kommunikoida ja jakaa tietoja saavuttaakseen yhteisen tavoitteen, kuten käyttäjän kysymyksen vastaamisen tai tehtävän suorittamisen.
+**Miten tämä toimii käytännössä**: Voit luoda agenttitiimin, jossa jokaisella agentilla on oma erityistehtävänsä, kuten tietojen haku, analysointi tai päätöksenteko. Nämä agentit voivat viestiä keskenään ja jakaa tietoja yhteisen tavoitteen saavuttamiseksi, esimerkiksi vastatakseen käyttäjän kyselyyn tai suorittaakseen tehtävän.
 
 **Esimerkkikoodi (Microsoft Agent Framework)**:
 
 ```python
-# Useiden agenttien luominen, jotka työskentelevät yhdessä Microsoft Agent Frameworkin avulla
+# Creating multiple agents that work together using the Microsoft Agent Framework
 
 import os
 from agent_framework.foundry import FoundryChatClient
@@ -130,54 +132,54 @@ provider = FoundryChatClient(
     credential=AzureCliCredential(),
 )
 
-# Tietojen hakemisen agentti
+# Data Retrieval Agent
 agent_retrieve = provider.as_agent(
     name="dataretrieval",
     instructions="Retrieve relevant data using available tools.",
     tools=[retrieve_tool],
 )
 
-# Tietojen analysoinnin agentti
+# Data Analysis Agent
 agent_analyze = provider.as_agent(
     name="dataanalysis",
     instructions="Analyze the retrieved data and provide insights.",
     tools=[analyze_tool],
 )
 
-# Agenttien suorittaminen peräkkäin tehtävässä
+# Run agents in sequence on a task
 retrieval_result = await agent_retrieve.run("Retrieve sales data for Q4")
 analysis_result = await agent_analyze.run(f"Analyze this data: {retrieval_result}")
 print(analysis_result)
 ```
 
-Edellisessä koodissa näet, kuinka voit luoda tehtävän, joka sisältää useiden agenttien yhteistyön datan analysoimiseksi. Jokainen agentti suorittaa tietyn tehtävän ja työ koordinoidaan halutun lopputuloksen saavuttamiseksi. Omistetuilla erikoisrooleilla varustetut agentit parantavat tehtävän tehokkuutta ja suorituskykyä.
+Edellisestä koodista näet, miten voit luoda tehtävän, jossa useat agentit analysoivat tietoja yhdessä. Kukin agentti suorittaa tietyn tehtävän, ja tehtävä toteutetaan koordinoimalla agenttien toimintaa halutun lopputuloksen saavuttamiseksi. Luomalla erikoistuneita agentteja, joilla on omat roolinsa, voit parantaa tehtävien tehokkuutta ja suorituskykyä.
 
-### Opiskele reaaliajassa
+### Opi reaaliaikaisesti
 
-Kehittyneet kehykset tarjoavat kyvyn reaaliaikaiseen kontekstin ymmärtämiseen ja sopeutumiseen.
+Kehittyneet kehykset tarjoavat ominaisuuksia kontekstin ymmärtämiseen ja mukautumiseen reaaliaikaisesti.
 
-**Kuinka tiimit voivat hyödyntää näitä**: Tiimit voivat toteuttaa palautesilmukoita, joissa agentit oppivat vuorovaikutuksista ja säätävät dynamiikkaa käyttäytymisessään, johtuen jatkuvan parantamisen ja kykyjen hienosäädön.
+**Miten tiimit voivat käyttää näitä**: Tiimit voivat ottaa käyttöön palautesilmukoita, joiden avulla agentit oppivat vuorovaikutustilanteista ja mukauttavat toimintaansa dynaamisesti. Näin ominaisuuksia voidaan parantaa ja kehittää jatkuvasti.
 
-**Kuinka se toimii käytännössä**: Agentit voivat analysoida käyttäjäpalautetta, ympäristötietoja ja tehtävän tuloksia päivittääkseen tietopohjaansa, säätääkseen päätöksentekoalgoritmeja ja parantaakseen suorituskykyään ajan myötä. Tämä iteratiivinen oppimisprosessi mahdollistaa agenttien sopeutumisen muuttuviin olosuhteisiin ja käyttäjäpreferensseihin, parantaen järjestelmän yleistä tehokkuutta.
+**Miten tämä toimii käytännössä**: Agentit voivat analysoida käyttäjäpalautetta, ympäristötietoja ja tehtävien tuloksia päivittääkseen tietämyskantaansa, mukauttaakseen päätöksentekoalgoritmejaan ja parantaakseen suorituskykyään ajan myötä. Tämä iteratiivinen oppimisprosessi auttaa agentteja mukautumaan muuttuviin olosuhteisiin ja käyttäjien mieltymyksiin, mikä tehostaa järjestelmää kokonaisuudessaan.
 
-## Mitkä ovat Microsoft Agent Frameworkin ja Microsoft Foundry Agent Servicen erot?
+## Mitä eroja on Microsoft Agent Frameworkilla ja Microsoft Foundry Agent Servicellä?
 
-Näitä lähestymistapoja voi vertailla monella tavalla, mutta katsotaan keskeisiä eroja niiden suunnittelun, kyvykkyyksien ja kohdesovellusten kannalta:
+Näitä lähestymistapoja voi vertailla monin tavoin, mutta tarkastellaan niiden suunnittelun, ominaisuuksien ja käyttötarkoitusten keskeisiä eroja:
 
 ## Microsoft Agent Framework (MAF)
 
-Microsoft Agent Framework tarjoaa virtaviivaistetun SDK:n tekoälyagenttien rakentamiseen `FoundryChatClient`-luokkaa käyttäen. Se mahdollistaa kehittäjille agenttien luomisen, jotka hyödyntävät Azure OpenAI -malleja sisäänrakennetulla työkalukutsulla, keskustelun hallinnalla ja yritystason suojauksella Azure-identiteetin avulla.
+Microsoft Agent Framework tarjoaa SDK:t agenttien ja moniagenttityönkulkujen rakentamiseen. `FoundryChatClient` yhdistää sovelluksesi Foundry-projektin mallin käyttöönottoon. Se ei luo tai julkaise Foundryn hallinnoimaa agenttia. Koodi ja työkalut suoritetaan kutsuvassa prosessissa, ja Azure-identiteetti mahdollistaa avaimettoman käytön.
 
-**Käyttötapaukset**: Tuotantovalmiiden tekoälyagenttien rakentaminen työkalujen käytöllä, monivaiheisilla työnkuluilla ja yritysintegraatioskenaarioilla.
+**Käyttötarkoitukset**: Tuotantovalmiiden tekoälyagenttien rakentaminen työkalujen käyttöä, monivaiheisia työnkulkuja ja yritystason integrointiskenaarioita varten.
 
-Tässä muutamia tärkeitä keskeisiä käsitteitä Microsoft Agent Frameworkista:
+Seuraavassa on joitakin Microsoft Agent Frameworkin keskeisiä peruskäsitteitä:
 
-- **Agentit**. Agentti luodaan `FoundryChatClient`-luokan kautta ja määritellään nimellä, ohjeilla ja työkaluilla. Agentti voi:
-  - **Käsitellä käyttäjän viestejä** ja luoda vastauksia Azure OpenAI -malleilla.
-  - **Kutsua työkaluja** automaattisesti keskustelukontekstin perusteella.
-  - **Ylläpitää keskustelutilaa** useiden vuorovaikutusten ajan.
+- **Agentit**. `FoundryChatClient` on malliasiakasohjelma. Kutsumalla funktiota `provider.as_agent()` luot sovellukseesi Agent Framework -agentin, jolle määritetään nimi, ohjeet ja työkalut. Agentti voi:
+  - **Käsitellä käyttäjän viestejä** ja luoda vastauksia Foundry-projektisi mallin käyttöönoton avulla.
+  - **Kutsua työkaluja** automaattisesti keskustelun kontekstin perusteella.
+  - **Jatkaa keskustelua**, kun sovelluksesi käyttää uudelleen samaa keskusteluketjua.
 
-  Tässä on koodipätkä agentin luomisesta:
+  Tässä on koodikatkelma, jossa näytetään agentin luominen:
 
     ```python
     import os
@@ -194,11 +196,15 @@ Tässä muutamia tärkeitä keskeisiä käsitteitä Microsoft Agent Frameworkist
         instructions="You are a helpful assistant.",
     )
 
-    response = await agent.run("Hello, World!")
-    print(response)
+    thread = agent.get_new_thread()
+    response = await agent.run("Hello, World!", thread=thread)
+    print(response.text)
+
+    follow_up = await agent.run("Can you expand on that?", thread=thread)
+    print(follow_up.text)
     ```
 
-- **Työkalut**. Kehys tukee työkalujen määrittelyä Python-funktioina, joita agentti voi kutsua automaattisesti. Työkalut rekisteröidään agenttia luotaessa:
+- **Työkalut**. Kehyksen avulla voi määrittää työkaluja Python-funktioina, joita agentti voi kutsua automaattisesti. Työkalut rekisteröidään agenttia luotaessa:
 
     ```python
     def get_weather(location: str) -> str:
@@ -212,7 +218,7 @@ Tässä muutamia tärkeitä keskeisiä käsitteitä Microsoft Agent Frameworkist
     )
     ```
 
-- **Moni-agenttien koordinointi**. Voit luoda useita agentteja eri erikoistumisilla ja koordinoida niiden työtä:
+- **Moniagenttien koordinointi**. Voit luoda useita eri erikoistumisalueisiin keskittyviä agentteja ja koordinoida niiden työtä:
 
     ```python
     planner = provider.as_agent(
@@ -230,185 +236,246 @@ Tässä muutamia tärkeitä keskeisiä käsitteitä Microsoft Agent Frameworkist
     result = await executor.run(f"Execute this plan: {plan}")
     ```
 
-- **Azure-identiteetin integraatio**. Kehys käyttää `AzureCliCredential`- tai `DefaultAzureCredential`-toteutuksia varmassa, avainta vailla olevassa todennuksessa, mikä poistaa API-avainten suoran hallinnan tarpeen.
+- **Azure-identiteetin integrointi**. Kehys käyttää tunnistautumiseen `AzureCliCredential`- (tai `DefaultAzureCredential`-)toimintoa, joka tarjoaa suojatun ja avaimettoman käytön ja poistaa API-avainten suoran hallinnan tarpeen.
 
 ## Microsoft Foundry Agent Service
 
-Microsoft Foundry Agent Service on uudempaa teknologiaa, julkaistu Microsoft Ignite 2024 -tapahtumassa. Se mahdollistaa tekoälyagenttien kehittämisen ja käyttöönoton joustavammilla malleilla, kuten suoraan avoimen lähdekoodin LLM-mallien (esim. Llama 3, Mistral, Cohere) kutsumisella.
+Microsoft Foundry Agent Service (aiemmin Azure AI Agent Service) on hallittu alusta agenttien rakentamiseen, käyttöönottoon ja skaalaukseen. Se tukee kehoteagentteja, puhepohjaisia kehoteagentteja ja isännöityjä agentteja sekä Microsoft Foundryn tuettuja malleja ja työkaluja.
 
-Microsoft Foundry Agent Service tarjoaa vahvempia yritystason suojausmekanismeja ja tietovarastointimenetelmiä, mikä tekee siitä sopivan yrityskäyttöön.
+Foundry tarjoaa identiteetin hallinnan, skaalauksen ja havainnoitavuuden. Valitsemasi agenttityyppi määrittää, hallinnoiko Foundry orkestrointia vai suorittaako se omaa agenttikoodiasi.
 
-Se toimii saumattomasti Microsoft Agent Frameworkin kanssa agenttien rakentamisessa ja käyttöönotossa.
+Python-muistikirjan pääohjelma suorittaa agentin ytimessäsi ja lähettää pyyntöjä projektin Responses API:lle. Jos haluat suorittaa agentin Foundryssa, luo hallittu kehoteagentti tai ota kehyskoodisi käyttöön isännöitynä agenttina.
 
-Tämä palvelu on tällä hetkellä julkisessa esikatseluvaiheessa ja tukee agenttien rakentamista Pythonilla ja C#:lla.
+### Hallitun kehoteagentin luominen
 
-Microsoft Foundry Agent Service Python SDK:n avulla voimme luoda agentin käyttäjän määrittelemällä työkalulla:
+Toisin kuin `provider.as_agent()`, `project.agents.create_version()` tallentaa projektiisi versioidun määrityksen. Tässä esimerkissä käytetään [kurssin määrityksessä](../00-course-setup/README.md) annettuja asetuksia. Esimerkissä valikkoavustajalle esitetään kaksi kysymystä samassa keskustelussa, minkä jälkeen keskustelu ja luotu versio poistetaan.
 
 ```python
-import asyncio
-from azure.identity import DefaultAzureCredential
+import os
+from uuid import uuid4
+
 from azure.ai.projects import AIProjectClient
+from azure.ai.projects.models import PromptAgentDefinition
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-# Määritä työkalutoiminnot
-def get_specials() -> str:
-    """Provides a list of specials from the menu."""
-    return """
-    Special Soup: Clam Chowder
-    Special Salad: Cobb Salad
-    Special Drink: Chai Tea
-    """
-
-def get_item_price(menu_item: str) -> str:
-    """Provides the price of the requested menu item."""
-    return "$9.99"
-
-
-async def main() -> None:
-    credential = DefaultAzureCredential()
-    project_client = AIProjectClient.from_connection_string(
-        credential=credential,
-        conn_str="your-connection-string",
+load_dotenv()
+tenant_id = os.getenv("AZURE_TENANT_ID", "").strip()
+credential = AzureCliCredential(tenant_id=tenant_id) if tenant_id else AzureCliCredential()
+with AIProjectClient(endpoint=os.environ["AZURE_AI_PROJECT_ENDPOINT"], credential=credential) as project:
+    agent = project.agents.create_version(
+        agent_name=f"menu-host-{uuid4().hex[:8]}",
+        definition=PromptAgentDefinition(
+            model=os.environ["AZURE_AI_MODEL_DEPLOYMENT_NAME"],
+            instructions="Answer questions about today's menu: clam chowder, Cobb salad and chai tea.",
+        ),
     )
-
-    agent = project_client.agents.create_agent(
-        model="gpt-5-mini",
-        name="Host",
-        instructions="Answer questions about the menu.",
-        tools=[get_specials, get_item_price],
-    )
-
-    thread = project_client.agents.create_thread()
-
-    user_inputs = [
-        "Hello",
-        "What is the special soup?",
-        "How much does that cost?",
-        "Thank you",
-    ]
-
-    for user_input in user_inputs:
-        print(f"# User: '{user_input}'")
-        message = project_client.agents.create_message(
-            thread_id=thread.id,
-            role="user",
-            content=user_input,
-        )
-        run = project_client.agents.create_and_process_run(
-            thread_id=thread.id, agent_id=agent.id
-        )
-        messages = project_client.agents.list_messages(thread_id=thread.id)
-        print(f"# Agent: {messages.data[0].content[0].text.value}")
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        with project.get_openai_client(agent_name=agent.name) as client:
+            conversation = client.conversations.create()
+            try:
+                for question in ("What is today's soup?", "Which drink goes with it?"):
+                    reply = client.responses.create(
+                        input=question,
+                        conversation=conversation.id,
+                    )
+                    print(reply.output_text)
+            finally:
+                client.conversations.delete(conversation.id)
+    finally:
+        project.agents.delete(agent_name=agent.name)
 ```
+
+### Kehoteagentin luominen Microsoft Copilot -ajoympäristön (esiversio) avulla
+
+Ajoympäristö on valinnainen suoritusympäristö **uudelle kehoteagentille**, ei erillinen agenttityyppi. Suorita [ajoympäristön luonti- ja kutsuesimerkki](../../../02-explore-agentic-frameworks/code_samples/02-foundry-harness-agent.py) repositorion juuresta, kun olet tehnyt [kurssin määrityksen](../00-course-setup/README.md). Esimerkissä käytetään projektin päätepistettä ja mallin käyttöönottoa kohteessa `.env`, luodaan yksilöllisesti nimetty kehoteagentti ja kutsutaan sitä agenttikohtaisen Responses-asiakasohjelman kautta. Tämän jälkeen keskustelu ja agentti poistetaan.
+
+Esimerkissä ajoympäristöä pyydetään luomaan kuvitteellinen matkasuunnitelma eristetyssä työtilassaan ja lukemaan se. Sisäiset työtilatyökalut ovat oletusarvoisesti käytössä, mutta mallien ja työkalujen saatavuus riippuu projektin alueesta ja palvelukäytännöistä. Projekti tarvitsee **Foundry User** -roolin, ja mallin on tuettava päättelyä ja työkalukutsuja alueella, joka tukee ajoympäristöä. Esiversion ominaisuudet voivat muuttua, eikä Microsoft suosittele Foundryn ajoympäristön esiversiota tuotantokäyttöön. Ajoympäristö edellyttää erillistä keskustelua ja agenttikohtaista päätepistettä. Älä korvaa niitä projektitason Responses-päätepisteellä tai kohteella `previous_response_id`.
+
+### Isännöidyn agentin käyttöönotto
+
+Isännöity agentti suorittaa kehyskoodisi Foundryssa. Toisin kuin edellä kuvattu kehoteagenttiesimerkki, tässä toimintatavassa sovelluskoodi paketoidaan ja otetaan käyttöön. Se edellyttää **Foundry Project Manager** -roolia, yhteensopivaa projektia ja mallia sekä isännöidyn agentin edellytyksiä, kuten Application Insightsia. Katso [isännöidyn agentin pika-aloitusopas](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-hosted-agent) ja sen [Microsoft Agent Frameworkin Responses-esimerkki](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic), joista löydät ajantasaisen kokonaisvaltaisen työnkulun luontiin, käyttöönottoon, kutsumiseen ja siivoamiseen.
+
+Nykyinen [oppitunnin 14 LangGraph Responses -isäntä](../../../14-microsoft-agent-framework/code-samples/14-langchain-hosted-agent.py) havainnollistaa, miten kehyskoodi voi palvella Responses-protokollaa paikallisesti. Se ei kuitenkaan yksinään ole Foundry-käyttöönotto. Katso [oppitunnista 16](../16-deploying-scalable-agents/README.md) tuotantokäyttöönoton malleja.
 
 ### Keskeiset käsitteet
 
-Microsoft Foundry Agent Servicellä on seuraavat keskeiset käsitteet:
+- **Agenttiversio**: Foundryyn tallennettu malli, ohjeet ja työkalut. Kun agenttiin viitataan nimellä, palvelu käyttää kyseistä määritystä jokaisella vuorolla.
+- **Keskustelu**: Palvelun puolella säilytettävä historia, jota molemmat kutsut käyttävät. Tunnuksen uudelleenkäyttö auttaa valikkoavustajaa ymmärtämään, mihin ”se” viittaa.
+- **Vastaus**: Yhden vuoron tulos, joka voi sisältää tekstiä ja työkalukutsuja. Lue tekstivastaus kohteesta `output_text`.
 
-- **Agentti**. Microsoft Foundry Agent Service integroituu Microsoft Foundryyn. Microsoft Foundryn sisällä tekoälyagentti toimii "älykkäänä" mikropalveluna, jota voidaan käyttää kysymyksiin vastaamiseen (RAG), toimintojen suorittamiseen tai työnkulkujen täydelliseen automatisointiin. Tämä onnistuu yhdistämällä generatiivisten AI-mallien voima työkaluihin, jotka mahdollistavat pääsyn todellisiin tietolähteisiin ja niiden kanssa vuorovaikutuksen. Tässä on esimerkki agentista:
+Katso [Microsoft Foundryn kehoteagentin pika-aloitusoppaasta](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/prompt-agent) palvelun elinkaari ja esimerkkejä muilla kielillä.
 
-    ```python
-    agent = project_client.agents.create_agent(
-        model="gpt-5-mini",
-        name="my-agent",
-        instructions="You are helpful agent",
-        tools=code_interpreter.definitions,
-        tool_resources=code_interpreter.resources,
-    )
-    ```
+**Käyttötarkoitukset**: Microsoft Foundry Agent Service on suunniteltu yrityssovelluksiin, jotka edellyttävät suojattua, skaalautuvaa ja joustavaa tekoälyagenttien käyttöönottoa.
 
-    Tässä esimerkissä agentti luodaan mallilla `gpt-5-mini`, nimellä `my-agent` ja ohjeilla `You are helpful agent`. Agentti on varustettu työkaluilla ja resursseilla koodin tulkkaustehtävien suorittamiseen.
-
-- **Keskusteluketju ja viestit**. Keskusteluketju on myös tärkeä konsepti. Se edustaa vuorovaikutusta agentin ja käyttäjän välillä. Ketjuja voi käyttää keskustelun etenemisen seuraamiseen, kontekstin tallentamiseen ja vuorovaikutuksen tilan hallintaan. Tässä on esimerkki ketjusta:
-
-    ```python
-    thread = project_client.agents.create_thread()
-    message = project_client.agents.create_message(
-        thread_id=thread.id,
-        role="user",
-        content="Could you please create a bar chart for the operating profit using the following data and provide the file to me? Company A: $1.2 million, Company B: $2.5 million, Company C: $3.0 million, Company D: $1.8 million",
-    )
-    
-    # Pyydä agenttia suorittamaan työtä ketjussa
-    run = project_client.agents.create_and_process_run(thread_id=thread.id, agent_id=agent.id)
-    
-    # Hae ja kirjaa kaikki viestit nähdäksesi agentin vastauksen
-    messages = project_client.agents.list_messages(thread_id=thread.id)
-    print(f"Messages: {messages}")
-    ```
-
-    Edellisessä koodissa ketju luodaan. Sen jälkeen ketjuun lähetetään viesti. Kutsumalla `create_and_process_run` agentilta pyydetään työskentelemään ketjussa. Lopuksi viestit haetaan ja kirjataan vastauksen näkemiseksi. Viestit ilmaisevat vuorovaikutuksen etenemisen käyttäjän ja agentin välillä. On myös tärkeää ymmärtää, että viestit voivat olla erilaisia tyyppiltään, kuten tekstiä, kuvaa tai tiedostoa, mikä tarkoittaa että agentin työ tuottaa esimerkiksi kuvan tai tekstivastauksen. Kehittäjänä voit käyttää tätä tietoa edelleen vastauksen käsittelyyn tai esittämiseen käyttäjälle.
-
-- **Integroituu Microsoft Agent Frameworkiin**. Microsoft Foundry Agent Service toimii saumattomasti Microsoft Agent Frameworkin kanssa, mikä tarkoittaa että voit rakentaa agenteja `FoundryChatClient` -luokalla ja ottaa ne käyttöön Agent Service:n kautta tuotantotilanteissa.
-
-**Käyttötapaukset**: Microsoft Foundry Agent Service on suunniteltu yrityssovelluksiin, jotka vaativat turvallista, skaalautuvaa ja joustavaa tekoälyagenttien käyttöönottoa.
-
-## Mikä on ero näiden lähestymistapojen välillä?
+## Miten nämä lähestymistavat eroavat toisistaan?
  
-Vaikka vaikutteleekin siltä, että on päällekkäisyyttä, on muutamia keskeisiä eroja niiden suunnittelussa, kyvykkyyksissä ja kohdesovelluksissa:
+Lähestymistavat vaikuttavat päällekkäisiltä, mutta niiden suunnittelussa, ominaisuuksissa ja käyttötarkoituksissa on keskeisiä eroja:
  
-- **Microsoft Agent Framework (MAF)**: Tuotantovalmis SDK tekoälyagenttien rakentamiseen. Tarjoaa virtaviivaistetun API:n agenttien luomiseen, työkalukutsuihin, keskustelun hallintaan ja Azure-identiteetin integraatioon.
-- **Microsoft Foundry Agent Service**: On alusta ja käyttöönotopalvelu Microsoft Foundryssa agenteille. Tarjoaa sisäänrakennetun yhteyden palveluihin, kuten Azure OpenAI, Azure AI Search, Bing Search ja koodin suorituksen.
+- **Microsoft Agent Framework (MAF)**: Tuotantovalmis SDK tekoälyagenttien rakentamiseen. Se tarjoaa virtaviivaisen ohjelmointirajapinnan agenttien luomiseen, ja se tukee työkalukutsuja, keskustelujen hallintaa ja Azure-identiteetin integrointia.
+- **Microsoft Foundry Agent Service**: Microsoft Foundryn alusta ja käyttöönottopalvelu agenteille. Se tarjoaa sisäiset yhteydet palveluihin, kuten Azure OpenAIhin, Azure AI Searchiin, Bing Searchiin ja koodin suoritukseen.
  
-Etkö ole vielä varma, kumpaan valita?
+Etkö vieläkään ole varma, kumman valitsisit?
 
-### Käyttötapaukset
+### Käyttötarkoitukset
  
-Käydään läpi yleisiä käyttötapauksia, joilla voimme auttaa sinua:
+Katsotaan, voimmeko auttaa sinua käymällä läpi joitakin yleisiä käyttötapauksia:
  
-> K: Rakennan tuotantovalmiita tekoälyagenttisovelluksia ja haluan päästä nopeasti alkuun
+> K: Rakennan tuotantokäyttöön tarkoitettuja tekoälyagenttisovelluksia ja haluan päästä nopeasti alkuun
 >
 
-> V: Microsoft Agent Framework on erinomainen valinta. Se tarjoaa yksinkertaisen, Python-tyyppisen API:n `FoundryChatClient` kautta, jolla voit määrittää agentteja työkaluineen ja ohjeineen muutamassa koodirivissä.
+>V: Microsoft Agent Framework on erinomainen valinta. Se tarjoaa yksinkertaisen, Python-tyylisen ohjelmointirajapinnan kohteen `FoundryChatClient` kautta, joten voit määrittää työkaluja ja ohjeita käyttäviä agentteja vain muutamalla koodirivillä.
 
-> K: Tarvitsen yritystason käyttöönoton Azure-integraatioilla kuten Search ja koodin suoritus
+>K: Tarvitsen yritystason käyttöönoton, jossa on Azure-integraatioita, kuten haku ja koodin suoritus
 >
-> V: Microsoft Foundry Agent Service on paras valinta. Se on alusta-palvelu, joka tarjoaa sisäänrakennetut ominaisuudet useille malleille, Azure AI Searchille, Bing Searchille ja Azure Functionsille. Sen avulla voit helposti rakentaa agentteja Foundry-portaalissa ja ottaa niitä käyttöön laajasti.
+> V: Microsoft Foundry Agent Service sopii tähän parhaiten. Se on alustapalvelu, joka tarjoaa sisäänrakennetut ominaisuudet useille malleille, Azure AI Searchille, Bing Searchille ja Azure Functionsille. Sen avulla agenttien rakentaminen Foundry-portaalissa ja niiden käyttöönotto laajassa mittakaavassa on helppoa.
  
-> K: Olen edelleen epävarma, anna minulle yksi vaihtoehto
+> K: Olen yhä hämmentynyt. Anna vain yksi vaihtoehto
 >
-> V: Aloita Microsoft Agent Frameworkilla agenttien rakentamiseen ja käytä Microsoft Foundry Agent Serviceä, kun haluat ottaa agentit käyttöön tuotannossa ja skaalata niitä. Tämä lähestymistapa mahdollistaa nopean iteroinnin agenttilogiikassa ja selkeän polun yrityskäyttöönottoon.
+> V: Aloita rakentamalla agenttisi Microsoft Agent Frameworkilla ja käytä sitten Microsoft Foundry Agent Serviceä, kun sinun on otettava ne käyttöön ja skaalattava niitä tuotantoympäristössä. Tämän lähestymistavan avulla voit kehittää agenttisi logiikkaa nopeasti ja samalla säilyttää selkeän polun yrityskäyttöön.
  
-Yhteenvetona avain-erot taulukossa:
+Tehdään yhteenveto keskeisistä eroista taulukossa:
 
-| Kehys | Fokus | Keskeiset käsitteet | Käyttötapaukset |
+| Kehys | Painopiste | Keskeiset käsitteet | Käyttötapaukset |
 | --- | --- | --- | --- |
-| Microsoft Agent Framework | Virtaviivaistettu agenttien SDK työkalukutsulla | Agentit, Työkalut, Azure-identiteetti | Tekoälyagenttien rakentaminen, työkalujen käyttö, monivaiheiset työnkulut |
-| Microsoft Foundry Agent Service | Joustavat mallit, yritystason suojaus, koodin generointi, työkalukutsu | Modulariteetti, Yhteistyö, Prosessien orkestrointi | Turvallinen, skaalautuva ja joustava tekoälyagenttien käyttöönotto |
+| Microsoft Agent Framework | Virtaviivainen agentti-SDK, jossa on työkalukutsut | Agentit, työkalut, Azure Identity | Tekoälyagenttien rakentaminen, työkalujen käyttö, monivaiheiset työnkulut |
+| Microsoft Foundry Agent Service | Joustavat mallit, yritystason tietoturva, koodin generointi, työkalukutsut | Modulaarisuus, yhteistyö, prosessien orkestrointi | Tietoturvallinen, skaalautuva ja joustava tekoälyagenttien käyttöönotto |
 
-## Voinko integroida olemassa olevat Azure-ekosysteemini työkalut suoraan vai tarvitseeko erillisiä ratkaisuja?
+## Microsoft-agenttityypit yhdellä silmäyksellä
 
+Microsoft luokittelee agentit alustan mukaan, joten sama sana voi kuvata eri vaihtoehtoja. Aloita yhdestä kysymyksestä: **kuka omistaa orkestroinnin ja suoritusympäristön — Microsoft vai sinä?** Orkestrointi tarkoittaa seuraavan toiminnon päättämistä: kutsutaanko mallia, käytetäänkö työkalua vai delegoidaanko työ. Suoritusympäristö on ympäristö, jossa nämä vaiheet suoritetaan.
 
-Vastaus on kyllä, voit integroida olemassa olevat Azure-ekosysteemisi työkalut suoraan Microsoft Foundry Agent Serviceen, erityisesti koska se on rakennettu toimimaan saumattomasti muiden Azure-palveluiden kanssa. Voisit esimerkiksi integroida Bingin, Azure AI Searchin ja Azure Functionit. Microsoft Foundryn kanssa on myös syvä integraatio.
+Pidä tämä kysymys erillään oppitunnin 01 toimintaan perustuvista agenttityypeistä. Tavoitepohjainen matka-avustaja voi käyttää useita eri Microsoft-alustoja. Tässä valitset, miten agentti rakennetaan ja suoritetaan, et muuta sen tavoitetta. Päätä ensin, kuinka suuren osan agentin suorituksesta sinun on omistettava, ja vertaile sitten alustavaihtoehtoja.
 
-Microsoft Agent Framework integroituu myös Azure-palveluihin `FoundryChatClient`-rajapinnan ja Azure-identiteetin kautta, jolloin voit kutsua Azure-palveluja suoraan agenttityökaluistasi.
+### Microsoft 365 Copilot
+
+Jos käyttäjäsi työskentelevät Microsoft 365 Copilotissa, valitse, laajennatko Copilotin omaa moottoria vai yhdistätkö siihen agentin, jolla on oma moottori. Molemmilla tavoilla agentti voidaan tuoda sinne, missä ihmiset työskentelevät; tärkeä ero on siinä, kuka hallitsee sen malleja ja orkestrointia.
+
+| Tyyppi | Mikä se on | Kuka suorittaa sen | Rakenna työkalulla |
+| --- | --- | --- | --- |
+| Deklaratiivinen agentti | Lisää omat ohjeesi, tietosi ja toimintosi Copilotin orkestroijaan ja malleihin. Perii Microsoft 365:n tietoturva-, vaatimustenmukaisuus- ja vastuullisen tekoälyn vaatimukset. | Microsoft suorittaa moottorin Microsoft 365:ssä. Agenttia ei tarvitse ylläpitää erikseen. | Agent Builder tai Copilot Studio; Work IQ Dev Tools on nykyinen suositus tuetuille ammattikoodauskäyttötapauksille. |
+| Mukautetun moottorin agentti | Voit valita mallit, orkestroinnin, tiedot ja taidot monimutkaisiin, autonomisiin tai agenttien välisiin käyttötapauksiin. | Valitsemasi moottori toimii Copilotin sisäänrakennetun orkestroinnin ulkopuolella. Mukautetut ratkaisut on ylläpidettävä Microsoft 365:n ulkopuolella; Copilot Studio tarjoaa hallitun vaihtoehdon. | Copilot Studio, Microsoft 365 Agents SDK/Toolkit, Microsoft Agent Framework. |
+
+Älä valitse pelkästään sen perusteella, missä sovelluksessa agentti näkyy. Teams- tai Outlook-kokemus ei automaattisesti tarkoita deklaratiivista agenttia. Jos tarvitset kokemuksen taustalle omat mallisi ja orkestrointisi, harkitse sen sijaan mukautetun moottorin agenttia. Mukautetun moottorin kanssa vastuullasi on myös varmistaa, että ratkaisusi täyttää sen tietoturva-, vaatimustenmukaisuus- ja vastuullisen tekoälyn vaatimukset.
+
+### Microsoft Foundry Agent Service
+
+Azuressa Foundry Agent Service tarjoaa samankaltaisen valinnan määrityksen ja koodin välillä. Valitse kehoteagentti, kun tarpeesi kuvaavat ohjeet, malli ja työkalut. Valitse isännöity agentti, kun sovelluksesi tarvitsee toimittaa kehyksen ja orkestroinnin.
+
+| Tyyppi | Mikä se on | Kuka suorittaa sen | Valitse tämä, kun |
+| --- | --- | --- | --- |
+| Kehoteagentti | Mallin, ohjeiden ja työkalujen versioitu määritys, jota käytetään Responses API:n kautta. | Foundry suorittaa orkestroinnin ja suoritusympäristön. | Haluat nopeimman tavan ilman orkestrointikoodin käyttöönottoa. |
+| Kehoteagentti ja Microsoft Copilot -ajoympäristö (esiversio) | Sama kehoteagenttityyppi, jossa on valinnainen hallittu ajoympäristö. | Foundry suorittaa ajoympäristön ja sen eristetyn työtilan. | Tarvitset tuettua monivaiheista tiedosto-, työkalu- tai taitotyöskentelyä ja hyväksyt esiversion rajoitukset. |
+| Äänipohjainen kehoteagentti | Reaaliaikainen ääniagentti, joka on yhdistetty Voice Liven kautta. | Foundry hallitsee äänen orkestrointia. | Tarvitset puhutun vuorovaikutuksen etkä halua ylläpitää äänen orkestrointia. |
+| Isännöity agentti | Koodisi ja kehyksesi, kuten Microsoft Agent Framework tai LangGraph, toimivat säilössä. | Omistat agentin logiikan; Foundry tarjoaa päätepisteen, identiteetin, skaalauksen ja havainnoitavuuden. | Tarvitset oman kehyksen, tilan, väliohjelmiston tai usean agentin orkestroinnin. Tämä on kurssin Agent Framework -koodin käyttöönottopolku. |
+
+Foundryn käyttäminen ei edellytä tallennettua agenttia. Kutsu Responses API:a suoraan, jos sovelluksesi toimittaa mallin, ohjeet ja työkalut jokaisessa pyynnössä. Erota tämä vaihtoehto tallennetusta kehoteagentista: agentin määritelmä sijaitsee sovelluksessasi eikä versioidussa Foundry-agenttiresurssissa.
+
+> [!NOTE]
+> Foundryn deklaratiiviset työnkulut (esiversio) poistettiin käytöstä 1. joulukuuta 2026. Käytä sen sijaan koodipohjaista orkestrointia Microsoft Agent Frameworkilla. Tämä käytöstä poistaminen ei vaikuta isännöityjen agenttien koodipohjaiseen orkestrointiin. Katso [työnkulkujen siirto-ohjeet](https://learn.microsoft.com/azure/foundry/how-to/develop/vs-code-agents-workflow-low-code).
+
+### Microsoft Copilot -ajoympäristö — suoritusympäristö, ei uusi agenttityyppi
+
+Ajoympäristö on mallia ympäröivä moottori, joka suorittaa agentin toimintasilmukan. **Microsoft Copilot -ajoympäristö (esiversio)** päättää suorituksen aikana seuraavan vaiheen, kutsuu työkaluja, soveltaa taitoja, käsittelee tiedostoja hiekkalaatikossa ja delegoi tehtäviä aliagenteille. Microsoft suorittaa toimintasilmukan ja hiekkalaatikon; sinä toimitat tiedot, taidot ja työkalut.
+
+**Foundryssa (julkinen esiversio)**, jonka julkaisusta ilmoitettiin 28. lokakuuta 2026, ajoympäristö on valinnainen suoritusympäristö kehoteagenteille. Resurssisi pysyy kehoteagenttina, ja käytät sitä edelleen Responses API:n kautta. Tämän suoritusympäristön valitseminen ei muuta agenttiasi isännöidyksi agentiksi.
+
+Se lisää sisäänrakennetut tiedostojärjestelmä-, komentotulkki-, verkkohaku- ja aliagenttityökalut sekä tuetut MCP-työkalut ja uudelleenkäytettävät taidot, jotka on paketoitu kansioiksi, joissa on `SKILL.md`. Jokainen keskustelu saa erillisen hiekkalaatikoidun työtilan. Yhdistä tämä [kontekstisuunnitteluun oppitunnilla 12](../12-context-engineering/README.md): taidot tarjoavat agentille uudelleenkäytettäviä toimintatapoja ja sitä tukevaa kontekstia sen työhön.
+
+**Copilot Studiossa (esiversio)** ajoympäristö on vaihtoehto vakioajoympäristölle. Kuvaile agenttia luonnollisella kielellä sen sijaan, että määrittelisit keskusteluaiheita erikseen. Taidot korvaavat kehotetyökalut, koukut korvaavat aiheet, ja kooditulkin käyttö on sisäänrakennettu. Muisti (esiversio) lisää kontekstia aiemmista vuorovaikutuksista; tutustu [oppituntiin 13](../13-agent-memory/README.md) taustalla olevien muistikäsitteiden osalta. Näiden agenttien rakentaminen, testaaminen, arviointi ja käyttö voivat kuluttaa Copilot-krediittejä käytön mukaan määräytyvän laskutuksen kautta.
+
+Tarkista esiversion rajoitukset ennen valintaa. Foundryssa ajoympäristön voi valita vain agenttia luotaessa; olemassa olevaa agenttia ei voi vaihtaa, eikä oman mallin käyttöä tueta. Copilot Studiossa valinta tehdään myös agenttia luotaessa, mutta nykyisen dokumentaation mukaan vakioajoympäristöä käyttävästä agentista voi luoda ajoympäristöä käyttävän agentin; takaisin siirtymistä ei tueta. Älä oleta, että näiden kahden alustan siirtovaihtoehdot ovat samanlaiset. Microsoft ei suosittele Foundryn ajoympäristön esiversion käyttöä tuotantokuormille.
+
+### Minkä minun pitäisi valita?
+
+> K: Agenttini toimii Teamsissa tai Outlookissa, ja haluan Microsoftin suorittavan kaiken.
+>
+> V: Valitse deklaratiivinen agentti, joka käyttää Microsoft 365 Copilotin moottoria.
+
+> K: Haluan nopeimmin käyttöön otettavan hallitun agentin Azuressa.
+>
+> V: Aloita Foundry-kehoteagentilla.
+
+> K: Kehoteagenttini tarvitsee monivaiheista tiedosto-, työkalu- ja taitotyöskentelyä, ja esiversio käy.
+>
+> V: Harkitse kehoteagenttia, jossa käytetään Microsoft Copilot -ajoympäristöä (esiversio).
+
+> K: Tarvitsen oman kehyksen, tilan, väliohjelmiston tai usean agentin orkestroinnin.
+>
+> V: Valitse Foundry-isännöity agentti.
+
+> K: Tarvitsen omat mallini ja orkestrointini, mutta käyttäjät kohtaavat agentin Microsoft 365 Copilotissa.
+>
+> V: Valitse mukautetun moottorin agentti.
+
+Nyrkkisääntö: **Haluatko Microsoftin suorittavan aivot? Valitse deklaratiivinen agentti tai kehoteagentti. Tarvitsetko aivojen omistajuuden? Valitse mukautetun moottorin agentti tai isännöity agentti.** Tässä ”aivot” tarkoittavat orkestrointia, eivät pelkkää mallin valintaa.
+
+### Osaamisen tarkistus
+
+**1. Onko Microsoft Copilot -ajoympäristö uusi agenttityyppi?**
+
+<details>
+<summary>Vastaus</summary>
+
+Ei. Se on suoritusympäristön valinta; Foundry-kehoteagentti pysyy kehoteagenttina.
+</details>
+
+**2. Mikä Foundry-agenttityyppi ottaa käyttöön Microsoft Agent Framework -koodia?**
+
+<details>
+<summary>Vastaus</summary>
+
+Isännöity agentti.
+</details>
+
+**3. Mikä Microsoft 365 -agenttityyppi käyttää Copilotin omaa orkestroijaa?**
+
+<details>
+<summary>Vastaus</summary>
+
+Deklaratiivinen agentti.
+</details>
+
+## Voinko integroida Azure-ekosysteemini nykyiset työkalut suoraan vai tarvitsenko erillisiä ratkaisuja?
+
+Vastaus on kyllä: voit integroida nykyiset Azure-ekosysteemisi työkalut suoraan erityisesti Microsoft Foundry Agent Serviceen, sillä se on rakennettu toimimaan saumattomasti muiden Azure-palveluiden kanssa. Voit esimerkiksi integroida Bingin, Azure AI Searchin ja Azure Functionsin. Se integroituu myös tiiviisti Microsoft Foundryn kanssa.
+
+Microsoft Agent Framework integroituu myös Azure-palveluihin `FoundryChatClient`:n ja Azure Identityn kautta, joten voit kutsua Azure-palveluita suoraan agenttisi työkaluista.
 
 ## Esimerkkikoodit
 
+Suorita Foundry-muistikirjaa varten [kurssin määritys- ja kirjautumistarkistukset](../00-course-setup/README.md#verify-your-setup). Erillinen Azure OpenAI -muistikirja kutsuu mallia suoraan; sen onnistunut suoritus ei tarkista käyttöoikeutta Foundry-projektiisi.
+
+- Portaaliharjoitus: [Luo agentti Microsoft Foundryssa](./azure-ai-foundry-agent-creation.md)
 - Python: [Agent Framework (Microsoft Foundry)](./code_samples/02-python-agent-framework.ipynb)
+- Python: [Luo Foundry-kehoteagentti ja kutsu sitä Copilot-ajoympäristössä (esiversio)](../../../02-explore-agentic-frameworks/code_samples/02-foundry-harness-agent.py)
+- Python: [Ota käyttöön isännöity Agent Framework -agentti](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic)
 - Python: [Agent Framework (Azure OpenAI Responses API)](./code_samples/02-python-agent-framework-azure-openai.ipynb)
 - .NET: [Agent Framework](./code_samples/02-dotnet-agent-framework.md)
 
-## Onko sinulla lisää kysymyksiä AI Agent Frameworkeista?
+## Onko sinulla lisää kysymyksiä tekoälyagenttikehyksistä?
 
-Liity [Microsoft Foundry Discordiin](https://discord.com/invite/ATgtXmAS5D) tavata muita oppijoita, osallistua toimistoaikoihin ja saada vastauksia AI-agentteihin liittyviin kysymyksiisi.
+Liity [Microsoft Foundry Discordiin](https://discord.com/invite/ATgtXmAS5D) tapaamaan muita oppijoita, osallistumaan vastaanottoaikoihin ja saamaan vastauksia tekoälyagentteja koskeviin kysymyksiisi.
 
 ## Viitteet
 
-- <a href="https://techcommunity.microsoft.com/blog/azure-ai-services-blog/introducing-azure-ai-agent-service/4298357" target="_blank">Azure Agent Service</a>
-- <a href="https://learn.microsoft.com/azure/ai-services/openai/how-to/responses" target="_blank">Microsoft Agent Framework - Azure OpenAI Responses</a>
-- <a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank">Microsoft Foundry Agent Service</a>
+- <a href="https://learn.microsoft.com/agent-framework/overview/" target="_blank">Microsoft Agent Frameworkin yleiskatsaus</a>
+- <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agents-overview" target="_blank">Microsoft 365 Copilotin deklaratiivisten ja mukautetun moottorin agenttien vertailu</a>
+- <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview" target="_blank">Microsoft Foundry Agent Servicen yleiskatsaus</a>
+- <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents" target="_blank">Kehoteagentit Microsoft Foundryssa</a>
+- <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-hosted-agent" target="_blank">Ota käyttöön isännöity agentti</a>
+- <a href="https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/01-basic" target="_blank">Microsoft Agent Frameworkin isännöidyn agentin esimerkki</a>
+- <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness" target="_blank">Microsoft Copilot -ajoympäristön käyttäminen kehoteagenttien kanssa (esiversio)</a>
+- <a href="https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/" target="_blank">Microsoft Copilot -ajoympäristö Foundryssa -ilmoitus (28. lokakuuta 2026)</a>
+- <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview" target="_blank">Microsoft Copilot -ajoympäristö Copilot Studiossa (esiversio)</a>
 
-## Edellinen Oppitunti
+## Edellinen oppitunti
 
-[Johdanto AI-agentteihin ja agentin käyttötapauksiin](../01-intro-to-ai-agents/README.md)
+[Tekoälyagenttien ja niiden käyttötapausten esittely](../01-intro-to-ai-agents/README.md)
 
-## Seuraava Oppitunti
+## Seuraava oppitunti
 
-[Agenttiperäisten suunnittelumallien ymmärtäminen](../03-agentic-design-patterns/README.md)
+[Agenttisten suunnittelumallien ymmärtäminen](../03-agentic-design-patterns/README.md)
 
 ---
 

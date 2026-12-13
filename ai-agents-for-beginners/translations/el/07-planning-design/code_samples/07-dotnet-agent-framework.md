@@ -1,42 +1,43 @@
-# 🎯 Σχεδιασμός & Σχέδια Μοτίβων με Azure OpenAI (Responses API) (.NET)
+# 🎯 Μοτίβα σχεδιασμού και προγραμματισμού με το Microsoft Foundry (Responses API) (.NET)
 
-## 📋 Στόχοι Μάθησης
+## 📋 Μαθησιακοί στόχοι
 
-Αυτό το σημειωματάριο παρουσιάζει επιχειρηματικά μοτίβα σχεδιασμού και προγραμματισμού για την κατασκευή ευφυών πρακτόρων χρησιμοποιώντας το Microsoft Agent Framework σε .NET με Azure OpenAI (Responses API). Θα μάθετε να δημιουργείτε πράκτορες που μπορούν να διασπάσουν πολύπλοκα προβλήματα, να σχεδιάσουν πολύ-βηματικές λύσεις και να εκτελέσουν εξελιγμένες ροές εργασίας με τις επιχειρηματικές δυνατότητες του .NET.
+Αυτό το notebook παρουσιάζει μοτίβα σχεδιασμού και προγραμματισμού επιχειρησιακού επιπέδου για τη δημιουργία ευφυών agents με χρήση του Microsoft Agent Framework σε .NET με το Microsoft Foundry (Responses API). Θα μάθετε να δημιουργείτε agents που μπορούν να αναλύουν σύνθετα προβλήματα σε επιμέρους εργασίες, να σχεδιάζουν λύσεις πολλών βημάτων και να εκτελούν εξελιγμένες ροές εργασιών με τις επιχειρησιακές δυνατότητες του .NET.
 
-## ⚙️ Προαπαιτούμενα & Ρύθμιση
+## ⚙️ Προαπαιτούμενα και ρύθμιση
 
-**Περιβάλλον Ανάπτυξης:**
-- .NET 9.0 SDK ή νεότερο
-- Visual Studio 2022 ή VS Code με επέκταση C#
-- Μια συνδρομή Azure με πόρο Azure OpenAI και ανάπτυξη μοντέλου
+Οι agents σε αυτό το δείγμα εκτελούνται εντός διεργασίας. Καλούν το Responses API του project για την εξαγωγή συμπερασμάτων από το μοντέλο· δεν είναι καταχωρισμένες εκδόσεις agent στο Foundry. Τα καρφιτσωμένα πακέτα SDK επισημαίνουν ορισμένους τύπους Responses και εργαλείων ως πειραματικούς· τα παραδείγματα επιλέγουν ρητά τη συμμετοχή σε αυτούς τους διαγνωστικούς ελέγχους.
+
+**Περιβάλλον ανάπτυξης:**
+- .NET 10 SDK ή νεότερη έκδοση
+- Visual Studio με υποστήριξη .NET 10 ή VS Code με επέκταση C#
+- Μια συνδρομή Azure με ένα project Microsoft Foundry και μια ανάπτυξη μοντέλου που υποστηρίζει το Responses API
 - Το Azure CLI — συνδεθείτε με `az login`
 
-**Απαραίτητες Εξαρτήσεις:**
+**Απαιτούμενες εξαρτήσεις:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**Διαμόρφωση Περιβάλλοντος (.env αρχείο):**
+**Ρύθμιση περιβάλλοντος (αρχείο .env):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
-## Εκτέλεση Κώδικα
+## Εκτέλεση του κώδικα
 
-Αυτό το μάθημα περιλαμβάνει υλοποίηση .NET Single File App. Για να το εκτελέσετε:
+Αυτό το μάθημα περιλαμβάνει μια υλοποίηση .NET Single File App. Για να την εκτελέσετε:
 
 ```bash
-# Κάντε το αρχείο εκτελέσιμο (Linux/macOS)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# Εκτελέστε την εφαρμογή
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
@@ -46,21 +47,21 @@ chmod +x 07-dotnet-agent-framework.cs
 dotnet run 07-dotnet-agent-framework.cs
 ```
 
-## Υλοποίηση Κώδικα
+## Υλοποίηση κώδικα
 
 Η πλήρης υλοποίηση είναι διαθέσιμη στο `07-dotnet-agent-framework.cs`, το οποίο παρουσιάζει:
 
-- Φόρτωση διαμόρφωσης περιβάλλοντος με DotNetEnv
-- Διαμόρφωση του πελάτη Azure OpenAI και δημιουργία πράκτορα AI με `GetChatClient().AsAIAgent()`
+- Φόρτωση της διαμόρφωσης περιβάλλοντος με το DotNetEnv
+- Ρύθμιση παραμέτρων του προγράμματος-πελάτη Microsoft Foundry και δημιουργία ενός AI agent με χρήση του `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()`
 - Ορισμό δομημένων μοντέλων δεδομένων (Plan και TravelPlan) με σειριοποίηση JSON
-- Δημιουργία πράκτορα AI με δομημένη έξοδο χρησιμοποιώντας JSON schema
-- Εκτέλεση αιτημάτων προγραμματισμού με τύπο-ασφαλείς απαντήσεις
+- Δημιουργία ενός AI agent με δομημένη έξοδο χρησιμοποιώντας σχήμα JSON
+- Εκτέλεση αιτημάτων προγραμματισμού με αποκρίσεις ασφαλείς ως προς τον τύπο
 
-## Κύριες Έννοιες
+## Βασικές έννοιες
 
-### Δομημένος Προγραμματισμός με Τύπο-Ασφαλή Μοντέλα
+### Δομημένος προγραμματισμός με μοντέλα ασφαλή ως προς τον τύπο
 
-Ο πράκτορας χρησιμοποιεί κλάσεις C# για να ορίσει τη δομή της εξόδου προγραμματισμού:
+Ο agent χρησιμοποιεί κλάσεις C# για να ορίσει τη δομή των αποτελεσμάτων προγραμματισμού:
 
 ```csharp
 public class Plan
@@ -82,39 +83,42 @@ public class TravelPlan
 }
 ```
 
-### JSON Schema για Δομημένες Εξόδους
+### Σχήμα JSON για δομημένες εξόδους
 
-Ο πράκτορας έχει ρυθμιστεί να επιστρέφει απαντήσεις που ταιριάζουν με το schema TravelPlan:
+Ο agent έχει ρυθμιστεί ώστε να επιστρέφει αποκρίσεις που αντιστοιχούν στο σχήμα TravelPlan:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
 };
 ```
 
-### Οδηγίες Πράκτορα Προγραμματισμού
+### Οδηγίες για τον agent προγραμματισμού
 
-Ο πράκτορας λειτουργεί ως συντονιστής, αναθέτοντας εργασίες σε εξειδικευμένους υπο-πράκτορες:
+Ο planner λαμβάνει τις οδηγίες δρομολόγησης μέσω του `ChatOptions.Instructions` και τις χρησιμοποιεί για να αναθέτει επιμέρους εργασίες στους παρακάτω agents.
 
-- FlightBooking: Για κράτηση πτήσεων και παροχή πληροφοριών πτήσεων
-- HotelBooking: Για κράτηση ξενοδοχείων και παροχή πληροφοριών ξενοδοχείων
-- CarRental: Για κράτηση αυτοκινήτων και παροχή πληροφοριών ενοικίασης αυτοκινήτων
-- ActivitiesBooking: Για κράτηση δραστηριοτήτων και παροχή πληροφοριών δραστηριοτήτων
-- DestinationInfo: Για παροχή πληροφοριών σχετικά με προορισμούς
+- FlightBooking: Για την κράτηση πτήσεων και την παροχή πληροφοριών πτήσεων
+- HotelBooking: Για την κράτηση ξενοδοχείων και την παροχή πληροφοριών ξενοδοχείων
+- CarRental: Για την ενοικίαση αυτοκινήτων και την παροχή πληροφοριών ενοικίασης αυτοκινήτων
+- ActivitiesBooking: Για την κράτηση δραστηριοτήτων και την παροχή πληροφοριών σχετικά με δραστηριότητες
+- DestinationInfo: Για την παροχή πληροφοριών σχετικά με προορισμούς
 - DefaultAgent: Για τη διαχείριση γενικών αιτημάτων
 
-## Αναμενόμενο Αποτέλεσμα
+## Αναμενόμενο αποτέλεσμα
 
-Όταν εκτελέσετε τον πράκτορα με αίτημα ταξιδιωτικού προγραμματισμού, θα αναλύσει το αίτημα και θα δημιουργήσει ένα δομημένο πλάνο με κατάλληλες αναθέσεις εργασιών σε εξειδικευμένους πράκτορες, μορφοποιημένο ως JSON που συμμορφώνεται με το schema TravelPlan.
+Όταν εκτελέσετε τον agent με ένα αίτημα προγραμματισμού ταξιδιού, θα αναλύσει το αίτημα και θα δημιουργήσει ένα δομημένο σχέδιο με κατάλληλες αναθέσεις εργασιών σε εξειδικευμένους agents, μορφοποιημένο ως JSON σύμφωνα με το σχήμα TravelPlan.
 
 ---
 

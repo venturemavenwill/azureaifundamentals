@@ -1,88 +1,92 @@
-# Schaalbare Agents Implementeren met Microsoft Foundry
+# Schaalbare agents implementeren met Microsoft Foundry
 
-![Schaalbare Agents Implementeren](../../../translated_images/nl/lesson-16-thumbnail.d78cace536bc5d50.webp)
+![Schaalbare agents implementeren](../../../translated_images/nl/lesson-16-thumbnail.d78cace536bc5d50.webp)
 
-Tot nu toe in de cursus heb je agents gebouwd die op je laptop draaien, binnen een notebook, aangestuurd door `az login` en een handvol omgevingsvariabelen. Dat is precies de juiste manier om te leren. Het is niet de juiste manier om een agent te draaien waar duizenden klanten om 3 uur ’s nachts van afhankelijk zijn.
+Tot nu toe in de cursus heb je agents gebouwd die op je laptop draaien, in een notebook, aangestuurd door `az login` en een handvol omgevingsvariabelen. Dat is precies de juiste manier om te leren. Het is niet de juiste manier om een agent te laten draaien waar duizenden klanten om 3 uur 's nachts op vertrouwen.
 
-Deze les gaat over de kloof tussen "het werkt op mijn machine" en "het werkt betrouwbaar en betaalbaar in productie." We overbruggen die kloof met **Microsoft Foundry** en de **Microsoft Foundry Agent Service**, door een echte klantenservice-agent te bouwen die beschikt over tools, ophalen, geheugen, evaluatie, en monitoring.
+Deze les gaat over de kloof tussen "het werkt op mijn computer" en "het werkt betrouwbaar en betaalbaar in productie". We dichten die kloof met **Microsoft Foundry** en de **Microsoft Foundry Agent Service**, en doen dat door een echte klantenserviceagent te bouwen met tools, retrieval, geheugen, evaluatie en monitoring.
 
-## Introductie
+## Inleiding
 
-Deze les behandelt:
+In deze les behandelen we:
 
-- Het verschil tussen een **prototype-agent** en een **geïmplementeerde agent**, en waarom de overgang vooral gaat over alles *rondom* het model.
-- **Implementatiepatronen** voor agents: client-gehost, service-gehost (Hosted Agents), en workflow-georkestreerd.
-- De **levenscyclus van een agent** op Microsoft Foundry — aanmaken, versioneren, implementeren, evalueren, observeren, uitfaseren.
-- **Schaalstrategieën**: modelroutering, caching, gelijktijdigheid, en stateless ontwerp.
-- **Observeerbaarheid** met OpenTelemetry en Foundry tracing.
-- **Kostenoptimalisatie** via modelkeuze, routering, en evaluatiepoorten.
-- **Overwegingen voor ondernemingen**: governance, menselijke goedkeuring, en het veilig draaien van MCP-servers in productie.
+- Het verschil tussen een **prototype-agent** en een **geïmplementeerde agent**, en waarom de overgang vooral draait om alles *rond* het model.
+- **Implementatiepatronen** voor agents: gehost op de client, gehost als service (Hosted Agents), en georkestreerd met workflows.
+- De **levenscyclus van een agent** in Microsoft Foundry — maken, versies beheren, implementeren, evalueren, observeren en buiten gebruik stellen.
+- **Strategieën voor schaling**: modelroutering, caching, gelijktijdigheid en stateloos ontwerp.
+- **Waarneembaarheid** met OpenTelemetry en Foundry-tracering.
+- **Kosten optimaliseren** met modelselectie, routering en evaluatiepoorten.
+- **Overwegingen voor ondernemingen**: governance, menselijke goedkeuring en MCP-servers veilig uitvoeren in productie.
 
 ## Leerdoelen
 
-Na het voltooien van deze les weet je hoe je:
+Na afloop van deze les weet je hoe je:
 
-- Het juiste implementatiepatroon kiest voor een gegeven agent workload.
-- Een agent implementeert naar de Microsoft Foundry Agent Service zodat deze versioneerd, beheerd, en observeerbaar is.
-- Een agent instrumenteert voor tracing en een evaluatiepipeline opzet die voor elke release draait.
-- Modelroutering en caching toepast om latentie en kosten op schaal onder controle te houden.
-- Een menselijke goedkeuringspoort toevoegt voor risicovolle acties en een MCP-server op een productieveilige manier integreert.
+- het juiste implementatiepatroon kiest voor een bepaalde agent-workload.
+- een agent implementeert in de Microsoft Foundry Agent Service, zodat versies worden beheerd en de agent onder governance en observatie valt.
+- een agent voorziet van tracing en een evaluatiepijplijn opzet die vóór elke release wordt uitgevoerd.
+- modelroutering en caching toepast om de latentie en kosten op grote schaal beheersbaar te houden.
+- een menselijke goedkeuringspoort toevoegt voor risicovolle acties en een MCP-server op een productieveilige manier integreert.
 
 ## Vereisten
 
-Deze les gaat ervan uit dat je de eerdere lessen voltooid hebt en vertrouwd bent met:
+Voor deze les moet je de eerdere lessen hebben afgerond en vertrouwd zijn met:
 
 - Agents bouwen met het [Microsoft Agent Framework](../14-microsoft-agent-framework/README.md) (Les 14).
 - [Toolgebruik](../04-tool-use/README.md) (Les 4) en [Agentic RAG](../05-agentic-rag/README.md) (Les 5).
 - [Agentgeheugen](../13-agent-memory/README.md) (Les 13) en [Agentic Protocols / MCP](../11-agentic-protocols/README.md) (Les 11).
-- [Observeerbaarheid en Evaluatie](../10-ai-agents-production/README.md) (Les 10) — deze les bouwt hier rechtstreeks op voort.
+- [Waarneembaarheid en evaluatie](../10-ai-agents-production/README.md) (Les 10) — deze les bouwt daar rechtstreeks op voort.
 
-Je hebt ook nodig:
+Je hebt ook het volgende nodig:
 
 - Een **Azure-abonnement** en een **Microsoft Foundry-project** met ten minste één geïmplementeerd chatmodel.
-- De **Azure CLI** ingelogd (`az login`).
+- De **Azure CLI** aangemeld bij de directory van het project, met de rol **Foundry User** voor het project. Volg de [installatie- en aanmeldingscontroles voor de cursus](../00-course-setup/README.md#verify-your-setup).
 - Python 3.12+ en de pakketten in de repository [`requirements.txt`](../../../requirements.txt).
 
-## Van Prototype naar Productie: Wat Verandert Er Eigenlijk
+Eén implementatie en de gegevens van het in-memorybeleid volstaan voor het hele notebook. Als je twee routeringsniveaus wilt uitproberen, stel dan `AZURE_AI_SMALL_MODEL` en `AZURE_AI_LARGE_MODEL` in op bestaande implementatienamen in hetzelfde project. Voor optioneel Azure AI Search geef je beide `AZURE_SEARCH_SERVICE_ENDPOINT` op, evenals een alleen-lezen querysleutel in `AZURE_SEARCH_API_KEY`. De bestaande index (`contoso-policies`, of `AZURE_SEARCH_INDEX_NAME`) moet doorzoekbare beleidstekst bevatten en die teruggeven in een opvraagbaar `content` veld. Het notebook doorzoekt de index; het maakt of vult die niet.
 
-Een prototype-agent en een productie-agent delen dezelfde kernlus — redeneren, tools aanroepen, reageren. Wat verandert is alles wat die lus omringt. Het model is misschien 20% van een productie-agent; de overige 80% is het operationele skelet.
+## Van prototype naar productie: wat verandert er echt?
+
+Een prototype-agent en een productieagent delen dezelfde kernlus — redeneren, tools aanroepen en reageren. Wat verandert, is alles rond die lus. Het model vormt misschien 20% van een productieagent; de overige 80% is de operationele structuur.
 
 | Aspect | Prototype | Productie |
 | --- | --- | --- |
-| **Hosting** | Draait in je notebook | Draait als een gehoste service, versioneerd en uitgerold |
-| **Identiteit** | Je `az login` token | Beheerde identiteit met gerichte RBAC |
-| **Status** | In-memory, verloren bij herstart | Geëxternaliseerd (thread store, geheugenservice) |
-| **Falen** | Je ziet de traceback | Retries, fallbacks, dead-letter, alerts |
-| **Kosten** | "Het zijn een paar centen" | Per verzoek bijgehouden, gerouteerd, gecached, begroot |
-| **Kwaliteit** | Je beoordeelt de output visueel | Automatisch geëvalueerd voor elke release |
-| **Vertrouwen** | Jij keurt elke actie goed | Beleid + mens-in-de-lus voor risicovolle acties |
+| **Hosting** | Draait in je notebook | Draait als gehoste service, met versiebeheer en gefaseerde uitrol |
+| **Identiteit** | Je eigen `az login` token | Beheerde identiteit met afgebakende RBAC-machtigingen |
+| **Status** | In het geheugen; gaat verloren bij een herstart | Extern opgeslagen (threadopslag, geheugenservice) |
+| **Fouten** | Je ziet de stacktrace | Opnieuw proberen, terugvalopties, dead-letterverwerking en waarschuwingen |
+| **Kosten** | "Het kost maar een paar cent" | Bijgehouden per aanvraag, gerouteerd, gecachet en gebudgetteerd |
+| **Kwaliteit** | Je beoordeelt de uitvoer zelf | Automatisch geëvalueerd vóór elke release |
+| **Vertrouwen** | Je keurt elke actie goed | Beleid en human-in-the-loop voor risicovolle acties |
 
-Houd deze tabel in gedachten. Elke sectie hieronder correspondeert met één van deze rijen.
+Houd deze tabel in gedachten. Elk onderdeel hieronder komt overeen met een van deze rijen.
 
-## Agent Implementatiepatronen
+## Implementatiepatronen voor agents
 
-Er zijn drie patronen die je zult gebruiken, vaak in combinatie.
+Er zijn drie patronen die je vaak in combinatie zult gebruiken.
 
-### 1. Client-gehoste Agents
+Vergelijk voordat je een productieruntime kiest [Microsoft-agenttypen in één oogopslag in les 02](../02-explore-agentic-frameworks/README.md#microsoft-agent-types-at-a-glance). Kies een Foundry-promptagent als model, instructies en tools volstaan, of een gehoste agent wanneer je je eigen framework, status, middleware of orkestratie van meerdere agents nodig hebt. Een promptagent met de Microsoft Copilot-harnas (previewversie) voegt beheerde workflows met meerdere stappen voor bestanden, tools en vaardigheden toe, maar Microsoft raadt deze preview niet aan voor productieworkloads. Het harnas is een runtimekeuze voor een promptagent, geen afzonderlijk agenttype.
 
-Het agentobject leeft binnen *jouw* applicatieproces. Je code roept de modelprovider direct aan; de redeneerlus draait in je service. Dit is wat elke vorige les heeft gedaan.
+### 1. Agents die op de client worden gehost
 
-- **Gebruik het wanneer** je volledige controle over de lus nodig hebt, aangepaste middleware, of je embedt de agent binnen een bestaande backend.
-- **Nadeel**: je bent zelf verantwoordelijk voor schaalbaarheid, status, en veerkracht.
+Het agentobject bevindt zich in *je* toepassingsproces. Je code roept de modelprovider rechtstreeks aan; de redeneerlus draait in je service. Dit is wat alle voorgaande lessen hebben gedaan.
 
-### 2. Gehoste Agents (Foundry Agent Service)
+- **Gebruik dit wanneer** je volledige controle over de lus of aangepaste middleware nodig hebt, of wanneer je de agent in een bestaande backend integreert.
+- **Nadeel**: je beheert zelf de schaalbaarheid, status en veerkracht.
 
-De agent is *geregistreerd als een resource* in Microsoft Foundry. Foundry host de redeneerlus, slaat threads op, handhaaft contentveiligheid en RBAC, en maakt de agent zichtbaar in de Foundry-portal. Je app wordt een dunne client die threads aanmaakt en reacties leest.
+### 2. Gehoste agents (Foundry Agent Service)
 
-- **Gebruik het wanneer** je duurzaamheid, ingebouwde observeerbaarheid, governance, en minder operationele oppervlakte wilt.
-- **Nadeel**: minder laag-niveau controle in ruil voor een beheerde runtime.
+Verpak je eigen agentcode en framework in een container. Je code beheert de redeneerlus en orkestratie; Foundry voert de container uit en biedt het eindpunt, de identiteit, schaalbaarheid en waarneembaarheid. Dit verschilt van een promptagent, waarbij Foundry ook de orkestratie beheert.
 
-### 3. Agent Workflows
+- **Gebruik dit wanneer** je je eigen framework, status, middleware of orkestratie van meerdere agents nodig hebt met door Foundry beheerde hosting.
+- **Nadeel**: je blijft de agentlogica en afhankelijkheden onderhouden, ook al beheert Foundry de hosting.
 
-Meerdere agents (en tools) worden samengesteld in een graaf met expliciete controleflow — sequentiële stappen, vertakkingen, menselijke goedkeuringspunten, en duurzame checkpoints die kunnen pauzeren en hervatten. Dit is de Microsoft Agent Framework **Workflows**-functionaliteit toegepast op implementatieschalen.
+### 3. Agentworkflows
 
-- **Gebruik het wanneer** een enkele taak meerdere gespecialiseerde agents beslaat of een goedkeuringsstap in het midden vereist.
-- **Nadeel**: meer bewegende delen; vereist observeerbaarheid op orkestratieniveau.
+Meerdere agents (en tools) worden samengevoegd in een graaf met expliciete controlestroom — opeenvolgende stappen, vertakkingen, knooppunten voor menselijke goedkeuring en duurzame controlepunten die kunnen pauzeren en hervatten. Dit is de mogelijkheid Workflows van het Microsoft Agent Framework **Workflows** toegepast op implementatieschaal.
+
+- **Gebruik dit wanneer** één taak meerdere gespecialiseerde agents omvat of halverwege een goedkeuringsstap vereist.
+- **Nadeel**: meer bewegende onderdelen; vereist waarneembaarheid op orkestratieniveau.
 
 ```mermaid
 flowchart TB
@@ -91,7 +95,7 @@ flowchart TB
     end
     subgraph P2[Hosted Agent]
         A2[Thin Client] --> F2[Foundry Agent Service]
-        F2 --> M2[Model + Tools + Thread Store]
+        F2 --> M2[Your Container: Agent Loop + Model and Tool Calls]
     end
     subgraph P3[Agent Workflow]
         A3[Orchestrator] --> S1[Triage Agent]
@@ -101,9 +105,9 @@ flowchart TB
     end
 ```
 
-## De Levenscyclus van een Agent op Microsoft Foundry
+## De levenscyclus van een agent in Microsoft Foundry
 
-Een agent implementeren is geen eenmalige `push`. Het is een lus, en het lijkt sterk op een software releasecyclus omdat het dat ook is.
+Een agent implementeren is geen eenmalige `push`. Het is een cyclus, die sterk lijkt op een softwarereleasecyclus omdat dat precies is wat het is.
 
 ```mermaid
 flowchart LR
@@ -117,19 +121,19 @@ flowchart LR
     Deploy --> Retire[Retire old version]
 ```
 
-Het sleutelidee, overgenomen uit [Les 10](../10-ai-agents-production/README.md): **offline evaluatie is een poort, geen bijzaak.** Een nieuwe agentversie wordt niet vrijgegeven tenzij deze je evaluatiedrempels haalt. Online observeerbaarheid voedt vervolgens echte mislukkingen terug in je offline testset. Dat is de complete lus.
+Het belangrijkste idee, overgenomen uit [les 10](../10-ai-agents-production/README.md): **offline evaluatie is een poort, geen bijzaak.** Een nieuwe agentversie wordt pas uitgebracht als deze aan je evaluatiedrempels voldoet. Online waarneembaarheid voert fouten uit de praktijk vervolgens terug naar je offline testset. Dat is de volledige cyclus.
 
-## Schaalstrategieën
+## Strategieën voor schaling
 
-Het schalen van een agent verschilt van het schalen van een stateless web-API, omdat elk verzoek meerdere dure model- en toolaanroepen kan triggeren. Vier technieken nemen het grootste deel van de last voor hun rekening.
+Een agent schalen is iets anders dan een stateless web-API schalen, omdat elke aanvraag meerdere dure model- en toolaanroepen kan veroorzaken. Vier technieken leveren het meeste resultaat.
 
-**Stateless verzoekafhandeling.** Bewaar geen per-gebruiker-status in het processgeheugen. Bewaar conversatiedraden in de Foundry thread store of een geheugenservice, zodat elke instantie elk verzoek kan afhandelen. Dit stelt je in staat horizontaal te schalen — extra instanties toevoegen, geen plakkerige sessies.
+**Stateless aanvraagverwerking.** Bewaar geen status per gebruiker in het geheugen van je proces. Sla gespreksthreads op in de Foundry-threadopslag of een geheugenservice, zodat elke instantie elke aanvraag kan verwerken. Zo kun je horizontaal schalen — instanties toevoegen zonder sticky sessions.
 
-**Modelroutering.** Niet elk verzoek vereist je meest capabele (en duurste) model. Routeer eenvoudige verzoeken — intentclassificatie, korte feitelijke antwoorden — naar een klein, snel model, en reserveer het grote model voor echte redenering. Foundry’s **Model Router** kan dit voor je doen, of je implementeert zelf een lichtgewicht classifier. Je bouwt de doe-het-zelf versie in het lab.
+**Modelroutering.** Niet elke aanvraag heeft je meest capabele (en duurste) model nodig. Routeer eenvoudige aanvragen — intentieclassificatie, korte feitelijke antwoorden — naar een klein, snel model en reserveer het grote model voor daadwerkelijk redeneren. De **Model Router** van Foundry kan dit voor je doen, of je kunt zelf een lichtgewicht classifier implementeren. In het practicum bouw je de doe-het-zelfversie.
 
-**Responscaching.** Veel ondersteuningsvragen lijken sterk op elkaar ("hoe reset ik mijn wachtwoord?"). Cache antwoorden op veelgestelde vragen en serveer ze zonder het model aan te spreken. Zelfs een bescheiden cache-hitpercentage verlaagt de kosten en latentie aanzienlijk.
+**Antwoordcaching.** Veel ondersteuningsvragen zijn bijna identiek ("hoe reset ik mijn wachtwoord?"). Cache antwoorden op veelgestelde vragen en geef ze weer zonder het model überhaupt aan te roepen. Zelfs een bescheiden cachetrefferpercentage verlaagt de kosten en latentie aanzienlijk.
 
-**Gelijktijdigheid en backpressure.** Modelproviders hanteren snelheidslimieten. Begrens je gelijktijdigheid, gebruik retries met exponentiële backoff, en faal gracieus (een in de wachtrij geplaatste "we zijn ermee bezig" respons is beter dan een 500).
+**Gelijktijdigheid en terugdruk.** Modelproviders hanteren snelheidslimieten. Beperk de gelijktijdigheid, gebruik nieuwe pogingen met exponentiële back-off en handel fouten op een nette manier af (een in de wachtrij geplaatst antwoord als "we zijn ermee bezig" is beter dan een 500-fout).
 
 ```mermaid
 flowchart LR
@@ -143,13 +147,13 @@ flowchart LR
     Out --> Store[Cache + trace]
 ```
 
-## Observeerbaarheid in Productie
+## Waarneembaarheid in productie
 
-Je kunt niet wat je niet kunt zien draaien. Zoals behandeld in Les 10, genereert het Microsoft Agent Framework native **OpenTelemetry** traces — elke modelaanroep, toolaanroep, en orkestratiestap wordt een span. In productie exporteer je die spans naar Microsoft Foundry (of elke OTel-compatibele backend) zodat je kunt:
+Je kunt niet beheren wat je niet kunt zien. Zoals besproken in les 10, genereert het Microsoft Agent Framework standaard **OpenTelemetry** traces — elke modelaanroep, toolaanroep en orkestratiestap wordt een span. In productie exporteer je die spans naar Microsoft Foundry (of een andere OTel-compatibele backend) zodat je het volgende kunt:
 
-- Een enkele klantklacht van begin tot eind volgen over elke model- en toolaanroep.
-- De p50/p95 latentie en kosten per verzoek in de tijd volgen.
-- Waarschuwingen krijgen bij foutpercentagespieken en kostenafwijkingen voordat je gebruikers (of je financiële team) het merken.
+- Eén klacht van een klant van begin tot eind volgen, via elke model- en toolaanroep.
+- De p50-/en p95-latentie en de kosten per aanvraag in de loop van de tijd volgen.
+- Waarschuwingen instellen voor pieken in het foutpercentage en kostenafwijkingen voordat je gebruikers (of je financiële team) ze opmerken.
 
 ```python
 from agent_framework.observability import get_tracer
@@ -162,25 +166,25 @@ with tracer.start_as_current_span("support_request") as span:
     # agent execution is traced automatically inside this span
 ```
 
-Attributen als `customer.tier` en `routed.model` zijn wat een muur van traces omzet in beantwoordbare vragen ("worden enterpriseklanten te vaak naar het kleine model gerouteerd?").
+Attributen zoals `customer.tier` en `routed.model` zetten een muur van traces om in vragen die je kunt beantwoorden ("worden zakelijke klanten te vaak naar het kleine model gerouteerd?").
 
-## Kostenoptimalisatie
+## Kosten optimaliseren
 
-Kosten in productieagents worden gedomineerd door tokens. Drie hefbomen, in volgorde van impact:
+In productie worden de kosten van agents vooral bepaald door tokens. Drie knoppen, gerangschikt naar impact:
 
-1. **Kies het juiste modelformaat.** Een klein model dat je evaluatiepoort passeert is bijna altijd goedkoper dan een groot model dat dat ook doet. Gebruik evaluatie om te *bewijzen* dat het kleine model goed genoeg is in plaats van standaard voorzichtig voor het grootste model te kiezen.
-2. **Routeer op complexiteit.** Zoals hierboven — betaal grote-modellengelden alleen voor verzoeken die grote-modellenredenering nodig hebben.
-3. **Cache agressief.** De goedkoopste modelaanroep is die je nooit hoeft te maken.
+1. **Kies het juiste formaat voor het model.** Een klein model dat je evaluatiepoort haalt, is vrijwel altijd goedkoper dan een groot model dat die ook haalt. Gebruik evaluatie om te *bewijzen* dat het kleine model goed genoeg is, in plaats van uit voorzorg standaard het grootste model te kiezen.
+2. **Routeer op basis van complexiteit.** Zoals hierboven — betaal alleen de prijzen van een groot model voor aanvragen die redeneren met een groot model vereisen.
+3. **Cache zo veel mogelijk.** De goedkoopste modelaanroep is de aanroep die je niet doet.
 
-Evaluatiepoorten en kostenbeheersing zijn dieselde discipline vanuit twee invalshoeken bekeken: evaluatie vertelt je de *kwaliteitsbodem*, routering en caching houden je zo dicht mogelijk bij de *kost* van die bodem.
+Evaluatiepoorten en kostenbeheersing zijn dezelfde discipline, bekeken vanuit twee invalshoeken: evaluatie bepaalt de *kwaliteitsdrempel*, routering en caching houden je kosten zo dicht mogelijk bij de *kosten* van die drempel.
 
-## Overwegingen bij Enterprise-Implementaties
+## Overwegingen voor implementatie in ondernemingen
 
-**Governance.** Gehoste Agents erven Foundry’s RBAC, contentveiligheid, en auditlogging. Geef elke agent een beheerde identiteit met de minste rechten die nodig zijn — alleen-lezen toegang tot de kennisbank, gerichte toegang tot de ticketing-API, niets meer.
+**Governance.** Gehoste agents nemen de RBAC, inhoudsveiligheid en auditregistratie van Foundry over. Geef elke agent een beheerde identiteit met zo weinig mogelijk machtigingen — alleen-lezen toegang tot de kennisbank, afgebakende toegang tot de ticket-API en niets meer.
 
-**Mens-in-de-lus.** Sommige acties zijn te ingrijpend om direct te automatiseren — een terugbetaling doen, een account verwijderen, escaleren naar een juridische afdeling. Het Microsoft Agent Framework ondersteunt **goedkeuringsvereiste** tools: de agent stelt de actie voor, uitvoering pauzeert, een mens keurt goed of wijst af, en de workflow gaat verder. Je zag deze primitief al in [Les 6](../06-building-trustworthy-agents/README.md); hier implementeer je het.
+**Menselijke tussenkomst.** Sommige acties zijn te ingrijpend om volledig te automatiseren — een terugbetaling uitvoeren, een account verwijderen of escaleren naar een juridisch team. Het Microsoft Agent Framework ondersteunt tools waarvoor **goedkeuring vereist is** : de agent stelt de actie voor, de uitvoering wordt gepauzeerd, een mens keurt de actie goed of af en de workflow wordt hervat. Je hebt dit basismechanisme gezien in [les 6](../06-building-trustworthy-agents/README.md); hier implementeer je het.
 
-**MCP in productie.** [MCP](../11-agentic-protocols/README.md) laat je agent externe tools gebruiken via een standaardsinterface. Behandel elke MCP-server in productie als een onbetrouwbare grens: pin de serverversie, draai met een gerichte identiteit, valideer de output, en geef nooit geheimen prijs. Een MCP-server is een afhankelijkheid, en afhankelijkheden worden gepatcht, gecontroleerd, en gelimiteerd.
+**MCP in productie.** [MCP](../11-agentic-protocols/README.md) stelt je agent in staat externe tools via een standaardinterface te gebruiken. Behandel in productie elke MCP-server als een niet-vertrouwde grens: leg de serverversie vast, voer de server uit met een afgebakende identiteit, valideer de uitvoer en stel er nooit geheimen aan bloot. Een MCP-server is een afhankelijkheid; afhankelijkheden worden bijgewerkt, gecontroleerd en aan snelheidslimieten onderworpen.
 
 ```mermaid
 flowchart TB
@@ -205,24 +209,24 @@ flowchart TB
     end
 ```
 
-Die drie diagrammen — ontwikkeling, implementatie, runtime — zijn dezelfde agent in drie levensfasen. Het volgende lab loodst je door het bouwen ervan.
+Die drie diagrammen — ontwikkeling, implementatie en runtime — tonen dezelfde agent in drie levensfasen. In het practicum hierna bouw je deze agent stap voor stap.
 
-## Hands-on Lab: Een Productieklaar Klantenservice-Agent
+## Practicum: een productieklare klantenserviceagent
 
-Open [`code_samples/16-python-agent-framework.ipynb`](./code_samples/16-python-agent-framework.ipynb) en werk het volledig door. Je assembleert een **Contoso klantenservice-agent** met elke productiezorg doorgevoerd:
+Open [`code_samples/16-python-agent-framework.ipynb`](./code_samples/16-python-agent-framework.ipynb) en doorloop het van begin tot eind. Je bouwt een **Contoso-klantenserviceagent** waarin alle productieaspecten zijn geïntegreerd:
 
-1. **Tools aanroepen** — orderstatus opzoeken en supporttickets openen.
-2. **RAG** — beleidsvragen beantwoorden uit een kennisbank (Azure AI Search, met een fallback in het geheugen zodat het notebook draait zonder Search resource).
-3. **Geheugen** — de klant onthouden over meerdere conversatierondes.
-4. **Modelroutering** — een complexiteitsclassificator routeert elk verzoek naar een klein of groot model.
-5. **Responscaching** — herhaalde vragen worden uit de cache bediend.
-6. **Menselijke goedkeuring** — terugbetalingen boven een drempel pauzeren voor handtekening.
-7. **Evaluatiepipeline** — een kleine offline testset scoort de agent en fungeert als releasepoort.
-8. **Observeerbaarheid** — OpenTelemetry tracing rond elk verzoek.
+1. **Toolaanroepen** — bestelstatus opvragen en ondersteuningstickets openen.
+2. **RAG** — beleidsvragen beantwoorden met informatie uit een kennisbank (Azure AI Search, met een in-memory terugvaloptie zodat het notebook zonder Search-resource kan worden uitgevoerd).
+3. **Geheugen** — de klant tijdens de verschillende gespreksbeurten onthouden.
+4. **Modelroutering** — een complexiteitsclassifier routeert elke aanvraag naar een klein of groot model.
+5. **Antwoordcaching** — herhaalde vragen worden uit de cache beantwoord.
+6. **Menselijke goedkeuring** — terugbetalingen boven een drempel worden gepauzeerd totdat een mens ze goedkeurt.
+7. **Evaluatiepijplijn** — een kleine offline testset beoordeelt de agent en fungeert als releasepoort.
+8. **Waarneembaarheid** — OpenTelemetry-tracing rond elke aanvraag.
 
-### Walkthrough
+### Stapsgewijze uitleg
 
-Het notebook is zo georganiseerd dat elke productiezorg een zelfstandige, uitvoerbare sectie is. Het hartstuk is de request handler met routering-plus-caching:
+Het notebook is zo georganiseerd dat elk productieaspect in een zelfstandige, uitvoerbare sectie staat. De kern is de aanvraaghandler die routering en caching combineert:
 
 ```python
 async def handle_support_request(query: str, customer_id: str) -> str:
@@ -245,7 +249,7 @@ async def handle_support_request(query: str, customer_id: str) -> str:
     return response.text
 ```
 
-De evaluatiepoort die een release bewaakt ziet er zo uit:
+Zo ziet de evaluatiepoort eruit die een release bewaakt:
 
 ```python
 async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
@@ -259,18 +263,18 @@ async def evaluation_gate(agent, test_cases, threshold: float = 0.8) -> bool:
     return pass_rate >= threshold  # only deploy if the gate passes
 ```
 
-Lees elke regel — het notebook houdt de primitieve functies bewust klein zodat niets verstopt zit achter een framework-aanroep.
+Lees elke regel — het notebook houdt de basisbouwstenen bewust klein, zodat er niets verborgen blijft achter een frameworkaanroep.
 
-## Validatie van een Geïmplementeerde Agent met Smoke Tests
+## Een geïmplementeerde agent valideren met rooktests
 
-De evaluatiepoort hierboven werkt *offline* tegen jouw agentobject. Zodra de agent geïmplementeerd is als een Hosted Agent, heb je nog een extra, nog goedkopere check nodig: **beantwoordt de geïmplementeerde endpoint ook werkelijk?**
+De evaluatiepoort hierboven wordt *offline* uitgevoerd op je agentobject. Zodra de agent is geïmplementeerd als Hosted Agent, heb je nog een controle nodig, die zelfs goedkoper is: **geeft het geïmplementeerde eindpunt daadwerkelijk antwoord??**
 
-"Succesvol" implementeren bewijst alleen dat de control plane de definitie accepteerde — het bewijst niet dat de agent reageert. Een ontbrekende afhankelijkheid, een slechte modelroutering, of een verlopen verbinding kunnen een groene implementatie achterlaten die niets retourneert. Een **smoke test** vangt dat in seconden, bij elke implementatie, zonder de kosten van een volledige evaluatie.
+Een **rooktest** vangt dat binnen enkele seconden op, bij elke implementatie, zonder de kosten van een volledige evaluatie.
 
-Deze repository levert een kant-en-klare smoke-test pipeline gebaseerd op de [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test) GitHub Action:
+Deze repository bevat een kant-en-klare rooktestpipeline op basis van de [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test) GitHub Action:
 
-- **Catalogus** — [`tests/lesson-16-smoke-tests.json`](../../../tests/lesson-16-smoke-tests.json) bevat prompts en asserties voor de Contoso support agent (gegronde beleidsantwoorden, een orderopzoeking, thematisch relevant blijven, en multi-turn continuïteit in threads). Catalogi voor agents van andere lessen staan erbij — zie [`tests/README.md`](../tests/README.md).
-- **Workflow** — [`.github/workflows/smoke-test.yml`](../../../.github/workflows/smoke-test.yml) logt in met Azure OIDC en stuurt elke prompt via POST naar de Responses endpoint van de agent, waarbij de job faalt bij elke gemiste assertie.
+- **Catalogus** — [`tests/lesson-16-smoke-tests.json`](../../../tests/lesson-16-smoke-tests.json) bevat prompts en beweringen voor de Contoso-supportagent (antwoorden op basis van beleid, een order opzoeken, bij het onderwerp blijven en continuïteit in gesprekken met meerdere beurten). Catalogi voor agents uit andere lessen staan ernaast — zie [`tests/README.md`](../tests/README.md).
+- **Werkstroom** — [`.github/workflows/smoke-test.yml`](../../../.github/workflows/smoke-test.yml) meldt zich aan met Azure OIDC en stuurt elke prompt via POST naar het Responses-eindpunt van de agent. De taak mislukt als een bewering niet wordt gehaald.
 
 ```yaml
 - name: Smoke-test hosted agent
@@ -281,120 +285,132 @@ Deze repository levert een kant-en-klare smoke-test pipeline gebaseerd op de [AI
     tests_file: tests/lesson-16-smoke-tests.json
 ```
 
-Voer het uit vanaf het **tabblad Acties** zodra je agent is ingezet, waarbij je je Foundry-projectendpoint en agentnaam opgeeft. De gefedereerde identiteit heeft de rol **Azure AI User** nodig binnen het Foundry-project. Zie de lagen als een piramide: rooktests (bereikbaar en reagerend?) worden bij elke uitrol uitgevoerd, offline evaluatie (goed genoeg om te leveren?) wordt voor promotie uitgevoerd, en online evaluatie (hoe presteert het in de praktijk?) loopt continu.
+Voer dit uit vanuit het tabblad **Acties** zodra je agent is geïmplementeerd, met het eindpunt van je Foundry-project en de naam van de agent. De federatieve identiteit roept het eindpunt aan zonder de agent aan te passen: geef deze de rol **Foundry Agent Consumer** op de agent of op het project om meerdere agents te testen. Zie de lagen als een piramide: rooktests (is het eindpunt bereikbaar en reageert het?) worden bij elke implementatie uitgevoerd, offline evaluatie (goed genoeg om uit te brengen?) wordt vóór promotie uitgevoerd en online evaluatie (hoe presteert het in de praktijk?) wordt continu uitgevoerd.
 
-## Kenniscontrole
+## Kennistoets
 
-Test je begrip voordat je doorgaat naar de opdracht.
+Test je kennis voordat je aan de opdracht begint.
 
-**1. Ongeveer hoeveel van een productie-agent is "het model," en wat is de rest?**
+**1. Welk deel van een productieagent is ongeveer ‘het model’ en wat is de rest?**
 
 <details>
 <summary>Antwoord</summary>
 
-Het model is een minderheid van het systeem — vaak genoemd rond 20%. De rest is het operationele skelet: hosting en versiebeheer, identiteit en RBAC, externaliseerde status, foutafhandeling, kostenregistratie, evaluatie en human-in-the-loop controles. Overgaan naar productie gaat vooral over het bouwen van alles *rondom* de redeneerlus.
+Het model vormt maar een klein deel van het systeem — vaak wordt ongeveer 20% genoemd. De rest is het operationele geraamte: hosting en versiebeheer, identiteit en RBAC, externe opslag van status, foutafhandeling, kostenregistratie, evaluatie en controles waarbij een mens betrokken is. Naar productie gaan draait grotendeels om het bouwen van alles *rond* de redeneerloop.
 </details>
 
-**2. Wanneer zou je kiezen voor een Hosted Agent boven een client-hosted agent?**
+**2. Wanneer kies je voor een Hosted Agent in plaats van een client-gehoste agent?**
 
 <details>
 <summary>Antwoord</summary>
 
-Wanneer je een beheerde runtime wilt met ingebouwde duurzaamheid (threads die blijven bestaan en kunnen hervatten), observeerbaarheid, inhoudsveiligheid en RBAC, en je bereid bent wat fijnmazige controle over de redeneerlus in te leveren voor minder operationeel oppervlak. Client-hosted is aan te bevelen als je volledige controle over de lus nodig hebt of de agent in een bestaande backend inbouwt.
+Kies een hosted agent wanneer je je eigen framework en redeneerloop wilt behouden, terwijl Foundry het hosten van containers, het eindpunt, schaling, identiteit en observability beheert. Je blijft zelf verantwoordelijk voor je code en afhankelijkheden. Kies voor client-hosting wanneer die code in het proces van je eigen applicatie moet blijven; kies een promptagent wanneer je ook de orkestratie aan Foundry wilt overlaten.
 </details>
 
-**3. Waarom moet een schaalbare agent stateless zijn in zijn eigen process-geheugen?**
+**3. Waarom moet een schaalbare agent stateless zijn in het eigen procesgeheugen?**
 
 <details>
 <summary>Antwoord</summary>
 
-Zodat elke instantie elke aanvraag kan afhandelen, wat horizontale schaalbaarheid zonder sticky sessions mogelijk maakt. De gesprekstoestand per gebruiker wordt geëxternaliseerd naar een thread store of geheugenservice. Als status in het process-geheugen zou leven, zou je deze bij herstart kwijtraken en kon je de lading niet vrij verdelen.
+Zo kan elke instantie elk verzoek afhandelen, wat horizontaal schalen zonder sticky sessions mogelijk maakt. Gespreksstatus per gebruiker wordt extern opgeslagen in een threadopslag of geheugendienst. Als de status in het procesgeheugen stond, zou je die bij een herstart kwijtraken en de belasting niet vrij kunnen verdelen.
 </details>
 
-**4. Welk probleem lost modelrouting op, en hoe relateert dat aan evaluatie?**
+**4. Welk probleem lost modelroutering op en hoe houdt die verband met evaluatie?**
 
 <details>
 <summary>Antwoord</summary>
 
-Routing stuurt eenvoudige verzoeken naar een klein, goedkoop en snel model en reserveert het grote model voor echte redenering, waardoor zowel latentie als kosten worden beheerst. Het is gerelateerd aan evaluatie omdat evaluatie bewijst dat het kleine model goed genoeg is voor een klasse verzoeken — routing zonder evaluatie is gokken.
+Routering stuurt eenvoudige verzoeken naar een klein, goedkoop en snel model en reserveert het grote model voor echt redeneerwerk. Zo worden zowel de latentie als de kosten beheerst. Dit houdt verband met evaluatie, omdat evaluatie aantoont dat *bewezen wordt* dat het kleine model goed genoeg is voor een categorie verzoeken — routeren zonder evaluatie is giswerk.
 </details>
 
-**5. Wat is een "evaluatiepoort" en waar zit die in de levenscyclus?**
+**5. Wat is een ‘evaluatiepoort’ en waar bevindt die zich in de levenscyclus?**
 
 <details>
 <summary>Antwoord</summary>
 
-Een evaluatiepoort voert een offline testset uit tegen een nieuwe agentversie en blokkeert uitrol tenzij het slagingspercentage een drempel overschrijdt. Het zit tussen "versie" en "uitrol" in de levenscyclus, waardoor kwaliteit een voorwaarde voor release wordt in plaats van iets wat je pas na uitbrengen controleert.
+Een evaluatiepoort voert een offline testset uit op een nieuwe agentversie en blokkeert de implementatie tenzij het slagingspercentage een drempelwaarde haalt. De poort bevindt zich in de levenscyclus tussen ‘version’ en ‘deploy’. Zo wordt kwaliteit een voorwaarde voor uitgave in plaats van iets wat je pas na de release controleert.
 </details>
 
-**6. Waarom moet een MCP-server als een niet-vertrouwde grens worden behandeld in productie?**
+**6. Waarom moet een MCP-server in productie worden behandeld als een niet-vertrouwde grens?**
 
 <details>
 <summary>Antwoord</summary>
 
-Omdat het een externe afhankelijkheid is die je agent aanroept. Je moet de versie vastpinnen, deze draaien met een beperkte identiteit, de outputs valideren, rate-limiten en nooit geheimen aan blootstellen — dezelfde discipline als bij elke derde-partij afhankelijkheid. De outputs beïnvloeden de redenering van je agent, dus ongetoetst vertrouwen vormt een beveiligingsrisico.
+Omdat het een externe afhankelijkheid is die door je agent wordt aangeroepen. Je moet de versie vastzetten, de server uitvoeren met een identiteit met beperkte rechten, de uitvoer valideren, het aantal verzoeken beperken en er nooit geheimen aan blootstellen — dezelfde discipline die je toepast op elke externe afhankelijkheid. De uitvoer komt terecht in de redeneerloop van je agent, dus vertrouwen zonder validatie vormt een beveiligingsrisico.
 </details>
 
-**7. Welke enkele wijziging heeft gewoonlijk de grootste impact op de kosten van een productie-agent, en waarom?**
+**7. Welke enkele wijziging heeft meestal de grootste impact op de kosten van een productieagent, en waarom?**
 
 <details>
 <summary>Antwoord</summary>
 
-Het juist dimensioneren van het model — het kleinste model gebruiken dat nog door je evaluatiepoort komt. Kosten worden voornamelijk bepaald door tokens, en een kleiner model dat aan de kwaliteitsnorm voldoet is bijna altijd goedkoper dan een groter model. Caching en routing verlagen de kosten verder, maar het kiezen van het juiste basismodel heeft het grootste effect op de eerste orde.
+Het model de juiste omvang geven — het kleinste model gebruiken dat nog steeds slaagt voor je evaluatiepoort. De kosten worden grotendeels bepaald door tokens, en een kleiner model dat aan de kwaliteitseisen voldoet, is vrijwel altijd goedkoper dan een groter model. Caching en routering verlagen de kosten verder, maar de keuze van het juiste basismodel heeft het grootste directe effect.
 </details>
 
-**8. Welke rol spelen span-attributen zoals `customer.tier` en `routed.model` in observeerbaarheid?**
+**8. Welke rol spelen span-attributen zoals `customer.tier` en `routed.model` bij observability?**
 
 <details>
 <summary>Antwoord</summary>
 
-Ze veranderen ruwe traces in beantwoorde zakelijke vragen. Zonder attributen heb je een muur van spans; met deze kun je vragen stellen als "worden zakelijke klanten te vaak naar het kleine model gestuurd?" of "welk model behandelt onze langzaamste aanvragen?" Attributen zijn hoe je telemetrie snijdt op dimensies die belangrijk zijn voor je operatie.
+Ze maken ruwe traces geschikt om zakelijke vragen te beantwoorden. Zonder attributen zie je alleen een muur van spans; met attributen kun je vragen: ‘Worden zakelijke klanten te vaak naar het kleine model gerouteerd?’ of ‘Welk model verwerkt onze traagste verzoeken?’ Met attributen kun je telemetrie uitsplitsen op basis van de dimensies die van belang zijn voor je bedrijfsvoering.
 </details>
 
 ## Opdracht
 
-Neem de klantenservice-agent uit het lab en versterk deze voor een specifiek scenario: **een abonnementfactureringsondersteuningsagent voor een SaaS-bedrijf.**
+Neem de klantenserviceagent uit het practicum en maak deze robuuster voor een specifieke situatie: **een klantenserviceagent voor abonnementsfacturering bij een SaaS-bedrijf.**
 
-Je inzending moet bevatten:
+Je inzending moet het volgende bevatten:
 
-1. **Vervang de tools** door factureringsgerichte tools: `get_subscription_status`, `get_invoice`, en `issue_credit` (credits boven $50 vereisen menselijke goedkeuring).
-2. **Voeg drie RAG-documenten toe** die het restitutiebeleid, de factureringscyclus en het annuleringsbeleid van het bedrijf behandelen.
-3. **Breid de evaluatieset uit** tot minimaal acht gevallen, waarvan er ten minste twee de menselijke goedkeuringsroute *moeten* activeren, en bevestig dat je evaluatiepoort correct slaagt of faalt.
-4. **Voeg een kostenrapport toe**: na het uitvoeren van tien gemengde queries via de agent, druk af hoeveel er naar het kleine model gingen, hoeveel naar het grote model en hoeveel uit de cache werden bediend.
+1. **Vervang de tools** door tools voor facturering: `get_subscription_status`, `get_invoice`, en `issue_credit` (tegoeden boven $50 vereisen menselijke goedkeuring).
+2. **Voeg drie RAG-documenten toe** over het restitutiebeleid, de factureringscyclus en het annuleringsbeleid van het bedrijf.
+3. **Breid de evaluatieset uit** tot ten minste acht gevallen, waaronder ten minste twee gevallen die *moeten* leiden tot het pad voor menselijke goedkeuring. Controleer of je evaluatiepoort correct slaagt of faalt.
+4. **Voeg één kostenrapport toe**: dat na tien uiteenlopende query's aan de agent laat zien hoeveel daarvan naar het kleine model gingen, hoeveel naar het grote model en hoeveel uit de cache kwamen.
 
-Schrijf een korte paragraaf (in een markdown-cel) waarin je uitlegt welke model-routingregel je hebt gekozen en hoe je die zou valideren met echt verkeer. Er is geen enkel juist antwoord — je wordt beoordeeld op de coherentie van de koppeling van productieaspecten.
+Schrijf een korte alinea (in een Markdown-cel) waarin je uitlegt welke regel voor modelroutering je hebt gekozen en hoe je die met echt verkeer zou valideren. Er is geen enkel juist antwoord — je wordt beoordeeld op de samenhang waarmee je de productieaspecten op elkaar afstemt.
 
 ## Samenvatting
 
-In deze les heb je een agent verplaatst van prototype naar productie met Microsoft Foundry:
+In deze les heb je met Microsoft Foundry een agent van prototype naar productie gebracht:
 
-- De overstap naar productie gaat vooral over het **operationele skelet** rond het model — hosting, identiteit, status, foutafhandeling, kosten, kwaliteit en vertrouwen.
-- Je hebt de drie **uitrolpatronen** geleerd — client-hosted, Hosted Agents en Agent Workflows — en wanneer elk past.
-- Je liep de **levenscyclus van de agent** door, waar offline **evaluatie fungeert als releasepoort** en online observeerbaarheid fouten terugvoert in de testset.
-- Je paste **schaalstrategieën** toe — stateless ontwerp, modelrouting, caching en begrensde gelijktijdigheid — en koppelde ze aan **kostenoptimalisatie**.
-- Je implementeerde **enterprise controls**: RBAC, human-in-the-loop goedkeuring en productieveilige MCP-integratie.
-- Je bouwde een **productieklaar klantenservice-agent** die al deze aspecten samenbrengt in uitvoerbare code.
+- De stap naar productie draait grotendeels om het **operationele geraamte** rond het model — hosting, identiteit, status, foutafhandeling, kosten, kwaliteit en vertrouwen.
+- Je hebt de drie **implementatiepatronen** geleerd — client-gehost, Hosted Agents en Agent Workflows — en wanneer elk patroon geschikt is.
+- Je hebt de **levenscyclus van agents**, doorlopen, waarin offline **evaluatie fungeert als poort voor releases** en online observability fouten terugvoert naar de testset.
+- Je hebt **schaalstrategieën** toegepast — stateless ontwerp, modelroutering, caching en begrensde gelijktijdigheid — en deze gekoppeld aan **kostenoptimalisatie**.
+- Je hebt **bedrijfsbrede controles**: ingebouwd: RBAC, goedkeuring door een mens en MCP-integratie die veilig is voor productie.
+- Je hebt een **productierijpe klantenserviceagent** gebouwd die al deze aspecten samenbrengt in uitvoerbare code.
 
-De volgende les maakt de tegengestelde reis: in plaats van agenten op te schalen naar de cloud, breng je ze *omlaag* naar een enkele ontwikkelaarsmachine en draai je ze volledig lokaal.
+In de volgende les maak je de omgekeerde reis: in plaats van agents op te schalen naar de cloud, breng je ze *terug* naar één ontwikkelaarscomputer en voer je ze volledig lokaal uit.
 
 ## Aanvullende bronnen
 
-- <a href="https://learn.microsoft.com/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank">Microsoft Foundry-documentatie</a>
-- <a href="https://learn.microsoft.com/azure/ai-foundry/agents/overview" target="_blank">Overzicht Microsoft Foundry Agent Service</a>
+- <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank">Documentatie over Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank">Overzicht van Microsoft Foundry Agent Service</a>
 - <a href="https://learn.microsoft.com/en-us/agent-framework/overview/?wt.mc_id=youtube_26688_organicsocial_reactor&pivots=programming-language-python" target="_blank">Microsoft Agent Framework</a>
-- <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router" target="_blank">Model Router in Microsoft Foundry</a>
+- <a href="https://learn.microsoft.com/azure/foundry/openai/how-to/model-router" target="_blank">Model Router in Microsoft Foundry</a>
 - <a href="https://learn.microsoft.com/azure/search/search-what-is-azure-search" target="_blank">Azure AI Search</a>
 - <a href="https://opentelemetry.io/" target="_blank">OpenTelemetry</a>
 - <a href="https://github.com/marketplace/actions/ai-smoke-test" target="_blank">AI Smoke Test GitHub Action</a>
 - <a href="https://modelcontextprotocol.io/" target="_blank">Model Context Protocol (MCP)</a>
 
-## Vorige Les
+## Klaar om uit te brengen?
 
-[Building Computer Use Agents (CUA)](../15-browser-use/README.md)
+Je hebt kennisgemaakt met het operationele geraamte rond een productieagent: implementatiepatronen, evaluatiepoorten, observability, kostenbeheersing en beveiligingsmaatregelen voor bedrijven. Lessen 17 en 18 zetten de cursus voort met lokale agents en agentbeveiliging. Wil je een afzonderlijk, end-to-end traject naar productie volgen waarin deze werkwijzen samenkomen in één agent, bekijk dan:
 
-## Volgende Les
+**[AI-agents bouwen van nul tot productie](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production)** is bedoeld om in de aangegeven volgorde te volgen, aan de hand van één voorbeeld: een **agent voor onboarding van ontwikkelaars**. Deze cursus begeleidt die agent door de volledige levenscyclus:
 
-[Creating Local AI Agents](../17-creating-local-ai-agents/README.md)
+- **Ontwerp**, en vervolgens **bouw** met Microsoft Agent Framework.
+- **Evalueer** in Microsoft Foundry, volgens hetzelfde principe van een releasepoort dat je in deze les hebt gebruikt.
+- **Implementeer** als hosted agent en maak deze klaar voor productie: governance, geheugen, een toolbox via MCP en A2A.
+
+De cursus brengt de productieaspecten uit deze les samen in de volledige levenscyclus van één agent.
+
+## Vorige les
+
+[Agents bouwen die de computer bedienen (CUA)](../15-browser-use/README.md)
+
+## Volgende les
+
+[Lokale AI-agents maken](../17-creating-local-ai-agents/README.md)
 
 ---
 

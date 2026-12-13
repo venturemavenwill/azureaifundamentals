@@ -1,66 +1,67 @@
-# 🎯 Azure OpenAI (Responses API) (.NET) ಜೊತೆಗೆ ಯೋಜನೆ & ವಿನ್ಯಾಸ ಮಾದರಿಗಳು
+# 🎯 Microsoft Foundry (Responses API) ಜೊತೆಗೆ ಯೋಜನೆ ಮತ್ತು ವಿನ್ಯಾಸ ಮಾದರಿಗಳು (.NET)
 
 ## 📋 ಕಲಿಕೆಯ ಉದ್ದೇಶಗಳು
 
-ಈ ನೋಟುಬುಕ್ ಇಂಟೆಲಿಜೆಂಟ್ ಏಜೆಂಟ್‌ಗಳನ್ನು ನಿರ್ಮಿಸಲು ಮೈಕ್ರೋಸಾಫ್ಟ್ ಏಜೆಂಟ್ ಫ್ರೇಮ್ವರ್ಕ್‌ನೊಂದಿಗೆ .NET ನಲ್ಲಿ Azure OpenAI (Responses API) ಬಳಸಿ ಎಂಟರ್‌ಪ್ರೈಸ್ ಮಟ್ಟದ ಯೋಜನೆ ಮತ್ತು ವಿನ್ಯಾಸ ಮಾದರಿಗಳನ್ನು ತೋರಿಸುತ್ತದೆ. ನೀವು ಜಟಿಲ ಸಮಸ್ಯೆಗಳನ್ನು ವಿಭಜಿಸಲು, ಬಹು ಹಂತದ ಪರಿಹಾರಗಳನ್ನು ಯೋಜಿಸಲು ಮತ್ತು .NETನ ಎಂಟರ್‌ಪ್ರೈಸ್ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಉಪಯೋಗಿಸಿ ಸೂಕ್ಷ್ಮ ವರ್ಕ್‌ಫ್ಲೋಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಏಜೆಂಟ್‌ಗಳನ್ನು ರಚಿಸುವುದು ಹೇಗೆ ಎಂಬುದನ್ನು ಕಲಿಯುತ್ತೀರಿ.
+ಈ ನೋಟ್‌ಬುಕ್, Microsoft Foundry (Responses API) ಜೊತೆಗೆ .NET ನಲ್ಲಿ Microsoft Agent Framework ಬಳಸಿ ಬುದ್ಧಿವಂತ ಏಜೆಂಟ್‌ಗಳನ್ನು ನಿರ್ಮಿಸುವುದಕ್ಕಾಗಿ ಉದ್ಯಮ-ಮಟ್ಟದ ಯೋಜನೆ ಮತ್ತು ವಿನ್ಯಾಸ ಮಾದರಿಗಳನ್ನು ಪ್ರದರ್ಶಿಸುತ್ತದೆ. ಸಂಕೀರ್ಣ ಸಮಸ್ಯೆಗಳನ್ನು ವಿಭಜಿಸಿ, ಬಹು-ಹಂತದ ಪರಿಹಾರಗಳನ್ನು ಯೋಜಿಸಿ, ಮತ್ತು .NET ನ ಉದ್ಯಮ ವೈಶಿಷ್ಟ್ಯಗಳೊಂದಿಗೆ ಅತ್ಯಾಧುನಿಕ ವರ್ಕ್‌ಫ್ಲೋಗಳನ್ನು ಕಾರ್ಯಗತಗೊಳಿಸಬಲ್ಲ ಏಜೆಂಟ್‌ಗಳನ್ನು ರಚಿಸುವುದನ್ನು ನೀವು ಕಲಿಯುವಿರಿ.
 
-## ⚙️ ಪೂರ್ವಾಪೇಕ್ಷಿತಗಳು ಮತ್ತು ಸജ್ಜು
+## ⚙️ ಪೂರ್ವಾಪೇಕ್ಷಿತಗಳು ಮತ್ತು ಸೆಟಪ್
 
-**ವಿಕಸನ ಪರಿಸರ:**
-- .NET 9.0 SDK ಅಥವಾ ಅದಕ್ಕಿಂತ ಮೇಲು
-- Visual Studio 2022 ಅಥವಾ C# ವಿಸ್ತರಣೆ ಜೊತೆಗೆ VS Code
-- Azure OpenAI ಸಂಪನ್ಮೂಲ ಮತ್ತು ಮಾದರಿ ನಿಯೋಜನೆಯೊಂದಿಗೆ ಒಂದು Azure ಚಂದಾದಾರಿಕೆ
-- Azure CLI — `az login` ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ
+ಈ ಮಾದರಿಯಲ್ಲಿನ ಏಜೆಂಟ್‌ಗಳು ಪ್ರಕ್ರಿಯೆಯೊಳಗೆ ರನ್ ಆಗುತ್ತವೆ. ಮಾದರಿಯ ನಿರ್ಣಯಕ್ಕಾಗಿ ಅವು ಪ್ರಾಜೆಕ್ಟ್ Responses API ಅನ್ನು ಕರೆಯುತ್ತವೆ; ಅವು Foundry ನಲ್ಲಿ ನೋಂದಾಯಿತ ಏಜೆಂಟ್ ಆವೃತ್ತಿಗಳಲ್ಲ. ಪಿನ್ ಮಾಡಲಾದ SDK ಪ್ಯಾಕೇಜ್‌ಗಳು ಕೆಲವು Responses ಮತ್ತು tool ಪ್ರಕಾರಗಳನ್ನು ಪ್ರಾಯೋಗಿಕವೆಂದು ಗುರುತಿಸುತ್ತವೆ; ಉದಾಹರಣೆಗಳು ಆ ಡಯಾಗ್ನೋಸ್ಟಿಕ್‌ಗಳಿಗೆ ಸ್ಪಷ್ಟವಾಗಿ ಸಮ್ಮತಿಸುತ್ತವೆ.
 
-**ಅವಶ್ಯಕ ಅವಲಂಬನಗಳು:**
+**ಅಭಿವೃದ್ಧಿ ಪರಿಸರ:**
+- .NET 10 SDK ಅಥವಾ ಹೆಚ್ಚಿನದು
+- .NET 10 ಬೆಂಬಲವಿರುವ Visual Studio ಅಥವಾ C# ವಿಸ್ತರಣೆಯಿರುವ VS Code
+- Microsoft Foundry ಪ್ರಾಜೆಕ್ಟ್ ಮತ್ತು Responses-ಸಾಮರ್ಥ್ಯವಿರುವ ಮಾದರಿ ನಿಯೋಜನೆಯಿರುವ Azure ಚಂದಾದಾರಿಕೆ
+- Azure CLI — `az login` ಬಳಸಿ ಸೈನ್ ಇನ್ ಮಾಡಿ
+
+**ಅಗತ್ಯವಿರುವ ಅವಲಂಬನೆಗಳು:**
 ```xml
-<PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
-<PackageReference Include="Microsoft.Agents.AI" Version="1.*-*" />
-<PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.*-*" />
-<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
-<PackageReference Include="Azure.Identity" Version="1.13.1" />
-<PackageReference Include="DotNetEnv" Version="3.1.1" />
+<PackageReference Include="Azure.AI.Projects" Version="3.0.0" />
+<PackageReference Include="Azure.Identity" Version="1.21.0" />
+<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+<PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
+<PackageReference Include="DotNetEnv" Version="3.2.0" />
 ```
 
-**ಪರಿಸರ ಸಂರಕ್ಷಣಾ ಸಂರಚನೆ (.env ಫೈಲ್):**
+**ಪರಿಸರ ಸಂರಚನೆ (.env ಫೈಲ್):**
 ```env
-AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-5-mini
+AZURE_AI_PROJECT_ENDPOINT="https://<account>.services.ai.azure.com/api/projects/<project>"
+AZURE_AI_MODEL_DEPLOYMENT_NAME="<deployment>"
 ```
 
-## ಕೋಡ್ ರನ್ ಮಾಡುವದು
+## ಕೋಡ್ ಅನ್ನು ರನ್ ಮಾಡುವುದು
 
-ಈ ಪಾಠದಲ್ಲಿ .NET ಸಿಂಗಲ್ ಫೈಲ್ ಅಪ್ಲಿಕೇಶನ್ ಜಾರಿ ಇದೆ. ಅದನ್ನು ರನ್ ಮಾಡಲು:
+ಈ ಪಾಠವು .NET Single File App ಅನುಷ್ಠಾನವನ್ನು ಒಳಗೊಂಡಿದೆ. ಅದನ್ನು ರನ್ ಮಾಡಲು:
 
 ```bash
-# ಫೈಲ್‌ನ್ನು ಕಾರ್ಯನಿರ್ವಹಿಸಲು ಅನುಮತಿಸಿ (ಲಿನಕ್ಸ/ಮ್ಯಾಕ್ಓಎಸ್)
+# Make the file executable (Linux/macOS)
 chmod +x 07-dotnet-agent-framework.cs
 
-# ಅನ್ವಯಿಕೆಯನ್ನು ನಡೆಯಿಸಿ
+# Run the application
 ./07-dotnet-agent-framework.cs
 ```
 
-ಅಥವಾ dotnet run ಕಮಾಂಡ್ ಬಳಸಿ:
+ಅಥವಾ dotnet run ಆಜ್ಞೆಯನ್ನು ಬಳಸಿ:
 
 ```bash
 dotnet run 07-dotnet-agent-framework.cs
 ```
 
-## ಕೋಡ್ ಜಾರಿಗೊಳಿಸುವಿಕೆ
+## ಕೋಡ್ ಅನುಷ್ಠಾನ
 
-ಸಂಪೂರ್ಣ ಜಾರಿಗೊಳಿಸುವಿಕೆ `07-dotnet-agent-framework.cs` ನಲ್ಲಿ ಲಭ್ಯವಿದ್ದು, ಇದು ತೋರಿಸುತ್ತದೆ:
+ಸಂಪೂರ್ಣ ಅನುಷ್ಠಾನವು `07-dotnet-agent-framework.cs` ನಲ್ಲಿ ಲಭ್ಯವಿದೆ; ಅದು ಇವುಗಳನ್ನು ಪ್ರದರ್ಶಿಸುತ್ತದೆ:
 
-- DotNetEnv ಬಳಸಿ ಪರಿಸರ ಸಂರಚನೆಯ ಲೋಡಿಂಗ್
-- `GetChatClient().AsAIAgent()` ಬಳಸಿ Azure OpenAI ಕ್ಲೈಯಂಟ್ ಸಂರಚನೆ ಮತ್ತು AI ಏಜೆಂಟ್ ರಚನೆ
-- JSON ಸಿರಿಯಲೈಸೇಶನ್ ಜೊತೆ ವಿನ್ಯಾಸಿತ ಡೇಟಾ ಮಾದರಿಗಳ (ಪ್ಲಾನ್ ಮತ್ತು ಟ್ರಾವೆಲ್ ಪ್ಲಾನ್) ವ್ಯಾಖ್ಯಾನ
-- JSON ಸ್ಕೀಮಾವನ್ನು ಬಳಸಿ ಸTxAceಡ ರಚನೆ ಆಯುತ್ ಏಜೆಂಟ್ ರಚನೆ
-- ಪ್ಲ್ಯಾನಿಂಗ್ ವಿನಂತಿಗಳನ್ನು ಪ್ರಕಾರ-ಭದ್ರ ಪ್ರತಿಕ್ರಿಯೆಗಳಿಂದ ನಿಭಾಯಿಸುವುದು
+- DotNetEnv ಬಳಸಿ ಪರಿಸರ ಸಂರಚನೆಯನ್ನು ಲೋಡ್ ಮಾಡುವುದು
+- Microsoft Foundry ಕ್ಲೈಂಟ್ ಅನ್ನು ಸಂರಚಿಸುವುದು ಮತ್ತು `GetProjectResponsesClientForModel(...).AsIChatClient(...).AsAIAgent()` ಬಳಸಿ AI ಏಜೆಂಟ್ ರಚಿಸುವುದು
+- JSON ಸೀರಿಯಲೈಸೇಶನ್‌ನೊಂದಿಗೆ ರಚನಾತ್ಮಕ ಡೇಟಾ ಮಾದರಿಗಳನ್ನು (Plan ಮತ್ತು TravelPlan) ವ್ಯಾಖ್ಯಾನಿಸುವುದು
+- JSON schema ಬಳಸಿ ರಚನಾತ್ಮಕ ಔಟ್‌ಪುಟ್ ಹೊಂದಿರುವ AI ಏಜೆಂಟ್ ರಚಿಸುವುದು
+- ಪ್ರಕಾರ-ಸುರಕ್ಷಿತ ಪ್ರತಿಕ್ರಿಯೆಗಳೊಂದಿಗೆ ಯೋಜನಾ ವಿನಂತಿಗಳನ್ನು ಕಾರ್ಯಗತಗೊಳಿಸುವುದು
 
-## ಪ್ರಮುಖ ಕಲ್ಪನೆಗಳು
+## ಮುಖ್ಯ ಪರಿಕಲ್ಪನೆಗಳು
 
-### ಪ್ರಕಾರ-ಭದ್ರ ಮಾದರಿಗಳೊಂದಿಗೆ ವಿನ್ಯಾಸಿತ ಯೋಜನೆ
+### ಪ್ರಕಾರ-ಸುರಕ್ಷಿತ ಮಾದರಿಗಳೊಂದಿಗೆ ರಚನಾತ್ಮಕ ಯೋಜನೆ
 
-ಏಜೆಂಟ್ ಯೋಜನಾ ಔಟ್‌ಪುಟ್‌ಗಳ ರಚನೆಯನ್ನು C# ಕ್ಲಾಸ್‌ಗಳ ಮೂಲಕ ವ್ಯಾಖ್ಯಾನಿಸುತ್ತದೆ:
+ಯೋಜನಾ ಔಟ್‌ಪುಟ್‌ಗಳ ರಚನೆಯನ್ನು ವ್ಯಾಖ್ಯಾನಿಸಲು ಏಜೆಂಟ್ C# ತರಗತಿಗಳನ್ನು ಬಳಸುತ್ತದೆ:
 
 ```csharp
 public class Plan
@@ -82,19 +83,22 @@ public class TravelPlan
 }
 ```
 
-### ವಿನ್ಯಾಸಿತ ಔಟ್‌ಪುಟ್‌ಗಳಿಗೆ JSON ಸ್ಕೀಮಾ
+### ರಚನಾತ್ಮಕ ಔಟ್‌ಪುಟ್‌ಗಳಿಗಾಗಿ JSON Schema
 
-ಏಜೆಂಟ್ ಟ್ರಾವೆಲ್ ಪ್ಲಾನ್ ಸ್ಕೀಮಾ ಅನ್ನು ಹೊಂದಿರುವ ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ಹಿಂತಿರುಗಿಸಲು ಸಂರಚಿತವಾಗಿದೆ:
+TravelPlan schema ಗೆ ಹೊಂದುವ ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ಹಿಂತಿರುಗಿಸುವಂತೆ ಏಜೆಂಟ್ ಅನ್ನು ಸಂರಚಿಸಲಾಗಿದೆ:
 
 ```csharp
 ChatClientAgentOptions agentOptions = new()
 {
     Name = AGENT_NAME,
-    Description = AGENT_INSTRUCTIONS,
     ChatOptions = new()
     {
+        Instructions = AGENT_INSTRUCTIONS,
         ResponseFormat = ChatResponseFormatJson.ForJsonSchema(
-            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan)),
+            schema: AIJsonUtilities.CreateJsonSchema(typeof(TravelPlan), inferenceOptions: new()
+            {
+                TransformOptions = new() { DisallowAdditionalProperties = true, RequireAllProperties = true }
+            }),
             schemaName: "TravelPlan",
             schemaDescription: "Travel Plan with main_task and subtasks")
     }
@@ -103,18 +107,18 @@ ChatClientAgentOptions agentOptions = new()
 
 ### ಯೋಜನಾ ಏಜೆಂಟ್ ಸೂಚನೆಗಳು
 
-ಏಜೆಂಟ್ ಸಂಯೋಜಕರಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸಿ, ವಿಶೇಷೀಕೃತ ಉಪ-ಏಜೆಂಟ್‌ಗಳಿಗೆ ಕಾರ್ಯಗಳನ್ನು ಹಂಚುತ್ತದೆ:
+ಯೋಜಕನು `ChatOptions.Instructions` ಮೂಲಕ ತನ್ನ ರೂಟಿಂಗ್ ಸೂಚನೆಗಳನ್ನು ಪಡೆಯುತ್ತಾನೆ ಮತ್ತು ಕೆಳಗೆ ಪಟ್ಟಿ ಮಾಡಲಾದ ಏಜೆಂಟ್‌ಗಳಿಗೆ ಉಪಕಾರ್ಯಗಳನ್ನು ನಿಯೋಜಿಸಲು ಅವುಗಳನ್ನು ಬಳಸುತ್ತಾನೆ.
 
-- FlightBooking: ಫ್ಲೈಟ್ ಬುಕ್ಕಿಂಗ್ ಮತ್ತು ವಿಮಾನ ಮಾಹಿತಿ ಒದಗಿಸುವುದಕ್ಕಾಗಿ
-- HotelBooking: ಹೋಟೆಲ್ ಬುಕ್ಕಿಂಗ್ ಮತ್ತು ಹೋಟೆಲ್ ಮಾಹಿತಿ ಒದಗಿಸುವುದಕ್ಕಾಗಿ
-- CarRental: ಕಾರು ಬುಕ್ಕಿಂಗ್ ಮತ್ತು ಕಾರು ಬಾಡಿಗೆ ಮಾಹಿತಿ ಒದಗಿಸುವುದಕ್ಕಾಗಿ
-- ActivitiesBooking: ಕ್ರಿಯಾಕಲಾಪಗಳ ಬುಕ್ಕಿಂಗ್ ಮತ್ತು ಮಾಹಿತಿ ಒದಗಿಸುವುದಕ್ಕಾಗಿ
-- DestinationInfo: ಗंतವ್ಯಗಳ ಕುರಿತು ಮಾಹಿತಿ ಒದಗಿಸುವುದಕ್ಕಾಗಿ
-- DefaultAgent: ಸಾಮಾನ್ಯ պահանջಗಳನ್ನು ನಿರ್ವಹಿಸುವುದಕ್ಕಾಗಿ
+- FlightBooking: ವಿಮಾನಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಮತ್ತು ವಿಮಾನ ಮಾಹಿತಿಯನ್ನು ಒದಗಿಸಲು
+- HotelBooking: ಹೋಟೆಲ್‌ಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಮತ್ತು ಹೋಟೆಲ್ ಮಾಹಿತಿಯನ್ನು ಒದಗಿಸಲು
+- CarRental: ಕಾರುಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಮತ್ತು ಕಾರು ಬಾಡಿಗೆ ಮಾಹಿತಿಯನ್ನು ಒದಗಿಸಲು
+- ActivitiesBooking: ಚಟುವಟಿಕೆಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಮತ್ತು ಚಟುವಟಿಕೆ ಮಾಹಿತಿಯನ್ನು ಒದಗಿಸಲು
+- DestinationInfo: ಗಮ್ಯಸ್ಥಾನಗಳ ಬಗ್ಗೆ ಮಾಹಿತಿಯನ್ನು ಒದಗಿಸಲು
+- DefaultAgent: ಸಾಮಾನ್ಯ ವಿನಂತಿಗಳನ್ನು ನಿರ್ವಹಿಸಲು
 
 ## ನಿರೀಕ್ಷಿತ ಔಟ್‌ಪುಟ್
 
-ನೀವು ಪ್ರವಾಸ ಯೋಜನಾ ವಿನಂತಿಯನ್ನು ಏಜೆಂಟ್‌ಗೆ ರನ್ ಮಾಡಿದಾಗ, ಅದು ವಿನಂತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಿ, ವಿಶೇಷೀಕೃತ ಏಜೆಂಟ್‌ಗಳಿಗೆ ಸೂಕ್ತ ಕಾರ್ಯ ಹಂಚಿಕೆಗಳೊಂದಿಗೆ ವಿನ್ಯಾಸಿತ ಯೋಜನೆಯನ್ನು ರಚಿಸುತ್ತದೆ, ಇದು ಟ್ರಾವೆಲ್ ಪ್ಲಾನ್ ಸ್ಕೀಮಾ ಅನುಗುಣವಿರುವ JSON ರೂಪದಲ್ಲಿರುತ್ತದೆ.
+ಪ್ರಯಾಣ ಯೋಜನಾ ವಿನಂತಿಯೊಂದಿಗೆ ನೀವು ಏಜೆಂಟ್ ಅನ್ನು ರನ್ ಮಾಡಿದಾಗ, ಅದು ವಿನಂತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಿ, ವಿಶೇಷ ಏಜೆಂಟ್‌ಗಳಿಗೆ ಸೂಕ್ತ ಕಾರ್ಯಗಳನ್ನು ನಿಯೋಜಿಸುವ ರಚನಾತ್ಮಕ ಯೋಜನೆಯನ್ನು ರಚಿಸುತ್ತದೆ; ಈ ಯೋಜನೆಯು TravelPlan schema ಗೆ ಅನುಗುಣವಾದ JSON ರೂಪದಲ್ಲಿರುತ್ತದೆ.
 
 ---
 
